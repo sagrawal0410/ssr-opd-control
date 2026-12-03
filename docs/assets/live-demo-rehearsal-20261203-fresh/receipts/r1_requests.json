@@ -1,0 +1,91 @@
+{
+  "thresholds": {
+    "tau_corr": 3.2889480316359645,
+    "tau_corr_remaining": 3.0130512603958843,
+    "tau_demo": 4.448823745646743,
+    "corr_q": 0.88,
+    "demo_q": 0.95,
+    "n_states": 151
+  },
+  "episodes": {
+    "total": 8,
+    "failed": 7,
+    "success": 1
+  },
+  "demos": [
+    {
+      "trial_id": 1095,
+      "task_id": 1,
+      "top_score": 6.692677020699879,
+      "n_above_demo": 7,
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/practice/b001/cur/object1-s1095"
+    },
+    {
+      "trial_id": 1002,
+      "task_id": 1,
+      "top_score": 4.646230561608126,
+      "n_above_demo": 1,
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/practice/b001/cur/object1-s1002"
+    }
+  ],
+  "demo_candidates_not_requested": [],
+  "corrections": [
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/practice/b001/cur/object1-s1186",
+      "trial_id": 1186,
+      "turns": [
+        "turn-010",
+        "turn-016"
+      ],
+      "scores": [
+        4.298167067988663,
+        3.2889480316359645
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/practice/b001/cur/object1-s1058",
+      "trial_id": 1058,
+      "turns": [
+        "turn-011",
+        "turn-014",
+        "turn-016"
+      ],
+      "scores": [
+        4.164531361027585,
+        3.245058782241533,
+        3.935121847489194
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/practice/b001/cur/object1-s1099",
+      "trial_id": 1099,
+      "turns": [
+        "turn-020"
+      ],
+      "scores": [
+        3.5453508769886266
+      ]
+    },
+    {
+      "trajectory": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/practice/b001/cur/object1-s1090",
+      "trial_id": 1090,
+      "turns": [
+        "turn-007",
+        "turn-009"
+      ],
+      "scores": [
+        3.2541719119640353,
+        3.379564724232335
+      ]
+    }
+  ],
+  "budget": {
+    "pool_demo_states": 18,
+    "expected_demo_states_after": 38,
+    "pool_corrections": 0,
+    "correction_cap": 12,
+    "corrections_requested": 8,
+    "demo_share_target": 0.75,
+    "pear_calls_estimate": 28
+  }
+}

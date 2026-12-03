@@ -1,0 +1,93 @@
+{
+ "round": 6,
+ "t0": 1796327927.6362565,
+ "deployed": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/r1/cand/fresh_u1600_s7/head.pt",
+ "deployed_name": "R1 fresh_u1600_s7",
+ "pool": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/r6/pool.pt",
+ "pool_states": 34,
+ "pool_demo_states": 28,
+ "pool_corrections": 6,
+ "gate_dir": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/r1/gate/fresh_u1600_s7/fresh_u1600_s7",
+ "gate_successes": 15,
+ "report_successes": 16,
+ "tau_fixed": 3.2889480316359645,
+ "labelled": [
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   1058,
+   "turn-011"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   1058,
+   "turn-016"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   1099,
+   "turn-020"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   1186,
+   "turn-010"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   1186,
+   "turn-016"
+  ],
+  [
+   "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+   1090,
+   "turn-009"
+  ]
+ ],
+ "demos_merged": [],
+ "round_times": [
+  782.403623342514,
+  2.7688145637512207,
+  2.8773844242095947,
+  2.776252031326294,
+  2.847391128540039,
+  300.7702398300171
+ ],
+ "reported": "R1 fresh_u1600_s7",
+ "page_succ": 31,
+ "history": [
+  {
+   "round": 1,
+   "deployed": true,
+   "succ": 31
+  },
+  {
+   "round": 2,
+   "deployed": false,
+   "succ": 31
+  },
+  {
+   "round": 3,
+   "deployed": false,
+   "succ": 31
+  },
+  {
+   "round": 4,
+   "deployed": false,
+   "succ": 31
+  },
+  {
+   "round": 5,
+   "deployed": false,
+   "succ": 31
+  },
+  {
+   "round": 6,
+   "deployed": false,
+   "succ": 31
+  }
+ ],
+ "demoed": [
+  1095,
+  1002
+ ]
+}

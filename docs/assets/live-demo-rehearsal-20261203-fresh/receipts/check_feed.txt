@@ -1,0 +1,13 @@
+ok     run            run started 50.1 min ago and has ended; 4264 events; planned 120 min
+ok     status strip   rtx4090: GPU 0.0%, 0.6/24.0 GB
+ok     status strip   l40s: GPU 0.0%, 40.1/45.0 GB
+ok     timeline       6 round(s); current 6
+ok     practice line  384 practice episodes; last 20: 19 solved
+ok     timeline       finished episodes: practice 384, demo 2, gate 80, report 20
+ok     teacher        42 teacher calls, 0 failed, 0 waiting
+ok     inference      5315 inferences, 95.9% within 100 ms; 4.3% flagged unsure (tier counts)
+ok     loss           4 candidate curves
+ok     success        baseline 10/40; 31/40
+ok     rollouts       6 videos; newest round 5
+
+0 error(s), 0 warning(s)

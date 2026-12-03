@@ -75,3 +75,26 @@ python3 live_demo/check_feed.py --file docs/assets/live-demo-rehearsal-20261203/
 - `docs/assets/live-demo-rehearsal-20261203/receipts/r1_{gate,requests,requests_fixed,pool}.json` — Round 1 tiering, pool merge, and McNemar gate receipts
 - `docs/assets/live-demo-rehearsal-20261203/receipts/live_config.json` — exact config used during the rehearsal
 - `docs/assets/live-demo-rehearsal-20261203/receipts/check_feed.txt` — final `check_feed.py` verification (`0 error(s), 3 warning(s)`)
+
+---
+
+## Follow-Up Post-Fix Fresh-Starts Rehearsal (`7fff499` / `1a33941`, `10/40 → 31/40`)
+
+After applying all fixes above plus `1a33941` (200 fresh LIBERO layouts `1000–1199`, `demo_native_steps: 336`, `practice_batch_size: 8`, `demo_retry_same_start: false`), `0bf59eb` (`tier_requests.py` `tau_corr_remaining` + steady-state defaults), and `7fff499` (`LiberoEnv.TRIALS_PER_TASK` fix in `robot_sim.py`), we ran a clean unattended session over a direct `opd-pc ↔ MIT ORCD node3007` tunnel (`31497543`, `mit_normal_gpu`, L40S).
+
+### Offline Replay (`9.8 MB`, `0 error(s), 0 warning(s)`)
+
+```bash
+python3 live_demo/server.py --data docs/assets/live-demo-rehearsal-20261203-fresh/dashboard --port 8766
+# open http://127.0.0.1:8766/
+python3 live_demo/check_feed.py --file docs/assets/live-demo-rehearsal-20261203-fresh/dashboard/events.jsonl --strict
+```
+
+### Summary Metrics
+
+- **`check_feed.py --strict`:** **`0 error(s), 0 warning(s)`** across `4,264` events (`50.1 min`, ended naturally via steady state: *"steady state held for 4 rounds in a row"*).
+- **Round 1 (`13.0 min`, `782.4 s`):** `warm18` solved `1/8` on unseen `1000+` layouts → `6` live L40S Tier C labels (`pool = 24`: `18` demos + `6` corrections, `demo_share = 75.0%`) → deployed **`R1 fresh_u1600_s7`** at **`15/20 (75%)` VAL `10–29`** (`+11/−1`, one-sided McNemar `p = 0.0032`, beating `fresh_u400_s7` at `10/20`) + **`16/20 (80%)` held-out `30–49`** → **`10/40 (25.0%) → 31/40 (77.5%)`**.
+- **Unseen fresh-layout generalization (`1000–1199`):** Practice jumped **`1/8 → 8/8` (`100%`)**, then `7/8`, `7/8`, `7/8`, `8/8` across **`384` practice episodes (`last 20: 19 solved = 95%`)**; flagged unsure dropped to `4.3%`.
+- **Live L40S fresh-layout demo & deploy gate (Round 6):** L40S PEAR solved **`r4-demo-train1002`** (`native_success`, `clean: true`, `+10` demo states, `142` steps). Round 6 encoded it (`pool = 34`, `82.4%` demos) and trained 2 more candidates (`4` loss curves on UI); both regressed (`3/20`, `0/20` vs `15/20`) and **the deploy gate cleanly blocked both**, keeping `31/40` live.
+- **Latency, teacher & disk:** `5,315` inferences (**`95.9% ≤ 100 ms`**), `42` L40S teacher calls (**`0` failed**), `6` uploaded MP4 rollouts (`8.9 MB`), total run disk only **`770 MB`** (`practice_keep_batches: 3` pruning active; `49 GB` free on `opd-pc`).
+

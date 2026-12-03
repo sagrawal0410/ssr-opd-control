@@ -1,0 +1,50 @@
+{
+  "rule": "deploy best iff gate successes >= current + 2",
+  "deploy": true,
+  "chosen": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/r1/gate/fresh_u1600_s7/fresh_u1600_s7",
+  "candidates": [
+    {
+      "candidate": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/r1/gate/fresh_u400_s7/fresh_u400_s7",
+      "starts": 20,
+      "current": 5,
+      "successes": 10,
+      "gained": [
+        11,
+        13,
+        14,
+        16,
+        18,
+        22,
+        23
+      ],
+      "lost": [
+        17,
+        25
+      ],
+      "mcnemar_one_sided_p": 0.08984375
+    },
+    {
+      "candidate": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live_demo_1a33941/r1/gate/fresh_u1600_s7/fresh_u1600_s7",
+      "starts": 20,
+      "current": 5,
+      "successes": 15,
+      "gained": [
+        10,
+        12,
+        13,
+        14,
+        16,
+        18,
+        22,
+        23,
+        24,
+        28,
+        29
+      ],
+      "lost": [
+        25
+      ],
+      "mcnemar_one_sided_p": 0.003173828125
+    }
+  ]
+}
