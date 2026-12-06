@@ -26,6 +26,7 @@ Python standard library only; the steps themselves run as subprocesses with the 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -78,7 +79,9 @@ DEFAULTS = {
                                                   # the next 8 unseen starts, so every round brings new failures to ask
                                                   # about and new starts for teacher demos
     "fresh_starts": None,                         # layouts file for starts >= 1000 (scripts/make_fresh_starts.py);
-                                                  # practice and demos only, gate/report never use it
+                                                  # practice and demos only; held-out pools require explicit overrides
+    "gate_fresh_starts": None,                    # optional disjoint layouts file for gate starts >= 1000
+    "report_fresh_starts": None,                  # optional disjoint layouts file for report starts >= 1000
     "demo_native_steps": 336,                     # teacher demos may run 20% past the 280-step student limit
     "demo_max_macros": 30,                        # teacher turns per demo, at least this (336 steps is ~24 turns)
     "demo_episode_wall_s": 2880,                  # teacher-demo time limits, applied over demo_template (the larger
@@ -119,6 +122,74 @@ def jsave(p: Path, obj) -> None:
     tmp = p.with_suffix(p.suffix + ".tmp")
     tmp.write_text(json.dumps(obj, indent=1))
     os.replace(tmp, p)
+
+
+def fresh_pool_path(cfg: dict, kind: str) -> Path | None:
+    """Fresh row IDs are local to a pool; never inherit practice layouts for held-out runs."""
+    key = {"practice": "fresh_starts", "gate": "gate_fresh_starts",
+           "report": "report_fresh_starts"}.get(kind)
+    value = cfg.get(key) if key else None
+    return (ROOT / value).resolve() if value else None
+
+
+def validate_start_pools(cfg: dict) -> list[str]:
+    """Check split identity and generated-pool receipts without loading the simulator or NumPy."""
+    bad, identities, cache = [], {}, {}
+    for kind in ("practice", "gate", "report"):
+        name = f"{kind}_starts"
+        try:
+            starts = parse_starts(cfg[name])
+        except (KeyError, ValueError):
+            bad.append(f"{name} must be a comma-separated list of integer starts or ranges")
+            identities[kind] = set()
+            continue
+        identities[kind] = {("native", t) for t in starts if 0 <= t < 50}
+        if not starts or len(starts) != len(set(starts)):
+            bad.append(f"{name} must contain nonempty, unique starts")
+        if any(t < 0 or 50 <= t < 1000 for t in starts):
+            bad.append(f"{name}: LIBERO starts are 0-49; fresh layouts start at 1000")
+        fresh = [t for t in starts if t >= 1000]
+        if not fresh:
+            continue
+        path = fresh_pool_path(cfg, kind)
+        key = "fresh_starts" if kind == "practice" else f"{kind}_fresh_starts"
+        if path is None or not path.is_file():
+            bad.append(f"{name} include 1000+ but {key} is not a layouts file")
+            continue
+        if path not in cache:
+            meta = jload(path.with_suffix(".json"), {})
+            digest = hashlib.sha256()
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            cache[path] = (meta, digest.hexdigest())
+        meta, sha = cache[path]
+        if not isinstance(meta, dict):
+            bad.append(f"{key}: malformed metadata for {path.name}")
+            continue
+        check = meta.get("check")
+        if meta.get("checked") is not True or not isinstance(check, dict) or check.get("passed") is not True:
+            bad.append(f"{key}: {path.name} has no passed simulator check; run --check-only")
+        if meta.get("sha256") != sha:
+            bad.append(f"{key}: {path.name} SHA256 does not match its checked metadata")
+        if meta.get("suite") != "libero_object" or meta.get("task_id") != cfg["task_id"]:
+            bad.append(f"{key}: {path.name} suite/task does not match this run")
+        n, seeds = meta.get("count"), meta.get("seeds")
+        if (type(n) is not int or n <= 0 or meta.get("first_start") != 1000
+                or not isinstance(seeds, list) or len(seeds) != n
+                or any(type(seed) is not int for seed in seeds) or len(set(seeds)) != n):
+            bad.append(f"{key}: {path.name} requires a positive count and one unique seed per row")
+            continue
+        if max(fresh) >= 1000 + n:
+            bad.append(f"{name} exceed {path.name}'s layouts 1000-{999 + n}")
+            continue
+        for t in fresh:
+            identities[kind].add(("fresh-seed", seeds[t - 1000]))
+            identities[kind].add(("fresh-row", sha, t - 1000))
+    for a, b in (("practice", "gate"), ("practice", "report"), ("gate", "report")):
+        if identities[a] & identities[b]:
+            bad.append(f"{a}_starts overlap {b}_starts: reuse of a native start, fresh seed, or pool row")
+    return bad
 
 
 # ---------------------------------------------------------------------------------------------- processes
@@ -363,8 +434,11 @@ class LiveLoop:
         p = jload(plan)
         p["video_trial_ids"] = sorted(video_ids)
         p["archive_observations"] = (kind == "practice")
-        if kind == "practice" and self.cfg.get("fresh_starts"):
-            p["fresh_starts"] = str((ROOT / self.cfg["fresh_starts"]).resolve())
+        # A copied eval template must not accidentally carry practice layouts into a held-out split.
+        p.pop("fresh_starts", None)
+        fresh = fresh_pool_path(self.cfg, kind)
+        if fresh is not None:
+            p["fresh_starts"] = str(fresh)
         jsave(plan, p)
         if not self.slots.acquire(hi, self.stop):
             return None
@@ -819,27 +893,7 @@ class LiveLoop:
         if not (ROOT / c["baseline_gate_dir"]).exists():
             bad.append(f"baseline_gate_dir {c['baseline_gate_dir']} not found: run the P0 reproduction check "
                        "(warm18 on 10-29, expect 5/20) first")
-        prac = set(parse_starts(c["practice_starts"]))
-        held = set(parse_starts(c["gate_starts"])) | set(parse_starts(c["report_starts"]))
-        if prac & held:
-            bad.append(f"practice_starts overlap the held-out gate/report starts: {sorted(prac & held)}")
-        if any(50 <= t < 1000 for t in prac):
-            bad.append("practice_starts 50-999 do not exist: LIBERO has 0-49, new layouts start at 1000")
-        fresh = [t for t in prac if t >= 1000]
-        if fresh:
-            f = ROOT / str(c.get("fresh_starts") or "")
-            if not c.get("fresh_starts") or not f.is_file():
-                bad.append("practice_starts include 1000+ but fresh_starts is not set to a layouts file "
-                           "(scripts/make_fresh_starts.py, SETUP §5b)")
-            else:
-                meta = jload(f.with_suffix(".json"), {}) or {}
-                n = int(meta.get("count", 0))
-                if not meta.get("checked"):
-                    bad.append(f"{f.with_suffix('.json').name} does not record a passed check: run "
-                               "scripts/make_fresh_starts.py --check-only (SETUP §5b)")
-                elif max(fresh) >= 1000 + n:
-                    bad.append(f"practice_starts go up to {max(fresh)} but {f.name} has layouts 1000-{999 + n}; "
-                               "run scripts/make_fresh_starts.py --check")
+        bad.extend(validate_start_pools(c))
         if not self.dry:
             if not Path(c["python"]).exists() and not (ROOT / c["python"]).exists():
                 bad.append(f"python {c['python']} not found")

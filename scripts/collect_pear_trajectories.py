@@ -110,9 +110,11 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
     env = PearLibero(pear_root=plan["pear_root"], simulator_python=plan["native_python"],
         suite="libero_object", task_id=case["task_id"], timeout=120,
         teacher_context_mode="one_transition", action_contract="upstream", record_dir=str(output),
-        fresh_starts=plan.get("fresh_starts"), native_step_limit=plan.get("native_step_limit"))
-    teacher = HistoryTeacher(base_url="http://127.0.0.1:8000/v1",
-        model="pear-27b-nvfp4-550e58fc-low", pear_root=plan["pear_root"], samples=2,
+        fresh_starts=case.get("fresh_starts", plan.get("fresh_starts")),
+        native_step_limit=plan.get("native_step_limit"))
+    teacher = HistoryTeacher(base_url=plan.get("teacher_base_url", "http://127.0.0.1:8000/v1"),
+        model=plan.get("teacher_model", "pear-27b-nvfp4-550e58fc-low"),
+        pear_root=plan["pear_root"], samples=2,
         temperature=plan["temperature"], top_p=.95, top_k=-1, repetition_penalty=1.,
         timeout=600, max_tokens=plan.get("max_tokens", 7000),
         reasoning_effort=plan["reasoning_effort"],
@@ -223,7 +225,7 @@ def apply_continuation_request(plan, output):
         if (not saved["clean"] or saved["complete"] or saved["success"]
                 or saved["stop_reason"] != "episode_time_limit"):
             raise ValueError("Only clean time-limited episodes may resume")
-        for key in ("task_id", "trial_id", "student_prefix", "source_checkpoint"):
+        for key in ("task_id", "trial_id", "student_prefix", "source_checkpoint", "fresh_starts"):
             if not case.get(key) == saved["case"].get(key):
                 raise ValueError("Continuation changed source: " + key)
         if not case.get("source_checkpoint") or saved["student_prefix_macros"] < 2:
@@ -268,8 +270,11 @@ def main():
                 "native_success", "native_horizon", "macro_limit", "rejected_teacher_pair",
                 "episode_time_limit"):
             break
+    teacher_profile = {k:plan[k] for k in ("temperature", "reasoning_effort", "ledger_turns")}
+    teacher_profile.update(model=plan.get("teacher_model", "pear-27b-nvfp4-550e58fc-low"),
+                           base_url=plan.get("teacher_base_url", "http://127.0.0.1:8000/v1"))
     base.save(output/"summary.json", dict(results=results, optimizer_updates=0,
-        teacher_profile={k:plan[k] for k in ("temperature", "reasoning_effort", "ledger_turns")},
+        teacher_profile=teacher_profile,
         completed_epoch=time.time()))
 
 

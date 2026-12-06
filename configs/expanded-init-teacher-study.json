@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "document_kind": "planning_manifest_not_executable_launch_config",
+  "experiment_id": "expanded-init-teacher-20261206-v1",
+  "planned_on": "2026-12-06",
+  "execution_status": "not_started_by_this_plan",
+  "objective": "Qualify a potentially better PEAR teacher on expanded initial states before matched base-VLM student learning runs.",
+  "compute": {
+    "modal_spend_usd": 0,
+    "other_paid_cloud_allowed": false,
+    "teacher_preference": "Free ORCD 80GB GPU, subject to allocation and serving checks",
+    "orcd_access": "verified_by_operator; capacity_not_yet_verified",
+    "student_preference": "local RTX 4090 CUDA after driver repair",
+    "local_4090_status": "reported_driver_library_mismatch",
+    "local_required_checks": ["nvidia-smi succeeds", "CUDA inference smoke test", "historical checkpoint reproduction"],
+    "full_27b_finetuning_planned": false
+  },
+  "teachers": [
+    {
+      "id": "pear_generalist_nvfp4",
+      "role": "control",
+      "model": "mit-han-lab/Qwen3.8-27B-PEAR-NVFP4",
+      "revision": "550e58fc944fce57739253a9a880b7615177acc5",
+      "precision": "official_mixed_nvfp4_fp8"
+    },
+    {
+      "id": "pear_libero_only_bf16",
+      "role": "candidate_not_verified_stronger",
+      "model": "mit-han-lab/Qwen3.8-27B-PEAR-LIBERO_only",
+      "revision": "63e96d966ad0af83f4eb63b79b94cadb06289bea",
+      "precision": "bf16",
+      "local_24gb_full_precision_fit": false
+    },
+    {
+      "id": "pear_generalist_bf16",
+      "role": "optional_precision_control",
+      "model": "mit-han-lab/Qwen3.8-27B-PEAR",
+      "revision": "65176e435e5fa80a059ebfafaf8215e6ad00a83e",
+      "precision": "bf16",
+      "enabled": false,
+      "enable_condition": "free capacity permits paired comparison"
+    }
+  ],
+  "tasks": {"suite": "libero_object", "qualification_order": [1, 0, 2]},
+  "pools": {
+    "identity": ["task_id", "pool_path", "generation_seed", "pool_local_start_id", "state_hash"],
+    "start_id_rule": "1000 + row index independently in each pool; not the generation seed",
+    "train": {"first_generation_seed": 1000, "count_per_task": 200, "first_start_id": 1000},
+    "gate": {"first_generation_seed": 2000, "count_per_task": 50, "first_start_id": 1000},
+    "report": {"first_generation_seed": 3000, "count_per_task": 50, "first_start_id": 1000, "frozen_until_final_comparison": true},
+    "existing_object1_train_candidate": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/runs/live/fresh-starts/object1.npy",
+    "existing_object1_train_metadata": "docs/assets/live-demo-rehearsal-20261203-fresh/receipts/fresh_starts_object1.json",
+    "required_checks": ["metadata and array shape agree", "valid collision-free initial placement", "reset reproduction", "disjoint generation seeds per task across splits", "no duplicate serialized state hashes per task across splits"],
+    "new_pool_generation_status": "not_started_by_this_plan"
+  },
+  "qualification": {
+    "reset_episodes_per_task_per_teacher": 5,
+    "reset_episodes_total_per_teacher": 15,
+    "pool": "gate",
+    "pool_local_start_ids": [1000, 1001, 1002, 1003, 1004],
+    "generation_seeds": [2000, 2001, 2002, 2003, 2004],
+    "native_horizon": 280,
+    "first_smoke_episodes": 1,
+    "recovery_task_id": 1,
+    "recovery_prefix_count": 3,
+    "recovery_prefix_rule": "Genuinely failing student prefixes on gate starts, frozen and replayed identically across teachers",
+    "selection_data": "gate_only",
+    "failures_retained_in_denominator": true,
+    "metrics": ["native_success", "native_steps", "teacher_calls", "invalid_response_rate", "reasoning_cap_rate", "teacher_latency_ms"],
+    "claim_limit": "Small screening batch; does not establish statistically significant superiority"
+  },
+  "teacher_recipe": {
+    "temperature": 0.3,
+    "reasoning_effort": "medium",
+    "ledger_turns": 12,
+    "prior_reasoning_tokens": 512,
+    "operational_samples_per_request": 1,
+    "distributional_collection_samples_per_state": 2,
+    "action_contract": "PEAR cm translation deltas, radian rotation deltas, signed categorical gripper close/open/hold",
+    "guard": "Existing teacher_reasoning_quality and exact action parser; caps are not accepted as clean labels",
+    "comparison_controls": ["same semantic prompt", "model-specific pinned tokenizer/chat template", "same observation ordering and transforms", "same horizon and request/token limits", "record serving versions and precision"],
+    "privileged_object_pose_input": false
+  },
+  "student_study": {
+    "status": "contingent_on_teacher_qualification",
+    "backbones": ["SmolVLM2-500M", "SmolVLM2-2.2B"],
+    "student_type": "base VLM encoder with learned action head",
+    "arms": ["matched_replay_only", "teacher_demonstrations", "dagger_first_draw_mse", "student_visited_two_draw_nll"],
+    "fit_seeds": [7, 11, 23],
+    "encoding_and_evaluation_device": "cuda",
+    "controls": ["same cumulative unique-state budgets", "same replay weighting", "same updates", "fresh optimizer", "backbone-specific re-encoding and normalization", "report teacher request count separately"],
+    "own_policy_claim_guard": "Shared trajectories collected by one model are not own-policy data for another model",
+    "final_evaluation_pool": "report"
+  },
+  "paths": {
+    "run_root": "runs/expanded-init-teacher-20261206-v1",
+    "pools": "runs/expanded-init-teacher-20261206-v1/pools/{split}/object{task_id}.npy",
+    "qualification": "runs/expanded-init-teacher-20261206-v1/qualification/{teacher_id}",
+    "recovery": "runs/expanded-init-teacher-20261206-v1/recovery/{teacher_id}",
+    "collection": "runs/expanded-init-teacher-20261206-v1/collection",
+    "students": "runs/expanded-init-teacher-20261206-v1/students",
+    "evaluation": "runs/expanded-init-teacher-20261206-v1/evaluation",
+    "status": "runs/expanded-init-teacher-20261206-v1/status.json",
+    "reviewed_outputs": "docs/assets/expanded-init-teacher-20261206-v1"
+  },
+  "interpretation": [
+    "LIBERO-only BF16 versus generalist NVFP4 changes both checkpoint and precision; optional generalist BF16 isolates that distinction.",
+    "Expanded starts on familiar tasks do not establish unseen-task generalization.",
+    "This manifest does not imply completed downloads, allocations, episodes, training, or teacher gains."
+  ]
+}

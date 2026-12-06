@@ -47,6 +47,11 @@ def layout(env, start) -> np.ndarray:
 
 
 def check(plan, task, out: Path, count: int) -> dict:
+    states = np.load(out, allow_pickle=False)
+    if states.ndim != 2 or states.shape[0] != count or count < 1:
+        raise ValueError("Fresh state array must have one nonempty row per requested layout")
+    all_finite = bool(np.isfinite(states).all())
+    unique_rows = int(np.unique(states, axis=0).shape[0])
     base = sim(plan, task)
     try:
         shipped = {t: layout(base, t) for t in range(10)}
@@ -61,12 +66,15 @@ def check(plan, task, out: Path, count: int) -> dict:
     diff = lambda a, b: float(np.max(np.abs(a - b))) if a.shape == b.shape else float("inf")   # noqa: E731
     res = dict(
         start3_unchanged=diff(same3, shipped[3]) <= 1e-9,
-        fresh_finite=all(np.isfinite(v).all() for v in fresh.values()),
+        fresh_finite=all_finite and all(np.isfinite(v).all() for v in fresh.values()),
+        all_rows_checked=int(states.shape[0]),
+        unique_rows=unique_rows,
         min_diff_to_starts_0_9=min(diff(v, s) for v in fresh.values() for s in shipped.values()),
         min_diff_between_fresh=min((diff(fresh[a], fresh[b]) for a in fresh for b in fresh if a < b), default=0.0),
     )
-    res["passed"] = bool(res["start3_unchanged"] and res["fresh_finite"]
-                         and res["min_diff_to_starts_0_9"] > 1e-3 and res["min_diff_between_fresh"] > 1e-3)
+    res["passed"] = bool(res["start3_unchanged"] and res["fresh_finite"] and unique_rows == count
+                         and res["min_diff_to_starts_0_9"] > 1e-3
+                         and (count == 1 or res["min_diff_between_fresh"] > 1e-3))
     return res
 
 
@@ -79,6 +87,8 @@ def main() -> None:
     ap.add_argument("--out", required=True, help="e.g. runs/live/fresh-starts/object1.npy")
     ap.add_argument("--check-only", action="store_true")
     a = ap.parse_args()
+    if a.count < 1:
+        ap.error("--count must be positive")
     plan = json.loads(Path(a.template).read_text())
     out = Path(a.out).absolute()
     meta_path = out.with_suffix(".json")
