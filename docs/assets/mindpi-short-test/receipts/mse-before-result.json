@@ -1,0 +1,18 @@
+{
+  "case": {
+    "task_id": 1,
+    "trial_id": 1000,
+    "scene_seed": 2000,
+    "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/pools/object1/starts.npy"
+  },
+  "split": "diagnostic",
+  "checkpoint_sha256": "3a872bccb4a159b072b05d58e73f7f7c17b35c130aa539a215aaadb5fee72076",
+  "success": false,
+  "status": "native_horizon",
+  "native_steps": 280,
+  "student_queries": 18,
+  "teacher_queries": 0,
+  "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-eval-400/before/object1-seed2000/rollout.mp4",
+  "student_latency_p50_ms": 43.03392350266222,
+  "peak_cuda_bytes": 1099875840
+}

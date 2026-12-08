@@ -90,8 +90,8 @@ def case():
     return dict(task_id=1, trial_id=1000, scene_seed=5000, fresh_starts="unused-by-fake")
 
 
-def episode(tmp_path, *, success_at=None, client=Client):
-    plan = dict(split="train", test_success_at=success_at)
+def episode(tmp_path, *, success_at=None, client=Client, execution_steps=16):
+    plan = dict(split="train", test_success_at=success_at, execution_steps=execution_steps)
     return r.run_episode(plan, case(), tmp_path, Encoder(), Head(), {"sha256": "checkpoint"},
                          time.time()+60, client_factory=client)
 
@@ -120,6 +120,27 @@ def test_terminal_success_stops_inside_coherent_chunk(tmp_path):
     receipt = json.loads((tmp_path / "student/query-001/student-action.json").read_text())
     assert receipt["executed_steps"] == 3 and len(receipt["native_actions"]) == 16
     assert len(rows) == 2
+
+
+def test_four_step_execution_preserves_full_sixteen_step_forecasts(tmp_path):
+    result, rows, _ = episode(tmp_path / "student", success_at=19, execution_steps=4)
+    assert result["success"] and result["native_steps"] == 19 and len(rows) == 5
+    assert result["forecast_horizon"] == 16 and result["execution_steps"] == 4
+    client = Client.instances[-1]
+    assert [len(c["actions"]) for c in client.calls if c["command"] == "step"] == [4]*5
+    receipts = [json.loads(x) for x in (tmp_path / "student/telemetry.jsonl").read_text().splitlines()]
+    assert [x["executed_steps"] for x in receipts] == [4, 4, 4, 4, 3]
+    for row in receipts:
+        assert row["forecast_horizon"] == 16 and row["execution_steps"] == 4
+        assert len(row["native_actions"]) == 16 and len(row["requested_actions"]) == 4
+        assert row["requested_actions"] == row["native_actions"][:4]
+        assert "label_mask" not in row
+
+
+@pytest.mark.parametrize("value", [0, 17, 4.0, True])
+def test_invalid_execution_prefix_rejected(value):
+    with pytest.raises(ValueError, match="integer in"):
+        r.execution_steps({"execution_steps": value})
 
 
 def test_cleanup_and_receipts_survive_rpc_failure(tmp_path):

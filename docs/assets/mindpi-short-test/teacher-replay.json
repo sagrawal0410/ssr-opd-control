@@ -1,0 +1,96 @@
+{
+  "mode": "native-action-replay",
+  "source": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/qualification/object1-seed2000",
+  "case": {
+    "task_id": 1,
+    "trial_id": 1000,
+    "scene_seed": 2000,
+    "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/pools/object1/starts.npy"
+  },
+  "split": "diagnostic",
+  "teacher_queries": 0,
+  "student_queries": 0,
+  "passed": false,
+  "success": true,
+  "native_steps": 125,
+  "strict_state_parity": false,
+  "step_outcome_parity": true,
+  "task_outcome_parity": true,
+  "strict_state_tolerance": {
+    "eef_pos": 1e-06,
+    "eef_quat": 1e-06,
+    "gripper_qpos": 1e-06
+  },
+  "state_error_units": {
+    "eef_pos": "meters",
+    "eef_quat": "xyzw components",
+    "gripper_qpos": "meters"
+  },
+  "max_state_abs_error": {
+    "eef_pos": 3.5142941456900445e-07,
+    "eef_quat": 4.1982102674809063e-07,
+    "gripper_qpos": 1.4634557949668586e-05
+  },
+  "first_state_mismatches": [
+    {
+      "native_step": 95,
+      "boundary": "after",
+      "field": "gripper_qpos",
+      "max_abs_error": 1.993230206491503e-06
+    },
+    {
+      "native_step": 96,
+      "boundary": "before",
+      "field": "gripper_qpos",
+      "max_abs_error": 1.993230206491503e-06
+    },
+    {
+      "native_step": 96,
+      "boundary": "after",
+      "field": "gripper_qpos",
+      "max_abs_error": 5.157647896106982e-06
+    },
+    {
+      "native_step": 97,
+      "boundary": "before",
+      "field": "gripper_qpos",
+      "max_abs_error": 5.157647896106982e-06
+    },
+    {
+      "native_step": 97,
+      "boundary": "after",
+      "field": "gripper_qpos",
+      "max_abs_error": 8.287131452854729e-06
+    },
+    {
+      "native_step": 98,
+      "boundary": "before",
+      "field": "gripper_qpos",
+      "max_abs_error": 8.287131452854729e-06
+    },
+    {
+      "native_step": 98,
+      "boundary": "after",
+      "field": "gripper_qpos",
+      "max_abs_error": 7.74407889226128e-06
+    },
+    {
+      "native_step": 99,
+      "boundary": "before",
+      "field": "gripper_qpos",
+      "max_abs_error": 7.74407889226128e-06
+    },
+    {
+      "native_step": 99,
+      "boundary": "after",
+      "field": "gripper_qpos",
+      "max_abs_error": 7.551430228118494e-06
+    },
+    {
+      "native_step": 100,
+      "boundary": "before",
+      "field": "gripper_qpos",
+      "max_abs_error": 7.551430228118494e-06
+    }
+  ]
+}

@@ -1,0 +1,381 @@
+{
+  "purpose": "isolated TRAIN capacity diagnostic on original qualification observations",
+  "source_role": "qualification",
+  "diagnostic_role": "capacity_train",
+  "primary_training_allowed": false,
+  "heldout_generalization_claim": false,
+  "source_episode": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/qualification/object1-seed2000",
+  "source_result_sha256": "d44e689947b26394502c18de5cdbc5aeb4bf55640abe2a24aa769e4c4e5fd911",
+  "teacher_queries": 0,
+  "new_teacher_draws": 0,
+  "qualification_files_modified": false,
+  "executed_steps": [
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    16,
+    13
+  ],
+  "updates": 2000,
+  "seed": 7,
+  "initialization": "same seed7 fresh scratch",
+  "cpu_threads": 2,
+  "fit_seconds": 2.6184238429996185,
+  "no_vlm_reencoding": true,
+  "same_features_and_calibration": true,
+  "random_before": {
+    "first4": {
+      "normalized_arm_rmse": 0.30591341853141785,
+      "native_arm_rmse": 0.26584216952323914,
+      "normalized_arm_max_abs": 1.1320205926895142,
+      "gripper_errors": 19,
+      "gripper_decisions": 32,
+      "per_state": [
+        {
+          "query": "query-000",
+          "normalized_arm_rmse": 0.23181435465812683,
+          "native_arm_rmse": 0.17971183359622955,
+          "gripper_errors": 2
+        },
+        {
+          "query": "query-001",
+          "normalized_arm_rmse": 0.3756292462348938,
+          "native_arm_rmse": 0.33831796050071716,
+          "gripper_errors": 3
+        },
+        {
+          "query": "query-002",
+          "normalized_arm_rmse": 0.4211580157279968,
+          "native_arm_rmse": 0.384149968624115,
+          "gripper_errors": 3
+        },
+        {
+          "query": "query-003",
+          "normalized_arm_rmse": 0.17801640927791595,
+          "native_arm_rmse": 0.13404729962348938,
+          "gripper_errors": 2
+        },
+        {
+          "query": "query-004",
+          "normalized_arm_rmse": 0.4208322763442993,
+          "native_arm_rmse": 0.37704741954803467,
+          "gripper_errors": 2
+        },
+        {
+          "query": "query-005",
+          "normalized_arm_rmse": 0.39349687099456787,
+          "native_arm_rmse": 0.36245065927505493,
+          "gripper_errors": 3
+        },
+        {
+          "query": "query-006",
+          "normalized_arm_rmse": 0.26453375816345215,
+          "native_arm_rmse": 0.22515004873275757,
+          "gripper_errors": 1
+        },
+        {
+          "query": "query-007",
+          "normalized_arm_rmse": 0.16182638704776764,
+          "native_arm_rmse": 0.1258620321750641,
+          "gripper_errors": 3
+        }
+      ]
+    },
+    "full16": {
+      "normalized_arm_rmse": 0.32665160298347473,
+      "native_arm_rmse": 0.2850765585899353,
+      "normalized_arm_max_abs": 1.1594288349151611,
+      "gripper_errors": 64,
+      "gripper_decisions": 128,
+      "per_state": [
+        {
+          "query": "query-000",
+          "normalized_arm_rmse": 0.34135007858276367,
+          "native_arm_rmse": 0.3007960915565491,
+          "gripper_errors": 9
+        },
+        {
+          "query": "query-001",
+          "normalized_arm_rmse": 0.36558136343955994,
+          "native_arm_rmse": 0.3239608108997345,
+          "gripper_errors": 6
+        },
+        {
+          "query": "query-002",
+          "normalized_arm_rmse": 0.37491297721862793,
+          "native_arm_rmse": 0.33721858263015747,
+          "gripper_errors": 10
+        },
+        {
+          "query": "query-003",
+          "normalized_arm_rmse": 0.355087548494339,
+          "native_arm_rmse": 0.30932480096817017,
+          "gripper_errors": 7
+        },
+        {
+          "query": "query-004",
+          "normalized_arm_rmse": 0.3820607662200928,
+          "native_arm_rmse": 0.3373115360736847,
+          "gripper_errors": 7
+        },
+        {
+          "query": "query-005",
+          "normalized_arm_rmse": 0.38774850964546204,
+          "native_arm_rmse": 0.34803643822669983,
+          "gripper_errors": 7
+        },
+        {
+          "query": "query-006",
+          "normalized_arm_rmse": 0.21212854981422424,
+          "native_arm_rmse": 0.17746905982494354,
+          "gripper_errors": 10
+        },
+        {
+          "query": "query-007",
+          "normalized_arm_rmse": 0.19434277713298798,
+          "native_arm_rmse": 0.1464950144290924,
+          "gripper_errors": 8
+        }
+      ]
+    },
+    "mean_objective_loss": 0.809108555316925
+  },
+  "trained400": {
+    "first4": {
+      "normalized_arm_rmse": 0.043426480144262314,
+      "native_arm_rmse": 0.03997872769832611,
+      "normalized_arm_max_abs": 0.2049412727355957,
+      "gripper_errors": 0,
+      "gripper_decisions": 32,
+      "per_state": [
+        {
+          "query": "query-000",
+          "normalized_arm_rmse": 0.043411735445261,
+          "native_arm_rmse": 0.039517078548669815,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-001",
+          "normalized_arm_rmse": 0.0577467642724514,
+          "native_arm_rmse": 0.053569383919239044,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-002",
+          "normalized_arm_rmse": 0.050446588546037674,
+          "native_arm_rmse": 0.04694819450378418,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-003",
+          "normalized_arm_rmse": 0.0386078916490078,
+          "native_arm_rmse": 0.035171493887901306,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-004",
+          "normalized_arm_rmse": 0.07275672256946564,
+          "native_arm_rmse": 0.06730286777019501,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-005",
+          "normalized_arm_rmse": 0.06703250855207443,
+          "native_arm_rmse": 0.06256380677223206,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-006",
+          "normalized_arm_rmse": 0.013257453218102455,
+          "native_arm_rmse": 0.011319529265165329,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-007",
+          "normalized_arm_rmse": 0.004152168054133654,
+          "native_arm_rmse": 0.0034374671522527933,
+          "gripper_errors": 0
+        }
+      ]
+    },
+    "full16": {
+      "normalized_arm_rmse": 0.0327455960214138,
+      "native_arm_rmse": 0.02976382151246071,
+      "normalized_arm_max_abs": 0.2049412727355957,
+      "gripper_errors": 0,
+      "gripper_decisions": 128,
+      "per_state": [
+        {
+          "query": "query-000",
+          "normalized_arm_rmse": 0.03556174039840698,
+          "native_arm_rmse": 0.03214556351304054,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-001",
+          "normalized_arm_rmse": 0.03766857087612152,
+          "native_arm_rmse": 0.03449226915836334,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-002",
+          "normalized_arm_rmse": 0.03807233273983002,
+          "native_arm_rmse": 0.034857217222452164,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-003",
+          "normalized_arm_rmse": 0.047197215259075165,
+          "native_arm_rmse": 0.043760813772678375,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-004",
+          "normalized_arm_rmse": 0.044737644493579865,
+          "native_arm_rmse": 0.04015684500336647,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-005",
+          "normalized_arm_rmse": 0.04527797922492027,
+          "native_arm_rmse": 0.041816290467977524,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-006",
+          "normalized_arm_rmse": 0.00944577157497406,
+          "native_arm_rmse": 0.007714506238698959,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-007",
+          "normalized_arm_rmse": 0.004003508016467094,
+          "native_arm_rmse": 0.0031670662574470043,
+          "gripper_errors": 0
+        }
+      ]
+    },
+    "mean_objective_loss": 0.013473128899931908
+  },
+  "trained2000": {
+    "first4": {
+      "normalized_arm_rmse": 0.003093829145655036,
+      "native_arm_rmse": 0.0028913537971675396,
+      "normalized_arm_max_abs": 0.048859238624572754,
+      "gripper_errors": 0,
+      "gripper_decisions": 32,
+      "per_state": [
+        {
+          "query": "query-000",
+          "normalized_arm_rmse": 0.0013134764740243554,
+          "native_arm_rmse": 0.0012180317426100373,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-001",
+          "normalized_arm_rmse": 0.0010797422146424651,
+          "native_arm_rmse": 0.0010074781021103263,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-002",
+          "normalized_arm_rmse": 0.003919251263141632,
+          "native_arm_rmse": 0.0036677883472293615,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-003",
+          "normalized_arm_rmse": 0.0009158538887277246,
+          "native_arm_rmse": 0.00083437334978953,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-004",
+          "normalized_arm_rmse": 0.014024383388459682,
+          "native_arm_rmse": 0.013147274032235146,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-005",
+          "normalized_arm_rmse": 0.0030359227675944567,
+          "native_arm_rmse": 0.002841716865077615,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-006",
+          "normalized_arm_rmse": 0.0002825700503308326,
+          "native_arm_rmse": 0.0002485585573595017,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-007",
+          "normalized_arm_rmse": 0.0001794332347344607,
+          "native_arm_rmse": 0.00016560894437134266,
+          "gripper_errors": 0
+        }
+      ]
+    },
+    "full16": {
+      "normalized_arm_rmse": 0.0030473850201815367,
+      "native_arm_rmse": 0.0028472747653722763,
+      "normalized_arm_max_abs": 0.048859238624572754,
+      "gripper_errors": 0,
+      "gripper_decisions": 128,
+      "per_state": [
+        {
+          "query": "query-000",
+          "normalized_arm_rmse": 0.0009863699087873101,
+          "native_arm_rmse": 0.0009053920512087643,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-001",
+          "normalized_arm_rmse": 0.0013690512860193849,
+          "native_arm_rmse": 0.0012786221923306584,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-002",
+          "normalized_arm_rmse": 0.0024050206411629915,
+          "native_arm_rmse": 0.0022414149716496468,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-003",
+          "normalized_arm_rmse": 0.01036855485290289,
+          "native_arm_rmse": 0.009718860499560833,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-004",
+          "normalized_arm_rmse": 0.0070550404489040375,
+          "native_arm_rmse": 0.006612399127334356,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-005",
+          "normalized_arm_rmse": 0.0017735216533765197,
+          "native_arm_rmse": 0.0016516196774318814,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-006",
+          "normalized_arm_rmse": 0.0002390472945990041,
+          "native_arm_rmse": 0.00020739577303174883,
+          "gripper_errors": 0
+        },
+        {
+          "query": "query-007",
+          "normalized_arm_rmse": 0.00018247414845973253,
+          "native_arm_rmse": 0.0001624918804736808,
+          "gripper_errors": 0
+        }
+      ]
+    },
+    "mean_objective_loss": 0.0008500300464220345
+  },
+  "closed_loop_evaluation": "not run; root coordinates separately"
+}

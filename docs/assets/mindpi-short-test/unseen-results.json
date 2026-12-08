@@ -1,0 +1,200 @@
+{
+  "purpose": "frozen-recipe diagnostic on two fresh layouts excluded from these students training",
+  "training_scene_seeds": [
+    2000
+  ],
+  "evaluation_scene_seeds": [
+    5010,
+    5011
+  ],
+  "sample_size": 2,
+  "teacher_calls_during_evaluation": 0,
+  "statistically_significant_claim": false,
+  "on_policy_distillation_gain_claim": false,
+  "arms": [
+    {
+      "name": "mse-before",
+      "successes": 0,
+      "episodes": [
+        {
+          "case": {
+            "task_id": 1,
+            "trial_id": 1000,
+            "scene_seed": 5010,
+            "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+          },
+          "split": "gate",
+          "checkpoint_sha256": "3a872bccb4a159b072b05d58e73f7f7c17b35c130aa539a215aaadb5fee72076",
+          "success": false,
+          "status": "native_horizon",
+          "native_steps": 280,
+          "student_queries": 18,
+          "teacher_queries": 0,
+          "forecast_horizon": 16,
+          "execution_steps": 16,
+          "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-gate-01/mse-before/object1-seed5010/rollout.mp4",
+          "student_latency_p50_ms": 42.98226200262434,
+          "peak_cuda_bytes": 1099875840
+        },
+        {
+          "case": {
+            "task_id": 1,
+            "trial_id": 1001,
+            "scene_seed": 5011,
+            "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+          },
+          "split": "gate",
+          "checkpoint_sha256": "3a872bccb4a159b072b05d58e73f7f7c17b35c130aa539a215aaadb5fee72076",
+          "success": false,
+          "status": "native_horizon",
+          "native_steps": 280,
+          "student_queries": 18,
+          "teacher_queries": 0,
+          "forecast_horizon": 16,
+          "execution_steps": 16,
+          "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-gate-01/mse-before/object1-seed5011/rollout.mp4",
+          "student_latency_p50_ms": 43.126347998622805,
+          "peak_cuda_bytes": 1099875840
+        }
+      ]
+    },
+    {
+      "name": "mse-after",
+      "successes": 1,
+      "episodes": [
+        {
+          "case": {
+            "task_id": 1,
+            "trial_id": 1000,
+            "scene_seed": 5010,
+            "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+          },
+          "split": "gate",
+          "checkpoint_sha256": "1334de73fb59373fd61b21314190c9dea8fb99e9a2c5e9112561d4b9bf70837d",
+          "success": true,
+          "status": "success",
+          "native_steps": 135,
+          "student_queries": 9,
+          "teacher_queries": 0,
+          "forecast_horizon": 16,
+          "execution_steps": 16,
+          "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-gate-01/mse-after/object1-seed5010/rollout.mp4",
+          "student_latency_p50_ms": 41.321639000670984,
+          "peak_cuda_bytes": 1099875840
+        },
+        {
+          "case": {
+            "task_id": 1,
+            "trial_id": 1001,
+            "scene_seed": 5011,
+            "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+          },
+          "split": "gate",
+          "checkpoint_sha256": "1334de73fb59373fd61b21314190c9dea8fb99e9a2c5e9112561d4b9bf70837d",
+          "success": false,
+          "status": "native_horizon",
+          "native_steps": 280,
+          "student_queries": 18,
+          "teacher_queries": 0,
+          "forecast_horizon": 16,
+          "execution_steps": 16,
+          "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-gate-01/mse-after/object1-seed5011/rollout.mp4",
+          "student_latency_p50_ms": 41.38137900008587,
+          "peak_cuda_bytes": 1099875840
+        }
+      ]
+    },
+    {
+      "name": "nll-before",
+      "successes": 0,
+      "episodes": [
+        {
+          "case": {
+            "task_id": 1,
+            "trial_id": 1000,
+            "scene_seed": 5010,
+            "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+          },
+          "split": "gate",
+          "checkpoint_sha256": "2187a6f34e55803e9dfbb6d8b63b3b0564d2622cd16d539b13a5fd730ae6fd2c",
+          "success": false,
+          "status": "native_horizon",
+          "native_steps": 280,
+          "student_queries": 18,
+          "teacher_queries": 0,
+          "forecast_horizon": 16,
+          "execution_steps": 16,
+          "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-gate-01/nll-before/object1-seed5010/rollout.mp4",
+          "student_latency_p50_ms": 42.965696498868056,
+          "peak_cuda_bytes": 1099875840
+        },
+        {
+          "case": {
+            "task_id": 1,
+            "trial_id": 1001,
+            "scene_seed": 5011,
+            "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+          },
+          "split": "gate",
+          "checkpoint_sha256": "2187a6f34e55803e9dfbb6d8b63b3b0564d2622cd16d539b13a5fd730ae6fd2c",
+          "success": false,
+          "status": "native_horizon",
+          "native_steps": 280,
+          "student_queries": 18,
+          "teacher_queries": 0,
+          "forecast_horizon": 16,
+          "execution_steps": 16,
+          "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-gate-01/nll-before/object1-seed5011/rollout.mp4",
+          "student_latency_p50_ms": 42.89040149888024,
+          "peak_cuda_bytes": 1099875840
+        }
+      ]
+    },
+    {
+      "name": "nll-after",
+      "successes": 2,
+      "episodes": [
+        {
+          "case": {
+            "task_id": 1,
+            "trial_id": 1000,
+            "scene_seed": 5010,
+            "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+          },
+          "split": "gate",
+          "checkpoint_sha256": "3a6b55188bf0b94479ec059da8818e3e64576ce9d07fe60ced92a279cbb987d2",
+          "success": true,
+          "status": "success",
+          "native_steps": 136,
+          "student_queries": 9,
+          "teacher_queries": 0,
+          "forecast_horizon": 16,
+          "execution_steps": 16,
+          "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-gate-01/nll-after/object1-seed5010/rollout.mp4",
+          "student_latency_p50_ms": 41.273831004218664,
+          "peak_cuda_bytes": 1099875840
+        },
+        {
+          "case": {
+            "task_id": 1,
+            "trial_id": 1001,
+            "scene_seed": 5011,
+            "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+          },
+          "split": "gate",
+          "checkpoint_sha256": "3a6b55188bf0b94479ec059da8818e3e64576ce9d07fe60ced92a279cbb987d2",
+          "success": true,
+          "status": "success",
+          "native_steps": 133,
+          "student_queries": 9,
+          "teacher_queries": 0,
+          "forecast_horizon": 16,
+          "execution_steps": 16,
+          "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/capacity-gate-01/nll-after/object1-seed5011/rollout.mp4",
+          "student_latency_p50_ms": 41.3595469944994,
+          "peak_cuda_bytes": 1099875840
+        }
+      ]
+    }
+  ]
+}

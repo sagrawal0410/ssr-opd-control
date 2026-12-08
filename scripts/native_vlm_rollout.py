@@ -2,8 +2,8 @@
 """Bounded, teacher-free native student rollouts and exact teacher-action replay.
 
 Plan: split, student{model,snapshot,device}, checkpoints[{name,path}], cases,
-native_python, pear_root, wall_seconds, episode_wall_seconds. Every checkpoint
-runs the same cases. --replay-episode instead checks archived native actions and
+native_python, pear_root, wall_seconds, episode_wall_seconds, execution_steps
+(default16). Every checkpoint runs the same cases. --replay-episode instead checks archived native actions and
 states without loading a VLM. Optional feature_cache checks cached/live parity.
 """
 from __future__ import annotations
@@ -34,6 +34,13 @@ from ssr_opd.native_chunk import load_native_checkpoint
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def execution_steps(plan):
+    steps = plan.get("execution_steps", CHUNK)
+    if type(steps) is not int or not 1 <= steps <= CHUNK:
+        raise ValueError("execution_steps must be an integer in [1,16]")
+    return steps
+
+
 class SimulationClient(NativeClient):
     def __init__(self, plan, folder, deadline):
         self.deadline = deadline
@@ -51,6 +58,7 @@ class SimulationClient(NativeClient):
 
 
 def validate_plan(plan, *, replay=False):
+    execution_steps(plan)
     if plan.get("split") not in {"train", "gate", "report", "diagnostic"}:
         raise ValueError("Declare split=train/gate/report/diagnostic explicitly")
     for key, default in (("wall_seconds", 1800), ("episode_wall_seconds", 300)):
@@ -162,11 +170,13 @@ def feature_parity(encoder, head, cache_path, *, limit=3):
 def run_episode(plan, case, folder, encoder, head, checkpoint, deadline,
                 client_factory=SimulationClient):
     """Run one student-only episode; preserve failures and all own-policy inputs."""
+    prefix = execution_steps(plan)
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=False)
     result = dict(case=case, split=plan["split"], checkpoint_sha256=checkpoint["sha256"],
                   success=False, status="not_started", native_steps=0, student_queries=0,
-                  teacher_queries=0, video=str(folder / "rollout.mp4"))
+                  teacher_queries=0, forecast_horizon=CHUNK, execution_steps=prefix,
+                  video=str(folder / "rollout.mp4"))
     client, obs = None, None
     rows, features, latencies = [], [], []
     try:
@@ -176,6 +186,7 @@ def run_episode(plan, case, folder, encoder, head, checkpoint, deadline,
         obs = client.call(dict(command="reset", case=case, output=str(folder)))
         if obs["native_steps"] != 0 or obs["native_step_limit"] != HORIZON:
             raise ValueError("Native reset/horizon mismatch")
+        result["status"] = "running"
         while not obs["done"]:
             if time.time() >= deadline:
                 raise TimeoutError("Student rollout wall budget exhausted")
@@ -199,10 +210,11 @@ def run_episode(plan, case, folder, encoder, head, checkpoint, deadline,
             rows.append(dict(observation_path=str((directory / "observation.json").resolve()),
                              input_sha256=digest, native_steps=obs["native_steps"]))
             features.append(feature)
-            requested = actions[:HORIZON - obs["native_steps"]].tolist()
+            requested = actions[:min(prefix, HORIZON - obs["native_steps"])].tolist()
             receipt = dict(owner="student", split=plan["split"], query=query,
                            checkpoint_sha256=checkpoint["sha256"], source_input_sha256=digest,
                            native_step_before=obs["native_steps"], native_actions=actions.tolist(),
+                           forecast_horizon=CHUNK, execution_steps=prefix,
                            requested_actions=requested, executed_steps=0, teacher_queries=0,
                            encoding_latency_ms=1000*(encoded_at-started),
                            action_latency_ms=1000*(finished-encoded_at),
@@ -218,6 +230,7 @@ def run_episode(plan, case, folder, encoder, head, checkpoint, deadline,
             append(folder / "telemetry.jsonl", receipt)
             for row in trace:
                 append(folder / "student-steps.jsonl", dict(row, owner="student", query=query,
+                       forecast_horizon=CHUNK, execution_steps=prefix,
                        teacher_queries_so_far=0, student_latency_ms=receipt["student_latency_ms"]))
             latencies.append(receipt["student_latency_ms"])
             obs = after
@@ -340,7 +353,8 @@ def run(plan, output, *, replay=None):
         require_manifest(encoder, payload, head)
         heads.append((dict(item, sha256=sha(item["path"])), head))
     summary = dict(mode="student-only", split=plan["split"], teacher_queries=0,
-                   encoder_manifest=encoder.manifest, horizon=HORIZON, chunk_steps=CHUNK, checkpoints=[])
+                   encoder_manifest=encoder.manifest, horizon=HORIZON, chunk_steps=CHUNK,
+                   forecast_horizon=CHUNK, execution_steps=execution_steps(plan), checkpoints=[])
     for checkpoint, head in heads:
         folder = output / checkpoint["name"]
         folder.mkdir()
@@ -357,6 +371,7 @@ def run(plan, output, *, replay=None):
             rows.extend(new_rows)
             features.extend(new_features)
             save(folder / "summary.json", dict(checkpoint=checkpoint, episodes=results,
+                 forecast_horizon=CHUNK, execution_steps=execution_steps(plan),
                  successes=sum(r["success"] and r["status"] == "success" for r in results),
                  completed=sum(r["status"] in {"success", "native_horizon"} for r in results),
                  requested=len(plan["cases"]), teacher_queries=0))
