@@ -4,12 +4,13 @@ Shaurya's requested order is: qualify a different teacher, expand task coverage,
 then increase the number of random starts if needed. This supersedes the
 PEAR-LIBERO-only-first ordering in `expanded-init-teacher-study.md`.
 
-The current candidate is **Qwen/Qwen3-VL-32B-Instruct**, revision
+The first screened candidate was **Qwen/Qwen3-VL-32B-Instruct**, revision
 `0cfaf48183f594c314753d30a4c4974bc75f3ccb`, on an MIT ORCD H100 (80 GB).
 It is a base Qwen vision-language model, not PEAR and not a pretrained robot
 policy. Its ability to control LIBERO must be measured. The smaller 8B candidate
 is pinned at `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b` for a local fallback.
-No Modal or other paid cloud compute is used.
+No Modal or other paid cloud compute is used. The current teacher is the
+Qwen-derived MindPI LIBERO policy; its initial three-episode pilot passed below.
 
 ## First check
 
@@ -51,12 +52,12 @@ and actual robot competence remain separate checks.
 4. Increase random-start/data volume only after the teacher and learning mechanics
    pass those checks. Preserve regressions and failed teacher episodes.
 
-The next candidate is the released Qwen-derived **MindPI LIBERO flow policy**,
+The current candidate is the released Qwen-derived **MindPI LIBERO flow policy**,
 `EmberNoWeither/MindPI_OXEMix_LIBERO_Finetuned` at
 `e139df5c149e353cc0a16b9cb6ea3f35d74a156f`, with VLAFlow source
 `0343ee3dcb360bef45bd6650480548bb029eface`. Both its weights and the required
 Qwen3-VL-4B backbone are downloaded; an isolated runtime imports successfully.
-Robot competence is still unverified. It samples fresh flow noise for each
+Its initial reset pilot succeeded on three tasks. It samples fresh flow noise for each
 16-step action chunk, so two calls can supply genuine distributional targets.
 These are native controller actions: use a separate action head and normalization,
 never the old centimeter-macro head or mixed PEAR macro replay.
@@ -65,8 +66,16 @@ MindPI's first GPU attempt loaded all checkpoint weights strictly, with a BF16
 backbone and FP32 flow expert, but its first inference failed because Triton's
 compiler could not find `Python.h`. No native actions ran. A corrected bounded
 ORCD retry (`32185455`) supplies the same Python-header setting used by the
-working Qwen server. Its result is pending verification after the authenticated
-SSH connection dropped; **do not interpret the initial attempt as 0/3 task success**.
+working Qwen server. After reconnecting, the retry was verified as completed with
+exit code zero: Object1 succeeded at 125 native steps, Object0 at 131, and Object2
+at 115. It accepted 25 queried states / 50 genuine action-chunk samples, always
+executing draw zero. **Do not interpret the initial attempt as 0/3 task success**.
+[Pilot receipt](assets/nonpear-teacher/mindpi-qualification.json).
+
+This is one layout per task, and all three tasks place an object into a basket.
+It establishes a working teacher pilot, not broad task coverage, superiority to
+PEAR, recovery ability, student learning, or an OPD gain. MindPI already received
+robotics pretraining and LIBERO fine-tuning; we have not fine-tuned PEAR here.
 
 The new native student path is isolated in `src/ssr_opd/native_chunk.py` and
 `scripts/native_vlm_features.py`. It supports coherent first-draw arm MSE plus
@@ -76,6 +85,43 @@ The 507,482,304-parameter base VLM successfully encoded real reset observations
 from Object1/0/2 on the RTX 4090: three 2,507-dimensional feature vectors,
 1.10 GB peak CUDA allocation. This is an input-pipeline check, **not a trained
 native student or an OPD gain**. [Receipt](assets/nonpear-teacher/native-student-feature-smoke.json).
+
+## Reassessment before native student training, December 8
+
+Prompted generic Qwen was an unreliable route to low-level control in our checks.
+MindPI is already an actual Qwen-derived VLA, with a flow action expert rather
+than text-prompted movement commands. The official
+[Qwen-VLA repository](https://github.com/QwenLM/Qwen-VLA) describes Base and
+Instruct policies, but the checked public tree contains README/assets and we did
+not find runnable public weights or inference code there. The released
+[StarVLA QwenPI checkpoint](https://huggingface.co/StarVLA/Qwen3-VL-PI-LIBERO-4in1)
+is a possible second teacher, not a model we have run or verified locally.
+
+Teacher competence does not validate the student design. A frozen 500M encoder
+and randomly initialized chunk head trained on a few dozen observations may
+memorize examples without learning precise visual control. The native 16-step
+action space also differs from the previous PEAR macro-policy experiments.
+Neither a larger head nor another teacher alone establishes a fix.
+
+The next checks, before substantial collection or training, are:
+
+1. Replay archived teacher chunks from their exact resets and confirm execution
+   parity; confirm cached and live student features/actions agree.
+2. Fit a short MSE baseline on a separate TRAIN trajectory, then execute it from
+   that same start and inspect its first divergence. Low training loss alone is
+   insufficient. Treat the frozen-head design as a diagnostic baseline.
+3. If it cannot reproduce TRAIN behavior, isolate representation, decoder, and
+   action-error accumulation. Compare trainable VLM adapters or an established
+   action decoder as controlled changes; do not assume more labels solve it.
+4. Check distinct manipulation types and actual student-prefix teacher recovery
+   before scaling the number of random starts.
+5. Once the student learns, compare matched-budget extra teacher demonstrations
+   against genuine student-visited corrections, with MSE and two-draw NLL and
+   untouched unassisted evaluation starts. Do not promise that NLL must win.
+
+Students retain base-VLM initialization, as requested. A robotics-pretrained
+student would be an explicitly separate baseline. No new native student
+training or additional teacher collection has been launched during this review.
 
 ## Recovered earlier run
 
