@@ -184,3 +184,48 @@ def test_other_jobs_gpu_does_not_block_allocation(monkeypatch):
     result = lease.idle_preflight(Path("/venv/bin/python"), env)
     assert result["cuda_visible_gpu_uuids"] == [GPU_ONE]
     assert result["allocated_compute_processes"] == []
+
+
+def test_slurm_cgroup_minor_number_maps_physical_gpu_six():
+    diagnostics = {}
+    env = {"SLURM_JOB_ID": "32181808", "SLURM_JOB_GPUS": "6", "CUDA_VISIBLE_DEVICES": "0"}
+    assert lease.allocated_gpu_uuids(f"0, {GPU_ONE}, 6\n", [GPU_ONE], env, diagnostics) == {GPU_ONE}
+    assert "index/minor" in diagnostics["mapping_rationale"][-1]
+
+
+@pytest.mark.parametrize("cvd", ["0", "6", GPU_ONE])
+def test_single_cgroup_gpu_allows_verified_ordinal_remap(cvd):
+    diagnostics = {}
+    env = {"SLURM_JOB_ID": "32181808", "SLURM_JOB_GPUS": "6", "CUDA_VISIBLE_DEVICES": cvd}
+    assert lease.allocated_gpu_uuids(f"0, {GPU_ONE}\n", [GPU_ONE], env, diagnostics) == {GPU_ONE}
+    assert "single cgroup-visible" in diagnostics["mapping_rationale"][-1]
+
+
+@pytest.mark.parametrize("inventory,allocation,cvd", [
+    (f"0, {GPU_ONE}\n", "6", ""),
+    (f"0, {GPU_ONE}\n", "6", "0,1"),
+    (f"0, {GPU_ONE}\n", "6", "4"),
+    (f"0, {GPU_ONE}\n", "6,7", "0"),
+    (GPU_INVENTORY, "6", "0"),
+    (f"0, {GPU_ZERO}, 1\n1, {GPU_ONE}, 0\n", "1", "0"),
+])
+def test_cgroup_fallback_does_not_relax_ambiguous_mapping(inventory, allocation, cvd):
+    env = {"SLURM_JOB_ID": "42", "SLURM_JOB_GPUS": allocation, "CUDA_VISIBLE_DEVICES": cvd}
+    with pytest.raises(RuntimeError):
+        lease.allocated_gpu_uuids(inventory, [GPU_ONE], env)
+
+
+def test_failed_gpu_mapping_saves_raw_diagnostics(monkeypatch, tmp_path):
+    answers = iter([GPU_INVENTORY, json.dumps([GPU_ONE])])
+    monkeypatch.setattr(lease.subprocess, "check_output", lambda *a, **k: next(answers))
+    output = tmp_path / "gpu-preflight.json"
+    env = {"SLURM_JOB_ID": "42", "SLURM_JOB_GPUS": "6", "CUDA_VISIBLE_DEVICES": "0"}
+    with pytest.raises(RuntimeError, match="allocation token"):
+        lease.idle_preflight(Path("/venv/bin/python"), env, output)
+    diagnostics = json.loads(output.read_text())
+    assert diagnostics["raw_nvidia_smi_inventory"] == GPU_INVENTORY
+    assert diagnostics["raw_cuda_visible_uuids"] == [GPU_ONE]
+    assert diagnostics["selected_gpu_uuids"] == [GPU_ONE]
+    assert diagnostics["slurm_job_gpus"] == "6"
+    assert diagnostics["cuda_visible_devices"] == "0"
+    assert diagnostics["error"]["type"] == "RuntimeError"

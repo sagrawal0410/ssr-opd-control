@@ -124,7 +124,8 @@ def validate_models(body: dict, snapshot: Path, model: str = "8B") -> None:
         raise ValueError("Unexpected live Qwen model alias, snapshot root, or context limit")
 
 
-def allocated_gpu_uuids(inventory: str, visible: list[str], env: dict[str, str]) -> set[str]:
+def allocated_gpu_uuids(inventory: str, visible: list[str], env: dict[str, str],
+                        diagnostics: dict | None = None) -> set[str]:
     """Map actual CUDA UUIDs to physical GPUs, including Slurm's remapped ordinal 0.
 
     The server is single-GPU. Requiring one visible GPU avoids quietly selecting
@@ -135,53 +136,114 @@ def allocated_gpu_uuids(inventory: str, visible: list[str], env: dict[str, str])
     def canonical(value: str) -> str:
         value = value.strip()
         return "GPU-" + str(uuid.UUID(value.removeprefix("GPU-")))
-    indices = {}
+    indices, minors, rows = {}, {}, []
     for line in inventory.splitlines():
         if line.strip():
-            index, device_uuid = (v.strip() for v in line.split(",", 1))
-            indices[index] = canonical(device_uuid)
+            fields = [v.strip() for v in line.split(",")]
+            if len(fields) not in (2, 3):
+                raise RuntimeError("Unexpected nvidia-smi GPU inventory format")
+            index, device_uuid = fields[:2]
+            device_uuid = canonical(device_uuid)
+            if index in indices or device_uuid in indices.values():
+                raise RuntimeError("Duplicate GPU inventory entries are ambiguous")
+            indices[index] = device_uuid
+            minor = fields[2] if len(fields) == 3 else None
+            if minor is not None and minor.isdecimal():
+                if minor in minors:
+                    raise RuntimeError("Duplicate GPU minor numbers are ambiguous")
+                minors[minor] = device_uuid
+            rows.append(dict(index=index, uuid=device_uuid, minor_number=minor))
     selected = {canonical(device_uuid) for device_uuid in visible}
+    if diagnostics is not None:
+        diagnostics.update(parsed_inventory=rows, selected_gpu_uuids=sorted(selected))
     if len(visible) != 1 or len(selected) != 1 or not selected <= set(indices.values()):
         raise RuntimeError("Cannot verify exactly one CUDA-visible GPU against nvidia-smi")
+    rationale = ["one CUDA-visible UUID matches nvidia-smi inventory"]
     if env.get("SLURM_JOB_ID"):
         allocation = env.get("SLURM_STEP_GPUS") or env.get("SLURM_JOB_GPUS")
         if allocation:
             allocated = set()
-            for token in allocation.split(","):
-                token = token.strip()
-                if token in indices:
-                    allocated.add(indices[token])
-                elif token.startswith("GPU-"):
+            tokens = [token.strip() for token in allocation.split(",")]
+            for token in tokens:
+                if token.startswith("GPU-"):
                     allocated.add(canonical(token))
+                    rationale.append("Slurm allocation UUID")
                 else:
-                    raise RuntimeError(f"Cannot verify Slurm GPU allocation token: {token!r}")
+                    matches = {mapping[token] for mapping in (indices, minors) if token in mapping}
+                    if len(matches) > 1:
+                        raise RuntimeError("Slurm ordinal matches conflicting GPU index/minor mappings")
+                    if matches:
+                        allocated.update(matches)
+                        rationale.append("Slurm ordinal matches nvidia-smi index/minor number")
+                        continue
+                    cvd = env.get("CUDA_VISIBLE_DEVICES", "").strip()
+                    # Slurm's physical ordinal may be hidden by the job cgroup:
+                    # observed job 32181808 exposed GPU 6 as the sole NVML index 0.
+                    # Permit this only when all three views identify one device,
+                    # and CUDA visibility names that local/global ordinal or UUID.
+                    visibility_matches = cvd in {*indices, token, *selected}
+                    if (len(rows) == len(tokens) == 1 and token.isdecimal()
+                            and visibility_matches):
+                        allocated.update(selected)
+                        rationale.append("single Slurm allocation + single cgroup-visible NVML/CUDA UUID; "
+                                         "CUDA visibility confirms remapped ordinal")
+                    else:
+                        raise RuntimeError(f"Cannot verify Slurm GPU allocation token: {token!r}")
             if not selected <= allocated:
                 raise RuntimeError("CUDA-visible GPU does not match the explicit Slurm allocation")
         elif not env.get("CUDA_VISIBLE_DEVICES"):
             raise RuntimeError("Slurm allocation has neither explicit GPU IDs nor CUDA visibility metadata")
+    if diagnostics is not None:
+        diagnostics["mapping_rationale"] = rationale
     return selected
 
 
-def idle_preflight(python: Path, env: dict[str, str]) -> dict:
-    inventory = subprocess.check_output(
-        ["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader,nounits"],
-        text=True, timeout=10, env=env)
+def idle_preflight(python: Path, env: dict[str, str], diagnostics_path: Path | None = None) -> dict:
+    diagnostics = dict(slurm_job_id=env.get("SLURM_JOB_ID"),
+                       slurm_job_gpus=env.get("SLURM_JOB_GPUS"),
+                       slurm_step_gpus=env.get("SLURM_STEP_GPUS"),
+                       cuda_visible_devices=env.get("CUDA_VISIBLE_DEVICES"))
+    try:
+        return _idle_preflight(python, env, diagnostics)
+    except BaseException as exc:
+        diagnostics["error"] = dict(type=type(exc).__name__, message=str(exc))
+        raise
+    finally:
+        # Persist raw allocation/inventory/probe evidence even when mapping fails.
+        if diagnostics_path is not None:
+            save(diagnostics_path, diagnostics)
+
+
+def _idle_preflight(python: Path, env: dict[str, str], diagnostics: dict) -> dict:
+    try:
+        inventory = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=index,uuid,minor_number", "--format=csv,noheader,nounits"],
+            text=True, timeout=10, env=env, stderr=subprocess.PIPE)
+    except subprocess.CalledProcessError as exc:
+        diagnostics["minor_number_query_error"] = str(exc.stderr)
+        inventory = subprocess.check_output(
+            ["nvidia-smi", "--query-gpu=index,uuid", "--format=csv,noheader,nounits"],
+            text=True, timeout=10, env=env)
+    diagnostics["raw_nvidia_smi_inventory"] = inventory
     # Run this short probe in a separate process; it exits before occupancy is
     # checked, and uses the same CUDA visibility/driver libraries as the server.
     probe = ("import json,torch; print(json.dumps([str(torch.cuda.get_device_properties(i).uuid) "
              "for i in range(torch.cuda.device_count())]))")
     visible = json.loads(subprocess.check_output([str(python), "-c", probe],
                                                 text=True, timeout=30, env=env))
-    selected = allocated_gpu_uuids(inventory, visible, env)
+    diagnostics["raw_cuda_visible_uuids"] = visible
+    selected = allocated_gpu_uuids(inventory, visible, env, diagnostics)
     processes = subprocess.check_output(
         ["nvidia-smi", "--query-compute-apps=gpu_uuid,pid", "--format=csv,noheader,nounits"],
         text=True, timeout=10, env=env)
+    diagnostics["raw_compute_processes"] = processes
     occupied = []
     for line in processes.splitlines():
         if line.strip():
             device_uuid, pid = (v.strip() for v in line.split(",", 1))
             if device_uuid in selected:
                 occupied.append(pid)
+    diagnostics["allocated_compute_processes"] = occupied
     if occupied:
         raise RuntimeError(f"Allocated GPU has existing compute processes {occupied}; no processes killed")
     with socket.socket() as sock:
@@ -189,6 +251,7 @@ def idle_preflight(python: Path, env: dict[str, str]) -> dict:
         if sock.connect_ex(("127.0.0.1", 8000)) == 0:
             raise RuntimeError("Port 8000 already occupied; refusing to reuse or kill another server")
     return {"cuda_visible_gpu_uuids": sorted(selected), "allocated_compute_processes": occupied,
+            "mapping_rationale": diagnostics["mapping_rationale"],
             "slurm_job_id": env.get("SLURM_JOB_ID"),
             "slurm_gpu_ids": env.get("SLURM_STEP_GPUS") or env.get("SLURM_JOB_GPUS"),
             "cuda_visible_devices": env.get("CUDA_VISIBLE_DEVICES")}
@@ -235,7 +298,7 @@ def main() -> None:
     try:
         runtime = runtime_info(python)
         env = launch_environment(snapshot, Path(runtime["toolkit"]), os.environ)
-        runtime["gpu_preflight"] = idle_preflight(python, env)
+        runtime["gpu_preflight"] = idle_preflight(python, env, output / "gpu-preflight.json")
         save(output / "runtime.json", runtime)
         if stop:
             return

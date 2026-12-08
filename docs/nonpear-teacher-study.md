@@ -5,7 +5,7 @@ then increase the number of random starts if needed. This supersedes the
 PEAR-LIBERO-only-first ordering in `expanded-init-teacher-study.md`.
 
 The current candidate is **Qwen/Qwen3-VL-32B-Instruct**, revision
-`0cfaf48183f594c314753d30a4c4974bc75f3ccb`, on an MIT ORCD H200.
+`0cfaf48183f594c314753d30a4c4974bc75f3ccb`, on an MIT ORCD H100 (80 GB).
 It is a base Qwen vision-language model, not PEAR and not a pretrained robot
 policy. Its ability to control LIBERO must be measured. The smaller 8B candidate
 is pinned at `0c351dd01ed87e9c1b53cbc748cba10e6187ff3b` for a local fallback.
@@ -31,8 +31,10 @@ and truncation checks. PEAR's existing reasoning-cap guard remains unchanged.
 
 The 8B processor was tested on real LIBERO reset and transition observations:
 1,267 and 2,327 prompt tokens respectively. This establishes interface compatibility,
-not robot competence. The 32B checkpoint must pass its own processor preflight and
-live server identity check before any native evaluation.
+not robot competence. The 32B checkpoint independently passed the same native
+processor preflight with the same token counts on ORCD; the receipt is
+`docs/assets/nonpear-teacher/qwen32b-processor-preflight.json`. Live server identity
+and actual robot competence remain separate checks.
 
 ## Next steps, conditional on measured competence
 
