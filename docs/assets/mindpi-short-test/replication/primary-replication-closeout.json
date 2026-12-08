@@ -1,0 +1,641 @@
+{
+  "kind": "bounded descriptive replication; two reused gate starts; no on-policy collection",
+  "teacher_train_episodes": 2,
+  "teacher_train_states": 16,
+  "teacher_draws_per_state": 2,
+  "updates_per_objective": 2000,
+  "seed": 7,
+  "execution_steps": 16,
+  "teacher_queries_during_evaluation": 0,
+  "modal_spend_usd": 0,
+  "train": {
+    "mode": "student-only",
+    "split": "train",
+    "teacher_queries": 0,
+    "encoder_manifest": {
+      "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "semantic_dim": 960,
+      "feature_dim": 2507,
+      "pooling": "last_nonpadding_token",
+      "camera_order": [
+        "agentview",
+        "wrist"
+      ],
+      "image_longest_edge": 512,
+      "image_splitting": false,
+      "image_color_mode": "RGB",
+      "feature_schema": "native-libero-world-current-vlm-continuous-proprio-v1",
+      "feature_order": [
+        "vlm_last_nonpadding_token",
+        "agentview_rgb",
+        "wrist_rgb",
+        "proprio_xyz_sin_rpy_cos_rpy_gripper_width_command"
+      ],
+      "state_encoding": "continuous",
+      "state_in_vlm_prompt": false,
+      "proprio_dim": 11,
+      "proprio_fields": [
+        "x/20",
+        "y/20",
+        "z/20",
+        "sin(roll)",
+        "sin(pitch)",
+        "sin(yaw)",
+        "cos(roll)",
+        "cos(pitch)",
+        "cos(yaw)",
+        "width/8",
+        "gripper_command"
+      ],
+      "spatial_side": 16,
+      "spatial_rgb": {
+        "enabled": true,
+        "flatten_order": "camera,height,width,RGB",
+        "normalization": "uint8 / 255",
+        "resize": "PIL bicubic",
+        "source": "same rotated camera images supplied to the VLM"
+      },
+      "prompt_template": {
+        "camera_text": [
+          "Robot agentview camera:",
+          "Robot wrist camera:"
+        ],
+        "content_order": [
+          "agentview_label",
+          "agentview_image",
+          "wrist_label",
+          "wrist_image",
+          "task_and_optional_state"
+        ],
+        "task_prefix": "Task: ",
+        "numeric_state_prefix": null,
+        "numeric_state_serialization": null,
+        "motion_suffix": "\nChoose the next robot motion to complete the task.",
+        "add_generation_prompt": true
+      },
+      "gripper_command": {
+        "source": "actual last native action or verified open reset; never jaw width",
+        "native_semantics": "+1 close, -1 open",
+        "encoder_semantics": "-1 close, +1 open",
+        "conversion": "negate native command",
+        "required": true,
+        "range": [
+          -1,
+          1
+        ]
+      },
+      "frozen": true,
+      "parameters": 507482304,
+      "runtime": {
+        "torch": "2.13.0+cu130",
+        "transformers": "5.22.2",
+        "torchvision": "0.28.0+cu130",
+        "tokenizers": "0.23.3",
+        "pillow": "13.0.0",
+        "numpy": "2.2.6",
+        "cuda": "13.0",
+        "encoding_dtype": "float16",
+        "attention": "sdpa",
+        "model_class": "transformers.models.smolvlm.modeling_smolvlm.SmolVLMForConditionalGeneration",
+        "processor_class": "transformers.models.smolvlm.processing_smolvlm.SmolVLMProcessor",
+        "image_processor_class": "transformers.models.smolvlm.image_processing_smolvlm.SmolVLMImageProcessor",
+        "tokenizer_class": "transformers.tokenization_utils_tokenizers.TokenizersBackend"
+      },
+      "native_input_schema": "native-libero-world-current-observation-v1",
+      "history_mode": "none",
+      "camera_transform": "raw 256 RGB -> rotate180 exactly once -> FrozenVLMEncoder",
+      "pose_frame": "world",
+      "position_source": "measured eef_pos meters * 100 -> cm",
+      "orientation_source": "measured xyzw -> fixed-axis RPY, Rz Ry Rx",
+      "width_source": "measured (gripper_qpos[0] - gripper_qpos[1]) meters * 100 -> cm"
+    },
+    "horizon": 280,
+    "chunk_steps": 16,
+    "forecast_horizon": 16,
+    "execution_steps": 16,
+    "checkpoints": [
+      {
+        "checkpoint": {
+          "name": "mse-after",
+          "path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/fit-both2000/mse-after.pt",
+          "sha256": "624b589fa921001cd276b982768448f9912ff1e5ba407b9f788c487fc7c060e6"
+        },
+        "episodes": [
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1000,
+              "scene_seed": 5000,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-01/pools/object1/starts.npy"
+            },
+            "split": "train",
+            "checkpoint_sha256": "624b589fa921001cd276b982768448f9912ff1e5ba407b9f788c487fc7c060e6",
+            "success": true,
+            "status": "success",
+            "native_steps": 123,
+            "student_queries": 8,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-after-01/mse-after/object1-seed5000/rollout.mp4",
+            "student_latency_p50_ms": 41.04543899666169,
+            "peak_cuda_bytes": 1099875840
+          },
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1001,
+              "scene_seed": 5001,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-01/pools/object1/starts.npy"
+            },
+            "split": "train",
+            "checkpoint_sha256": "624b589fa921001cd276b982768448f9912ff1e5ba407b9f788c487fc7c060e6",
+            "success": true,
+            "status": "success",
+            "native_steps": 125,
+            "student_queries": 8,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-after-01/mse-after/object1-seed5001/rollout.mp4",
+            "student_latency_p50_ms": 41.09403449911042,
+            "peak_cuda_bytes": 1099875840
+          }
+        ],
+        "forecast_horizon": 16,
+        "execution_steps": 16,
+        "successes": 2,
+        "completed": 2,
+        "requested": 2,
+        "teacher_queries": 0
+      },
+      {
+        "checkpoint": {
+          "name": "nll-after",
+          "path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/fit-both2000/nll-after.pt",
+          "sha256": "29341903b1bfdeeaf031ee1ed629287d9555591b0cfbae1bf9c8897a600a6fd6"
+        },
+        "episodes": [
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1000,
+              "scene_seed": 5000,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-01/pools/object1/starts.npy"
+            },
+            "split": "train",
+            "checkpoint_sha256": "29341903b1bfdeeaf031ee1ed629287d9555591b0cfbae1bf9c8897a600a6fd6",
+            "success": true,
+            "status": "success",
+            "native_steps": 124,
+            "student_queries": 8,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-after-01/nll-after/object1-seed5000/rollout.mp4",
+            "student_latency_p50_ms": 41.1053424977581,
+            "peak_cuda_bytes": 1099875840
+          },
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1001,
+              "scene_seed": 5001,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-01/pools/object1/starts.npy"
+            },
+            "split": "train",
+            "checkpoint_sha256": "29341903b1bfdeeaf031ee1ed629287d9555591b0cfbae1bf9c8897a600a6fd6",
+            "success": true,
+            "status": "success",
+            "native_steps": 124,
+            "student_queries": 8,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-after-01/nll-after/object1-seed5001/rollout.mp4",
+            "student_latency_p50_ms": 41.03156850396772,
+            "peak_cuda_bytes": 1099875840
+          }
+        ],
+        "forecast_horizon": 16,
+        "execution_steps": 16,
+        "successes": 2,
+        "completed": 2,
+        "requested": 2,
+        "teacher_queries": 0
+      }
+    ]
+  },
+  "gate": {
+    "mode": "student-only",
+    "split": "gate",
+    "teacher_queries": 0,
+    "encoder_manifest": {
+      "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "semantic_dim": 960,
+      "feature_dim": 2507,
+      "pooling": "last_nonpadding_token",
+      "camera_order": [
+        "agentview",
+        "wrist"
+      ],
+      "image_longest_edge": 512,
+      "image_splitting": false,
+      "image_color_mode": "RGB",
+      "feature_schema": "native-libero-world-current-vlm-continuous-proprio-v1",
+      "feature_order": [
+        "vlm_last_nonpadding_token",
+        "agentview_rgb",
+        "wrist_rgb",
+        "proprio_xyz_sin_rpy_cos_rpy_gripper_width_command"
+      ],
+      "state_encoding": "continuous",
+      "state_in_vlm_prompt": false,
+      "proprio_dim": 11,
+      "proprio_fields": [
+        "x/20",
+        "y/20",
+        "z/20",
+        "sin(roll)",
+        "sin(pitch)",
+        "sin(yaw)",
+        "cos(roll)",
+        "cos(pitch)",
+        "cos(yaw)",
+        "width/8",
+        "gripper_command"
+      ],
+      "spatial_side": 16,
+      "spatial_rgb": {
+        "enabled": true,
+        "flatten_order": "camera,height,width,RGB",
+        "normalization": "uint8 / 255",
+        "resize": "PIL bicubic",
+        "source": "same rotated camera images supplied to the VLM"
+      },
+      "prompt_template": {
+        "camera_text": [
+          "Robot agentview camera:",
+          "Robot wrist camera:"
+        ],
+        "content_order": [
+          "agentview_label",
+          "agentview_image",
+          "wrist_label",
+          "wrist_image",
+          "task_and_optional_state"
+        ],
+        "task_prefix": "Task: ",
+        "numeric_state_prefix": null,
+        "numeric_state_serialization": null,
+        "motion_suffix": "\nChoose the next robot motion to complete the task.",
+        "add_generation_prompt": true
+      },
+      "gripper_command": {
+        "source": "actual last native action or verified open reset; never jaw width",
+        "native_semantics": "+1 close, -1 open",
+        "encoder_semantics": "-1 close, +1 open",
+        "conversion": "negate native command",
+        "required": true,
+        "range": [
+          -1,
+          1
+        ]
+      },
+      "frozen": true,
+      "parameters": 507482304,
+      "runtime": {
+        "torch": "2.13.0+cu130",
+        "transformers": "5.22.2",
+        "torchvision": "0.28.0+cu130",
+        "tokenizers": "0.23.3",
+        "pillow": "13.0.0",
+        "numpy": "2.2.6",
+        "cuda": "13.0",
+        "encoding_dtype": "float16",
+        "attention": "sdpa",
+        "model_class": "transformers.models.smolvlm.modeling_smolvlm.SmolVLMForConditionalGeneration",
+        "processor_class": "transformers.models.smolvlm.processing_smolvlm.SmolVLMProcessor",
+        "image_processor_class": "transformers.models.smolvlm.image_processing_smolvlm.SmolVLMImageProcessor",
+        "tokenizer_class": "transformers.tokenization_utils_tokenizers.TokenizersBackend"
+      },
+      "native_input_schema": "native-libero-world-current-observation-v1",
+      "history_mode": "none",
+      "camera_transform": "raw 256 RGB -> rotate180 exactly once -> FrozenVLMEncoder",
+      "pose_frame": "world",
+      "position_source": "measured eef_pos meters * 100 -> cm",
+      "orientation_source": "measured xyzw -> fixed-axis RPY, Rz Ry Rx",
+      "width_source": "measured (gripper_qpos[0] - gripper_qpos[1]) meters * 100 -> cm"
+    },
+    "horizon": 280,
+    "chunk_steps": 16,
+    "forecast_horizon": 16,
+    "execution_steps": 16,
+    "checkpoints": [
+      {
+        "checkpoint": {
+          "name": "mse-before",
+          "path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/fit-both2000/mse-before.pt",
+          "sha256": "adaf7c641edf35c6adda8532691ce43888e5c785d2fafce5e990a1df696fa814"
+        },
+        "episodes": [
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1000,
+              "scene_seed": 5010,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+            },
+            "split": "gate",
+            "checkpoint_sha256": "adaf7c641edf35c6adda8532691ce43888e5c785d2fafce5e990a1df696fa814",
+            "success": false,
+            "status": "native_horizon",
+            "native_steps": 280,
+            "student_queries": 18,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate-replication-01/mse-before/object1-seed5010/rollout.mp4",
+            "student_latency_p50_ms": 42.93095100001665,
+            "peak_cuda_bytes": 1099875840
+          },
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1001,
+              "scene_seed": 5011,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+            },
+            "split": "gate",
+            "checkpoint_sha256": "adaf7c641edf35c6adda8532691ce43888e5c785d2fafce5e990a1df696fa814",
+            "success": false,
+            "status": "native_horizon",
+            "native_steps": 280,
+            "student_queries": 18,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate-replication-01/mse-before/object1-seed5011/rollout.mp4",
+            "student_latency_p50_ms": 42.74294399874634,
+            "peak_cuda_bytes": 1099875840
+          }
+        ],
+        "forecast_horizon": 16,
+        "execution_steps": 16,
+        "successes": 0,
+        "completed": 2,
+        "requested": 2,
+        "teacher_queries": 0
+      },
+      {
+        "checkpoint": {
+          "name": "mse-after",
+          "path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/fit-both2000/mse-after.pt",
+          "sha256": "624b589fa921001cd276b982768448f9912ff1e5ba407b9f788c487fc7c060e6"
+        },
+        "episodes": [
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1000,
+              "scene_seed": 5010,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+            },
+            "split": "gate",
+            "checkpoint_sha256": "624b589fa921001cd276b982768448f9912ff1e5ba407b9f788c487fc7c060e6",
+            "success": true,
+            "status": "success",
+            "native_steps": 141,
+            "student_queries": 9,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate-replication-01/mse-after/object1-seed5010/rollout.mp4",
+            "student_latency_p50_ms": 41.00061899953289,
+            "peak_cuda_bytes": 1099875840
+          },
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1001,
+              "scene_seed": 5011,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+            },
+            "split": "gate",
+            "checkpoint_sha256": "624b589fa921001cd276b982768448f9912ff1e5ba407b9f788c487fc7c060e6",
+            "success": false,
+            "status": "native_horizon",
+            "native_steps": 280,
+            "student_queries": 18,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate-replication-01/mse-after/object1-seed5011/rollout.mp4",
+            "student_latency_p50_ms": 40.36702100347611,
+            "peak_cuda_bytes": 1099875840
+          }
+        ],
+        "forecast_horizon": 16,
+        "execution_steps": 16,
+        "successes": 1,
+        "completed": 2,
+        "requested": 2,
+        "teacher_queries": 0
+      },
+      {
+        "checkpoint": {
+          "name": "nll-before",
+          "path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/fit-both2000/nll-before.pt",
+          "sha256": "eb6a7df668e0b3d7e21bd2c6c4cf7b5e3de80f6888e5f0239b4a893e44250d61"
+        },
+        "episodes": [
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1000,
+              "scene_seed": 5010,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+            },
+            "split": "gate",
+            "checkpoint_sha256": "eb6a7df668e0b3d7e21bd2c6c4cf7b5e3de80f6888e5f0239b4a893e44250d61",
+            "success": false,
+            "status": "native_horizon",
+            "native_steps": 280,
+            "student_queries": 18,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate-replication-01/nll-before/object1-seed5010/rollout.mp4",
+            "student_latency_p50_ms": 42.72474350000266,
+            "peak_cuda_bytes": 1099875840
+          },
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1001,
+              "scene_seed": 5011,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+            },
+            "split": "gate",
+            "checkpoint_sha256": "eb6a7df668e0b3d7e21bd2c6c4cf7b5e3de80f6888e5f0239b4a893e44250d61",
+            "success": false,
+            "status": "native_horizon",
+            "native_steps": 280,
+            "student_queries": 18,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate-replication-01/nll-before/object1-seed5011/rollout.mp4",
+            "student_latency_p50_ms": 42.90744250101852,
+            "peak_cuda_bytes": 1099875840
+          }
+        ],
+        "forecast_horizon": 16,
+        "execution_steps": 16,
+        "successes": 0,
+        "completed": 2,
+        "requested": 2,
+        "teacher_queries": 0
+      },
+      {
+        "checkpoint": {
+          "name": "nll-after",
+          "path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/fit-both2000/nll-after.pt",
+          "sha256": "29341903b1bfdeeaf031ee1ed629287d9555591b0cfbae1bf9c8897a600a6fd6"
+        },
+        "episodes": [
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1000,
+              "scene_seed": 5010,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+            },
+            "split": "gate",
+            "checkpoint_sha256": "29341903b1bfdeeaf031ee1ed629287d9555591b0cfbae1bf9c8897a600a6fd6",
+            "success": true,
+            "status": "success",
+            "native_steps": 126,
+            "student_queries": 8,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate-replication-01/nll-after/object1-seed5010/rollout.mp4",
+            "student_latency_p50_ms": 41.14913499870454,
+            "peak_cuda_bytes": 1099875840
+          },
+          {
+            "case": {
+              "task_id": 1,
+              "trial_id": 1001,
+              "scene_seed": 5011,
+              "fresh_starts": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate/pools/object1/starts.npy"
+            },
+            "split": "gate",
+            "checkpoint_sha256": "29341903b1bfdeeaf031ee1ed629287d9555591b0cfbae1bf9c8897a600a6fd6",
+            "success": true,
+            "status": "success",
+            "native_steps": 126,
+            "student_queries": 8,
+            "teacher_queries": 0,
+            "forecast_horizon": 16,
+            "execution_steps": 16,
+            "video": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/gate-replication-01/nll-after/object1-seed5011/rollout.mp4",
+            "student_latency_p50_ms": 41.20408949893317,
+            "peak_cuda_bytes": 1099875840
+          }
+        ],
+        "forecast_horizon": 16,
+        "execution_steps": 16,
+        "successes": 2,
+        "completed": 2,
+        "requested": 2,
+        "teacher_queries": 0
+      }
+    ]
+  },
+  "gpu_closeout": {
+    "checked_at_utc": "2026-12-08T19:31:40.374049+00:00",
+    "host": "opd-ubuntu",
+    "command": "nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader",
+    "exit_code": 0,
+    "compute_processes": [],
+    "gpu_compute_idle": true
+  },
+  "video_checks": [
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/train-after-01/mse-after/object1-seed5000/rollout.mp4",
+      "bytes": 641161,
+      "sha256": "ab609018a98129428cee15259b65cdb6bafaae3c177b21a688a72c7daea1269d",
+      "native_steps": 123
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/train-after-01/mse-after/object1-seed5001/rollout.mp4",
+      "bytes": 639771,
+      "sha256": "ea617acf463faae095e57d20af2737feb3e7a6e591a65a50b840068e46874950",
+      "native_steps": 125
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/train-after-01/nll-after/object1-seed5000/rollout.mp4",
+      "bytes": 640419,
+      "sha256": "e8a293829a1447ed61e8264a607769ffa92605bdc674b84f5a3438a24f068843",
+      "native_steps": 124
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/train-after-01/nll-after/object1-seed5001/rollout.mp4",
+      "bytes": 641993,
+      "sha256": "8cb5277a2607059765f142337a71a2dfe2df71cc85ed9f6ac4712e989fd8af8a",
+      "native_steps": 124
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/gate-replication-01/mse-after/object1-seed5010/rollout.mp4",
+      "bytes": 717017,
+      "sha256": "e9fc04976d02aabc2c7532cbdbdc192287e8f29a118ce463b309a79df9c8ca2a",
+      "native_steps": 141
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/gate-replication-01/mse-after/object1-seed5011/rollout.mp4",
+      "bytes": 1371712,
+      "sha256": "aeb7eae17096aa69e2baf54fe420773dd7ccf1e91ba6adbebcfa53989891e680",
+      "native_steps": 280
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/gate-replication-01/mse-before/object1-seed5010/rollout.mp4",
+      "bytes": 1190706,
+      "sha256": "592c81dcc157e904a4b191ab6f3543810f31d1496057dee7a389a2c8c3da6efe",
+      "native_steps": 280
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/gate-replication-01/mse-before/object1-seed5011/rollout.mp4",
+      "bytes": 1178154,
+      "sha256": "e80ddc2e3d3c5eff04258d27ecc048520b1da740fdce5a58b297926577ffcfa2",
+      "native_steps": 280
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/gate-replication-01/nll-after/object1-seed5010/rollout.mp4",
+      "bytes": 654694,
+      "sha256": "401aa4ab79d446bb0b45f96d63eeb19f16434a6223adbe8c86bebb5e0785563e",
+      "native_steps": 126
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/gate-replication-01/nll-after/object1-seed5011/rollout.mp4",
+      "bytes": 639414,
+      "sha256": "b9f43e5f5f9f6001d7aa7732e924d2fe8108e34a620a7a7ca80cb3203afb209b",
+      "native_steps": 126
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/gate-replication-01/nll-before/object1-seed5010/rollout.mp4",
+      "bytes": 1185480,
+      "sha256": "b019e6e1c8247b63e9d9638ff7a4caca1109c1f74e29ba3254de3da5b3084f17",
+      "native_steps": 280
+    },
+    {
+      "path": "/Users/surajrdy/Documents/ChatGPT/5940/runs/native-student-20261208/short-01/gate-replication-01/nll-before/object1-seed5011/rollout.mp4",
+      "bytes": 1255460,
+      "sha256": "d73eb825fbe21441e61f559a247998c98104cd77c1f85327985178659ea74040",
+      "native_steps": 280
+    }
+  ]
+}

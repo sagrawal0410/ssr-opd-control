@@ -83,8 +83,19 @@ gripper BCE, or two-draw NLL over a whole-chunk Gaussian/Bernoulli mixture.
 All branches retain exact encoder/runtime identity and fixed TRAIN calibration.
 The 507,482,304-parameter base VLM successfully encoded real reset observations
 from Object1/0/2 on the RTX 4090: three 2,507-dimensional feature vectors,
-1.10 GB peak CUDA allocation. This is an input-pipeline check, **not a trained
-native student or an OPD gain**. [Receipt](assets/nonpear-teacher/native-student-feature-smoke.json).
+1.10 GB peak CUDA allocation. That initial check alone did not demonstrate
+learning. [Receipt](assets/nonpear-teacher/native-student-feature-smoke.json).
+
+**The subsequent short native learning test now works:** MSE and distributional
+NLL both reproduced one explicitly designated TRAIN demonstration at step 125,
+with no teacher calls. On fresh layouts 5010/5011 excluded from those fits, MSE
+improved from 0/2 to 1/2 and NLL from 0/2 to 2/2. A separate clean two-demo
+TRAIN collection on seeds 5000/5001 also succeeded; its matched 2,000-update
+students each reproduced both training starts and repeated the same gate
+results: MSE 0/2 → 1/2, NLL 0/2 → 2/2, with zero teacher calls. The gate was
+reused for this replication and is not confirmatory. This is small-sample
+demonstration distillation, **not an own-policy correction gain**.
+See [the report, before/after videos, and checkpoints](mindpi-short-test.md).
 
 ## Reassessment before native student training, December 8
 
@@ -120,8 +131,9 @@ The next checks, before substantial collection or training, are:
    untouched unassisted evaluation starts. Do not promise that NLL must win.
 
 Students retain base-VLM initialization, as requested. A robotics-pretrained
-student would be an explicitly separate baseline. No new native student
-training or additional teacher collection has been launched during this review.
+student would be an explicitly separate baseline. The review initially paused
+launches; the user subsequently authorized the bounded short checks reported
+above. No long training run has been started.
 
 ## Recovered earlier run
 

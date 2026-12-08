@@ -1,0 +1,23 @@
+{
+ "suite": "libero_object",
+ "task_id": 1,
+ "first_start": 1000,
+ "count": 2,
+ "seeds": [
+  5000,
+  5001
+ ],
+ "state_dim": 110,
+ "seconds": 15.2,
+ "sha256": "8904b41d4ddd97f1ef42f10d51167bb92c42cf83ca0929fb54d3faea6de75311",
+ "check": {
+  "start3_unchanged": true,
+  "fresh_finite": true,
+  "all_rows_checked": 2,
+  "unique_rows": 2,
+  "min_diff_to_starts_0_9": 0.01411458642612523,
+  "min_diff_between_fresh": 0.011048241165552815,
+  "passed": true
+ },
+ "checked": true
+}

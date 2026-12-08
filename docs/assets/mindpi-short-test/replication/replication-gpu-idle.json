@@ -1,0 +1,8 @@
+{
+  "checked_at_utc": "2026-12-08T19:31:40.374049+00:00",
+  "host": "opd-ubuntu",
+  "command": "nvidia-smi --query-compute-apps=pid,process_name,used_memory --format=csv,noheader",
+  "exit_code": 0,
+  "compute_processes": [],
+  "gpu_compute_idle": true
+}

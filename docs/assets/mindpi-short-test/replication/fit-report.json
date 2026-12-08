@@ -1,0 +1,869 @@
+{
+  "rows": [
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-000/observation.json",
+      "input_sha256": "44ea80b639104a232b94b335fb923694860b08ed3fac5ab0dae5d9360071b034",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1000,
+        "scene_seed": 5000,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-000/teacher-draws.json",
+      "label_sha256": "5d6a9ea35118aceccc94ae110c019a0e4e1e4b5dc037a0e29dcd7c28bf973a6b",
+      "request_id": "collection-01-object1-seed5000-query0",
+      "draw_seeds": [
+        830000,
+        830001
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-001/observation.json",
+      "input_sha256": "1e7329ae10ef96d4cafacfdeaf1565417b4d53b7f4f7a7bcebf37cfb1987c5bd",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1000,
+        "scene_seed": 5000,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-001/teacher-draws.json",
+      "label_sha256": "6e4b4115a000372b86353b8e9c206756a7f6ec1d00511d1a5a274d0cdd85a84e",
+      "request_id": "collection-01-object1-seed5000-query1",
+      "draw_seeds": [
+        830002,
+        830003
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-002/observation.json",
+      "input_sha256": "11f3890956fcedc35896df63d16d60768ddb7276ef7b138c2b313a0313c3e648",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1000,
+        "scene_seed": 5000,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-002/teacher-draws.json",
+      "label_sha256": "79232e57ef102cc84dbd00561d7cd02545f136d6d49d8c9d0b148e5b2a69d195",
+      "request_id": "collection-01-object1-seed5000-query2",
+      "draw_seeds": [
+        830004,
+        830005
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-003/observation.json",
+      "input_sha256": "057dd155565900441703557d770295cbab469ed583ad9f2c91c87b7c9c2417e6",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1000,
+        "scene_seed": 5000,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-003/teacher-draws.json",
+      "label_sha256": "036055aea97ab9675e97ea2c0309f37184c62d2bf464e995b3842b01f09b16bb",
+      "request_id": "collection-01-object1-seed5000-query3",
+      "draw_seeds": [
+        830006,
+        830007
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-004/observation.json",
+      "input_sha256": "3a65005e408cb5deba18ac829f2f5cf4396807c0e1deec89110bc33e1a23fb37",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1000,
+        "scene_seed": 5000,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-004/teacher-draws.json",
+      "label_sha256": "65bb0a40e17ef21c1455cbec9e473869595d25a2fd795e9fda356e4ac594a331",
+      "request_id": "collection-01-object1-seed5000-query4",
+      "draw_seeds": [
+        830008,
+        830009
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-005/observation.json",
+      "input_sha256": "0615144537e02474af44927db276d8c14b0f0b00ed5715842b44a1de32a87270",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1000,
+        "scene_seed": 5000,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-005/teacher-draws.json",
+      "label_sha256": "737e5616852a62b57025ab367eb6842bf35c08be18b4fe1164108d0422d943ae",
+      "request_id": "collection-01-object1-seed5000-query5",
+      "draw_seeds": [
+        830010,
+        830011
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-006/observation.json",
+      "input_sha256": "5903654d02e39ebef5787c9b938ffe0eccf81c1b96bc0136e8f9f7928dc34021",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1000,
+        "scene_seed": 5000,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-006/teacher-draws.json",
+      "label_sha256": "52fd92b9eb4a625465d721e54482fa3e4f50869bb7e6a47321260b94cee18400",
+      "request_id": "collection-01-object1-seed5000-query6",
+      "draw_seeds": [
+        830012,
+        830013
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-007/observation.json",
+      "input_sha256": "7784f66e311478d2045adbb25aa75fa0b45b9081bd5b8ef570cbafb6456f83ed",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1000,
+        "scene_seed": 5000,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5000/query-007/teacher-draws.json",
+      "label_sha256": "666127f2ccf8039aaa341bb0131da5d8c8694e091f56f8105ff3830067aec400",
+      "request_id": "collection-01-object1-seed5000-query7",
+      "draw_seeds": [
+        830014,
+        830015
+      ],
+      "executed_steps": 12,
+      "teacher_draw0_executed_steps": 12,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-000/observation.json",
+      "input_sha256": "b585011937cac058984d8824231586866ff8d2f06a4306ba36182d722a732dc5",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1001,
+        "scene_seed": 5001,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-000/teacher-draws.json",
+      "label_sha256": "f593266d296687c33b33b68d20f2bd1ed6ac514174b9b5262f0f2938c6483e9e",
+      "request_id": "collection-01-object1-seed5001-query0",
+      "draw_seeds": [
+        831000,
+        831001
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-001/observation.json",
+      "input_sha256": "de69434fd626ea60b49b9a91db7a238771485419dc5f9109eb56ad8e2698e67f",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1001,
+        "scene_seed": 5001,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-001/teacher-draws.json",
+      "label_sha256": "22d2104b4c426dc989a42cd8a8adf802b04d3ae0ac2d934c04ce0ed8778bbeae",
+      "request_id": "collection-01-object1-seed5001-query1",
+      "draw_seeds": [
+        831002,
+        831003
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-002/observation.json",
+      "input_sha256": "5449e5944adc219559bb2cc1e4471d1176a716e7406fac5c88a35698636f66e5",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1001,
+        "scene_seed": 5001,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-002/teacher-draws.json",
+      "label_sha256": "9118344a639844a15ee8e6b52f82a44174bb98b1f8fca005a5fc6367eef4cbf7",
+      "request_id": "collection-01-object1-seed5001-query2",
+      "draw_seeds": [
+        831004,
+        831005
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-003/observation.json",
+      "input_sha256": "9b3092f7b3324e465862fdb37300375123f37280833067cc8bb2a7dccd6c721f",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1001,
+        "scene_seed": 5001,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-003/teacher-draws.json",
+      "label_sha256": "0f343fe74f670746df8e2f31b456a3be1a1ee2f5c0537358198ef3c7a138447e",
+      "request_id": "collection-01-object1-seed5001-query3",
+      "draw_seeds": [
+        831006,
+        831007
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-004/observation.json",
+      "input_sha256": "99d67d11566438e80284365fca47c9572a49333460befe9b61d4343605ea25ef",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1001,
+        "scene_seed": 5001,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-004/teacher-draws.json",
+      "label_sha256": "e04681d8739baa57dd6827ff41c07ab2faf33856bac4d19f0cdde8263e428d26",
+      "request_id": "collection-01-object1-seed5001-query4",
+      "draw_seeds": [
+        831008,
+        831009
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-005/observation.json",
+      "input_sha256": "c3d45f85748f3ba22ef2f309e4a5b81f3faae6e2cd995c98f9435531b38cd7da",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1001,
+        "scene_seed": 5001,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-005/teacher-draws.json",
+      "label_sha256": "0083a6096c855b0f29e458cb03ac2a2d04c2343add3bcda5b6a12cfd56ac0843",
+      "request_id": "collection-01-object1-seed5001-query5",
+      "draw_seeds": [
+        831010,
+        831011
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-006/observation.json",
+      "input_sha256": "bc6b2e3861319e8d81b8bea363a4fd7e1bca2163ec8101e303f25ff8a939a185",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1001,
+        "scene_seed": 5001,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-006/teacher-draws.json",
+      "label_sha256": "f02697fc171d290c16e49a8ccc745815bd5edee1be0e68d4400799c6ed993fec",
+      "request_id": "collection-01-object1-seed5001-query6",
+      "draw_seeds": [
+        831012,
+        831013
+      ],
+      "executed_steps": 16,
+      "teacher_draw0_executed_steps": 16,
+      "source_checkpoint_sha256": null
+    },
+    {
+      "observation_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-007/observation.json",
+      "input_sha256": "798d5090e7383d4e1e34755851246c4a8a97d9a61bbef707757fcfee7361b97c",
+      "origin": "demo",
+      "data_role": "train",
+      "case": {
+        "task_id": 1,
+        "trial_id": 1001,
+        "scene_seed": 5001,
+        "split": "train",
+        "fresh_starts": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/mindpi-teacher-20261208/train-object1-01/pools/object1/starts.npy"
+      },
+      "label_path": "/home/suraj-reddy/ssr-opd-control/runs/native-student-20261208/short-01/train-object1-02/collection-01/object1-seed5001/query-007/teacher-draws.json",
+      "label_sha256": "b9fd64d5ec4e7881166479b83feb02085d0550d15c50e7613edc2cdc82706f79",
+      "request_id": "collection-01-object1-seed5001-query7",
+      "draw_seeds": [
+        831014,
+        831015
+      ],
+      "executed_steps": 13,
+      "teacher_draw0_executed_steps": 13,
+      "source_checkpoint_sha256": null
+    }
+  ],
+  "receipt_sha256": "01bdb7705190c641677a294110a75ebec451c0e830398f75166ae5f0cc80314d",
+  "mse": {
+    "before": {
+      "kind": "open-loop TRAIN forecast fit; not task success",
+      "objective": "mse",
+      "mean_objective_loss": 0.8126777410507202,
+      "weighted_objective_loss": 0.8126777410507202,
+      "mean_native_arm_rmse": 0.2871137857437134,
+      "mean_normalized_arm_rmse": 0.33147913217544556,
+      "mean_gripper_accuracy": 0.4765625,
+      "per_state": [
+        {
+          "input_sha256": "44ea80b639104a232b94b335fb923694860b08ed3fac5ab0dae5d9360071b034",
+          "objective_loss": 0.8333870768547058,
+          "native_arm_rmse": 0.30445531010627747,
+          "normalized_arm_rmse": 0.34655117988586426,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "1e7329ae10ef96d4cafacfdeaf1565417b4d53b7f4f7a7bcebf37cfb1987c5bd",
+          "objective_loss": 0.8407675623893738,
+          "native_arm_rmse": 0.319955974817276,
+          "normalized_arm_rmse": 0.37186098098754883,
+          "gripper_accuracy": 0.5
+        },
+        {
+          "input_sha256": "11f3890956fcedc35896df63d16d60768ddb7276ef7b138c2b313a0313c3e648",
+          "objective_loss": 0.8535503149032593,
+          "native_arm_rmse": 0.34491512179374695,
+          "normalized_arm_rmse": 0.38451963663101196,
+          "gripper_accuracy": 0.5625
+        },
+        {
+          "input_sha256": "057dd155565900441703557d770295cbab469ed583ad9f2c91c87b7c9c2417e6",
+          "objective_loss": 0.8251981735229492,
+          "native_arm_rmse": 0.31510668992996216,
+          "normalized_arm_rmse": 0.359473317861557,
+          "gripper_accuracy": 0.5625
+        },
+        {
+          "input_sha256": "3a65005e408cb5deba18ac829f2f5cf4396807c0e1deec89110bc33e1a23fb37",
+          "objective_loss": 0.8686646819114685,
+          "native_arm_rmse": 0.3501169681549072,
+          "normalized_arm_rmse": 0.3961687684059143,
+          "gripper_accuracy": 0.375
+        },
+        {
+          "input_sha256": "0615144537e02474af44927db276d8c14b0f0b00ed5715842b44a1de32a87270",
+          "objective_loss": 0.8332388997077942,
+          "native_arm_rmse": 0.34553346037864685,
+          "normalized_arm_rmse": 0.3850342929363251,
+          "gripper_accuracy": 0.5625
+        },
+        {
+          "input_sha256": "5903654d02e39ebef5787c9b938ffe0eccf81c1b96bc0136e8f9f7928dc34021",
+          "objective_loss": 0.734959602355957,
+          "native_arm_rmse": 0.18184033036231995,
+          "normalized_arm_rmse": 0.2192057967185974,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "7784f66e311478d2045adbb25aa75fa0b45b9081bd5b8ef570cbafb6456f83ed",
+          "objective_loss": 0.7315807938575745,
+          "native_arm_rmse": 0.1356855183839798,
+          "normalized_arm_rmse": 0.19236239790916443,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "b585011937cac058984d8824231586866ff8d2f06a4306ba36182d722a732dc5",
+          "objective_loss": 0.8296117186546326,
+          "native_arm_rmse": 0.3045544922351837,
+          "normalized_arm_rmse": 0.3457540273666382,
+          "gripper_accuracy": 0.375
+        },
+        {
+          "input_sha256": "de69434fd626ea60b49b9a91db7a238771485419dc5f9109eb56ad8e2698e67f",
+          "objective_loss": 0.8426706790924072,
+          "native_arm_rmse": 0.32332944869995117,
+          "normalized_arm_rmse": 0.36527422070503235,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "5449e5944adc219559bb2cc1e4471d1176a716e7406fac5c88a35698636f66e5",
+          "objective_loss": 0.8483023047447205,
+          "native_arm_rmse": 0.34396928548812866,
+          "normalized_arm_rmse": 0.3795342743396759,
+          "gripper_accuracy": 0.375
+        },
+        {
+          "input_sha256": "9b3092f7b3324e465862fdb37300375123f37280833067cc8bb2a7dccd6c721f",
+          "objective_loss": 0.8141914010047913,
+          "native_arm_rmse": 0.306683212518692,
+          "normalized_arm_rmse": 0.3536684215068817,
+          "gripper_accuracy": 0.5
+        },
+        {
+          "input_sha256": "99d67d11566438e80284365fca47c9572a49333460befe9b61d4343605ea25ef",
+          "objective_loss": 0.8547948002815247,
+          "native_arm_rmse": 0.3583697974681854,
+          "normalized_arm_rmse": 0.40713292360305786,
+          "gripper_accuracy": 0.5
+        },
+        {
+          "input_sha256": "c3d45f85748f3ba22ef2f309e4a5b81f3faae6e2cd995c98f9435531b38cd7da",
+          "objective_loss": 0.8299445509910583,
+          "native_arm_rmse": 0.35053563117980957,
+          "normalized_arm_rmse": 0.3930480480194092,
+          "gripper_accuracy": 0.625
+        },
+        {
+          "input_sha256": "bc6b2e3861319e8d81b8bea363a4fd7e1bca2163ec8101e303f25ff8a939a185",
+          "objective_loss": 0.7376470565795898,
+          "native_arm_rmse": 0.1795436590909958,
+          "normalized_arm_rmse": 0.21940216422080994,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "798d5090e7383d4e1e34755851246c4a8a97d9a61bbef707757fcfee7361b97c",
+          "objective_loss": 0.7243341207504272,
+          "native_arm_rmse": 0.12922556698322296,
+          "normalized_arm_rmse": 0.18467570841312408,
+          "gripper_accuracy": 0.5
+        }
+      ]
+    },
+    "after": {
+      "kind": "open-loop TRAIN forecast fit; not task success",
+      "objective": "mse",
+      "mean_objective_loss": 0.001174458535388112,
+      "weighted_objective_loss": 0.001174458535388112,
+      "mean_native_arm_rmse": 0.007037961855530739,
+      "mean_normalized_arm_rmse": 0.009042584337294102,
+      "mean_gripper_accuracy": 1.0,
+      "per_state": [
+        {
+          "input_sha256": "44ea80b639104a232b94b335fb923694860b08ed3fac5ab0dae5d9360071b034",
+          "objective_loss": 0.0004682985018007457,
+          "native_arm_rmse": 0.006999559234827757,
+          "normalized_arm_rmse": 0.008687584660947323,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "1e7329ae10ef96d4cafacfdeaf1565417b4d53b7f4f7a7bcebf37cfb1987c5bd",
+          "objective_loss": 0.0004909582785330713,
+          "native_arm_rmse": 0.005933710839599371,
+          "normalized_arm_rmse": 0.008396853692829609,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "11f3890956fcedc35896df63d16d60768ddb7276ef7b138c2b313a0313c3e648",
+          "objective_loss": 0.0005949584883637726,
+          "native_arm_rmse": 0.009064261801540852,
+          "normalized_arm_rmse": 0.011867208406329155,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "057dd155565900441703557d770295cbab469ed583ad9f2c91c87b7c9c2417e6",
+          "objective_loss": 0.0006337246159091592,
+          "native_arm_rmse": 0.01114908792078495,
+          "normalized_arm_rmse": 0.013719592243432999,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "3a65005e408cb5deba18ac829f2f5cf4396807c0e1deec89110bc33e1a23fb37",
+          "objective_loss": 0.0005866248975507915,
+          "native_arm_rmse": 0.010416783392429352,
+          "normalized_arm_rmse": 0.012389612384140491,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "0615144537e02474af44927db276d8c14b0f0b00ed5715842b44a1de32a87270",
+          "objective_loss": 0.0005062675336375833,
+          "native_arm_rmse": 0.0029191686771810055,
+          "normalized_arm_rmse": 0.004569683223962784,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "5903654d02e39ebef5787c9b938ffe0eccf81c1b96bc0136e8f9f7928dc34021",
+          "objective_loss": 0.001989691285416484,
+          "native_arm_rmse": 0.006498053204268217,
+          "normalized_arm_rmse": 0.008206157013773918,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "7784f66e311478d2045adbb25aa75fa0b45b9081bd5b8ef570cbafb6456f83ed",
+          "objective_loss": 0.004073917865753174,
+          "native_arm_rmse": 0.001594219240359962,
+          "normalized_arm_rmse": 0.0026414282619953156,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "b585011937cac058984d8824231586866ff8d2f06a4306ba36182d722a732dc5",
+          "objective_loss": 0.0004525494878180325,
+          "native_arm_rmse": 0.006463591009378433,
+          "normalized_arm_rmse": 0.007530944887548685,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "de69434fd626ea60b49b9a91db7a238771485419dc5f9109eb56ad8e2698e67f",
+          "objective_loss": 0.0004834701830986887,
+          "native_arm_rmse": 0.006945686414837837,
+          "normalized_arm_rmse": 0.008269421756267548,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "5449e5944adc219559bb2cc1e4471d1176a716e7406fac5c88a35698636f66e5",
+          "objective_loss": 0.0005775401368737221,
+          "native_arm_rmse": 0.00703218299895525,
+          "normalized_arm_rmse": 0.011214576661586761,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "9b3092f7b3324e465862fdb37300375123f37280833067cc8bb2a7dccd6c721f",
+          "objective_loss": 0.0006614392623305321,
+          "native_arm_rmse": 0.011167888529598713,
+          "normalized_arm_rmse": 0.014469034038484097,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "99d67d11566438e80284365fca47c9572a49333460befe9b61d4343605ea25ef",
+          "objective_loss": 0.0005881135584786534,
+          "native_arm_rmse": 0.00985267199575901,
+          "normalized_arm_rmse": 0.012539000250399113,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "c3d45f85748f3ba22ef2f309e4a5b81f3faae6e2cd995c98f9435531b38cd7da",
+          "objective_loss": 0.0005248305387794971,
+          "native_arm_rmse": 0.0053189657628536224,
+          "normalized_arm_rmse": 0.0069513279013335705,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "bc6b2e3861319e8d81b8bea363a4fd7e1bca2163ec8101e303f25ff8a939a185",
+          "objective_loss": 0.0020513334311544895,
+          "native_arm_rmse": 0.010025661438703537,
+          "normalized_arm_rmse": 0.011243397369980812,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "798d5090e7383d4e1e34755851246c4a8a97d9a61bbef707757fcfee7361b97c",
+          "objective_loss": 0.004107619170099497,
+          "native_arm_rmse": 0.0012259004870429635,
+          "normalized_arm_rmse": 0.001985513139516115,
+          "gripper_accuracy": 1.0
+        }
+      ]
+    }
+  },
+  "nll": {
+    "before": {
+      "kind": "open-loop TRAIN forecast fit; not task success",
+      "objective": "nll",
+      "mean_objective_loss": 2.9004456996917725,
+      "weighted_objective_loss": 2.9004456996917725,
+      "mean_native_arm_rmse": 0.2864426076412201,
+      "mean_normalized_arm_rmse": 0.3281606435775757,
+      "mean_gripper_accuracy": 0.5078125,
+      "per_state": [
+        {
+          "input_sha256": "44ea80b639104a232b94b335fb923694860b08ed3fac5ab0dae5d9360071b034",
+          "objective_loss": 2.734009265899658,
+          "native_arm_rmse": 0.30290696024894714,
+          "normalized_arm_rmse": 0.3436681926250458,
+          "gripper_accuracy": 0.5625
+        },
+        {
+          "input_sha256": "1e7329ae10ef96d4cafacfdeaf1565417b4d53b7f4f7a7bcebf37cfb1987c5bd",
+          "objective_loss": 3.3264570236206055,
+          "native_arm_rmse": 0.31627383828163147,
+          "normalized_arm_rmse": 0.3663046956062317,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "11f3890956fcedc35896df63d16d60768ddb7276ef7b138c2b313a0313c3e648",
+          "objective_loss": 4.195492744445801,
+          "native_arm_rmse": 0.32450923323631287,
+          "normalized_arm_rmse": 0.36152487993240356,
+          "gripper_accuracy": 0.625
+        },
+        {
+          "input_sha256": "057dd155565900441703557d770295cbab469ed583ad9f2c91c87b7c9c2417e6",
+          "objective_loss": 3.878206968307495,
+          "native_arm_rmse": 0.3051133155822754,
+          "normalized_arm_rmse": 0.3494601249694824,
+          "gripper_accuracy": 0.375
+        },
+        {
+          "input_sha256": "3a65005e408cb5deba18ac829f2f5cf4396807c0e1deec89110bc33e1a23fb37",
+          "objective_loss": 5.214573860168457,
+          "native_arm_rmse": 0.3689849078655243,
+          "normalized_arm_rmse": 0.4103691577911377,
+          "gripper_accuracy": 0.375
+        },
+        {
+          "input_sha256": "0615144537e02474af44927db276d8c14b0f0b00ed5715842b44a1de32a87270",
+          "objective_loss": 4.876639366149902,
+          "native_arm_rmse": 0.34380748867988586,
+          "normalized_arm_rmse": 0.38073182106018066,
+          "gripper_accuracy": 0.6875
+        },
+        {
+          "input_sha256": "5903654d02e39ebef5787c9b938ffe0eccf81c1b96bc0136e8f9f7928dc34021",
+          "objective_loss": 0.19431230425834656,
+          "native_arm_rmse": 0.18160179257392883,
+          "normalized_arm_rmse": 0.21723265945911407,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "7784f66e311478d2045adbb25aa75fa0b45b9081bd5b8ef570cbafb6456f83ed",
+          "objective_loss": -0.6287096738815308,
+          "native_arm_rmse": 0.13208144903182983,
+          "normalized_arm_rmse": 0.1741207093000412,
+          "gripper_accuracy": 0.5
+        },
+        {
+          "input_sha256": "b585011937cac058984d8824231586866ff8d2f06a4306ba36182d722a732dc5",
+          "objective_loss": 2.1460952758789062,
+          "native_arm_rmse": 0.30321186780929565,
+          "normalized_arm_rmse": 0.3432560861110687,
+          "gripper_accuracy": 0.8125
+        },
+        {
+          "input_sha256": "de69434fd626ea60b49b9a91db7a238771485419dc5f9109eb56ad8e2698e67f",
+          "objective_loss": 2.7740726470947266,
+          "native_arm_rmse": 0.3204112946987152,
+          "normalized_arm_rmse": 0.3618556559085846,
+          "gripper_accuracy": 0.5
+        },
+        {
+          "input_sha256": "5449e5944adc219559bb2cc1e4471d1176a716e7406fac5c88a35698636f66e5",
+          "objective_loss": 4.086917877197266,
+          "native_arm_rmse": 0.3390525281429291,
+          "normalized_arm_rmse": 0.3752012252807617,
+          "gripper_accuracy": 0.5
+        },
+        {
+          "input_sha256": "9b3092f7b3324e465862fdb37300375123f37280833067cc8bb2a7dccd6c721f",
+          "objective_loss": 3.5116066932678223,
+          "native_arm_rmse": 0.29211005568504333,
+          "normalized_arm_rmse": 0.34176287055015564,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "99d67d11566438e80284365fca47c9572a49333460befe9b61d4343605ea25ef",
+          "objective_loss": 5.573584079742432,
+          "native_arm_rmse": 0.3805670440196991,
+          "normalized_arm_rmse": 0.4253726303577423,
+          "gripper_accuracy": 0.3125
+        },
+        {
+          "input_sha256": "c3d45f85748f3ba22ef2f309e4a5b81f3faae6e2cd995c98f9435531b38cd7da",
+          "objective_loss": 5.094761848449707,
+          "native_arm_rmse": 0.3464202582836151,
+          "normalized_arm_rmse": 0.38608822226524353,
+          "gripper_accuracy": 0.4375
+        },
+        {
+          "input_sha256": "bc6b2e3861319e8d81b8bea363a4fd7e1bca2163ec8101e303f25ff8a939a185",
+          "objective_loss": 0.14660421013832092,
+          "native_arm_rmse": 0.20386318862438202,
+          "normalized_arm_rmse": 0.2445126324892044,
+          "gripper_accuracy": 0.625
+        },
+        {
+          "input_sha256": "798d5090e7383d4e1e34755851246c4a8a97d9a61bbef707757fcfee7361b97c",
+          "objective_loss": -0.7174913883209229,
+          "native_arm_rmse": 0.12216605991125107,
+          "normalized_arm_rmse": 0.16910840570926666,
+          "gripper_accuracy": 0.5
+        }
+      ]
+    },
+    "after": {
+      "kind": "open-loop TRAIN forecast fit; not task success",
+      "objective": "nll",
+      "mean_objective_loss": -12.401501655578613,
+      "weighted_objective_loss": -12.401501655578613,
+      "mean_native_arm_rmse": 0.003928652964532375,
+      "mean_normalized_arm_rmse": 0.0050062378868460655,
+      "mean_gripper_accuracy": 0.99609375,
+      "per_state": [
+        {
+          "input_sha256": "44ea80b639104a232b94b335fb923694860b08ed3fac5ab0dae5d9360071b034",
+          "objective_loss": -12.398567199707031,
+          "native_arm_rmse": 0.00551855843514204,
+          "normalized_arm_rmse": 0.0065901693888008595,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "1e7329ae10ef96d4cafacfdeaf1565417b4d53b7f4f7a7bcebf37cfb1987c5bd",
+          "objective_loss": -12.428730964660645,
+          "native_arm_rmse": 0.002737295115366578,
+          "normalized_arm_rmse": 0.003666792530566454,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "11f3890956fcedc35896df63d16d60768ddb7276ef7b138c2b313a0313c3e648",
+          "objective_loss": -12.41943359375,
+          "native_arm_rmse": 0.003552945563569665,
+          "normalized_arm_rmse": 0.004883938934653997,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "057dd155565900441703557d770295cbab469ed583ad9f2c91c87b7c9c2417e6",
+          "objective_loss": -12.323099136352539,
+          "native_arm_rmse": 0.008581998758018017,
+          "normalized_arm_rmse": 0.009419973939657211,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "3a65005e408cb5deba18ac829f2f5cf4396807c0e1deec89110bc33e1a23fb37",
+          "objective_loss": -12.434869766235352,
+          "native_arm_rmse": 0.002581882057711482,
+          "normalized_arm_rmse": 0.0036379334051162004,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "0615144537e02474af44927db276d8c14b0f0b00ed5715842b44a1de32a87270",
+          "objective_loss": -12.431485176086426,
+          "native_arm_rmse": 0.003131142584607005,
+          "normalized_arm_rmse": 0.004204499535262585,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "5903654d02e39ebef5787c9b938ffe0eccf81c1b96bc0136e8f9f7928dc34021",
+          "objective_loss": -12.383014678955078,
+          "native_arm_rmse": 0.0029675511177629232,
+          "normalized_arm_rmse": 0.003703949274495244,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "7784f66e311478d2045adbb25aa75fa0b45b9081bd5b8ef570cbafb6456f83ed",
+          "objective_loss": -12.37692928314209,
+          "native_arm_rmse": 0.002973263617604971,
+          "normalized_arm_rmse": 0.004108913708478212,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "b585011937cac058984d8824231586866ff8d2f06a4306ba36182d722a732dc5",
+          "objective_loss": -12.398487091064453,
+          "native_arm_rmse": 0.005336320493370295,
+          "normalized_arm_rmse": 0.006394180469214916,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "de69434fd626ea60b49b9a91db7a238771485419dc5f9109eb56ad8e2698e67f",
+          "objective_loss": -12.427003860473633,
+          "native_arm_rmse": 0.0026876134797930717,
+          "normalized_arm_rmse": 0.004047342110425234,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "5449e5944adc219559bb2cc1e4471d1176a716e7406fac5c88a35698636f66e5",
+          "objective_loss": -12.42544174194336,
+          "native_arm_rmse": 0.0028513541910797358,
+          "normalized_arm_rmse": 0.0039049333427101374,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "9b3092f7b3324e465862fdb37300375123f37280833067cc8bb2a7dccd6c721f",
+          "objective_loss": -12.395201683044434,
+          "native_arm_rmse": 0.00466724019497633,
+          "normalized_arm_rmse": 0.005398110020905733,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "99d67d11566438e80284365fca47c9572a49333460befe9b61d4343605ea25ef",
+          "objective_loss": -12.435836791992188,
+          "native_arm_rmse": 0.0025674267672002316,
+          "normalized_arm_rmse": 0.0033955080434679985,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "c3d45f85748f3ba22ef2f309e4a5b81f3faae6e2cd995c98f9435531b38cd7da",
+          "objective_loss": -12.382392883300781,
+          "native_arm_rmse": 0.005766228307038546,
+          "normalized_arm_rmse": 0.008158372715115547,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "bc6b2e3861319e8d81b8bea363a4fd7e1bca2163ec8101e303f25ff8a939a185",
+          "objective_loss": -12.411458969116211,
+          "native_arm_rmse": 0.0028536056634038687,
+          "normalized_arm_rmse": 0.003475864650681615,
+          "gripper_accuracy": 1.0
+        },
+        {
+          "input_sha256": "798d5090e7383d4e1e34755851246c4a8a97d9a61bbef707757fcfee7361b97c",
+          "objective_loss": -12.35207748413086,
+          "native_arm_rmse": 0.0040840222500264645,
+          "normalized_arm_rmse": 0.005109327379614115,
+          "gripper_accuracy": 0.9375
+        }
+      ]
+    }
+  }
+}
