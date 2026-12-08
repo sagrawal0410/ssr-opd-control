@@ -1,0 +1,109 @@
+{
+  "passed": true,
+  "shape": [
+    3,
+    2507
+  ],
+  "seconds_for_three": 0.35040324999954464,
+  "peak_cuda_bytes": 1099875840,
+  "encoder_manifest": {
+    "model_id": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+    "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+    "semantic_dim": 960,
+    "feature_dim": 2507,
+    "pooling": "last_nonpadding_token",
+    "camera_order": [
+      "agentview",
+      "wrist"
+    ],
+    "image_longest_edge": 512,
+    "image_splitting": false,
+    "image_color_mode": "RGB",
+    "feature_schema": "native-libero-world-current-vlm-continuous-proprio-v1",
+    "feature_order": [
+      "vlm_last_nonpadding_token",
+      "agentview_rgb",
+      "wrist_rgb",
+      "proprio_xyz_sin_rpy_cos_rpy_gripper_width_command"
+    ],
+    "state_encoding": "continuous",
+    "state_in_vlm_prompt": false,
+    "proprio_dim": 11,
+    "proprio_fields": [
+      "x/20",
+      "y/20",
+      "z/20",
+      "sin(roll)",
+      "sin(pitch)",
+      "sin(yaw)",
+      "cos(roll)",
+      "cos(pitch)",
+      "cos(yaw)",
+      "width/8",
+      "gripper_command"
+    ],
+    "spatial_side": 16,
+    "spatial_rgb": {
+      "enabled": true,
+      "flatten_order": "camera,height,width,RGB",
+      "normalization": "uint8 / 255",
+      "resize": "PIL bicubic",
+      "source": "same rotated camera images supplied to the VLM"
+    },
+    "prompt_template": {
+      "camera_text": [
+        "Robot agentview camera:",
+        "Robot wrist camera:"
+      ],
+      "content_order": [
+        "agentview_label",
+        "agentview_image",
+        "wrist_label",
+        "wrist_image",
+        "task_and_optional_state"
+      ],
+      "task_prefix": "Task: ",
+      "numeric_state_prefix": null,
+      "numeric_state_serialization": null,
+      "motion_suffix": "\nChoose the next robot motion to complete the task.",
+      "add_generation_prompt": true
+    },
+    "gripper_command": {
+      "source": "actual last native action or verified open reset; never jaw width",
+      "native_semantics": "+1 close, -1 open",
+      "encoder_semantics": "-1 close, +1 open",
+      "conversion": "negate native command",
+      "required": true,
+      "range": [
+        -1,
+        1
+      ]
+    },
+    "frozen": true,
+    "parameters": 507482304,
+    "runtime": {
+      "torch": "2.13.0+cu130",
+      "transformers": "5.22.2",
+      "torchvision": "0.28.0+cu130",
+      "tokenizers": "0.23.3",
+      "pillow": "13.0.0",
+      "numpy": "2.2.6",
+      "cuda": "13.0",
+      "encoding_dtype": "float16",
+      "attention": "sdpa",
+      "model_class": "transformers.models.smolvlm.modeling_smolvlm.SmolVLMForConditionalGeneration",
+      "processor_class": "transformers.models.smolvlm.processing_smolvlm.SmolVLMProcessor",
+      "image_processor_class": "transformers.models.smolvlm.image_processing_smolvlm.SmolVLMImageProcessor",
+      "tokenizer_class": "transformers.tokenization_utils_tokenizers.TokenizersBackend"
+    },
+    "native_input_schema": "native-libero-world-current-observation-v1",
+    "history_mode": "none",
+    "camera_transform": "raw 256 RGB -> rotate180 exactly once -> FrozenVLMEncoder",
+    "pose_frame": "world",
+    "position_source": "measured eef_pos meters * 100 -> cm",
+    "orientation_source": "measured xyzw -> fixed-axis RPY, Rz Ry Rx",
+    "width_source": "measured (gripper_qpos[0] - gripper_qpos[1]) meters * 100 -> cm"
+  },
+  "teacher_queries": 0,
+  "student_training_updates": 0
+}

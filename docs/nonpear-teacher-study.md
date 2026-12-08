@@ -61,6 +61,22 @@ Robot competence is still unverified. It samples fresh flow noise for each
 These are native controller actions: use a separate action head and normalization,
 never the old centimeter-macro head or mixed PEAR macro replay.
 
+MindPI's first GPU attempt loaded all checkpoint weights strictly, with a BF16
+backbone and FP32 flow expert, but its first inference failed because Triton's
+compiler could not find `Python.h`. No native actions ran. A corrected bounded
+ORCD retry (`32185455`) supplies the same Python-header setting used by the
+working Qwen server. Its result is pending verification after the authenticated
+SSH connection dropped; **do not interpret the initial attempt as 0/3 task success**.
+
+The new native student path is isolated in `src/ssr_opd/native_chunk.py` and
+`scripts/native_vlm_features.py`. It supports coherent first-draw arm MSE plus
+gripper BCE, or two-draw NLL over a whole-chunk Gaussian/Bernoulli mixture.
+All branches retain exact encoder/runtime identity and fixed TRAIN calibration.
+The 507,482,304-parameter base VLM successfully encoded real reset observations
+from Object1/0/2 on the RTX 4090: three 2,507-dimensional feature vectors,
+1.10 GB peak CUDA allocation. This is an input-pipeline check, **not a trained
+native student or an OPD gain**. [Receipt](assets/nonpear-teacher/native-student-feature-smoke.json).
+
 ## Recovered earlier run
 
 ORCD download job `31984726` completed. Screen job `31984962` failed because the
