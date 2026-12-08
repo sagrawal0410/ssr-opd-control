@@ -20,6 +20,7 @@ import sys
 import time
 import traceback
 import urllib.request
+import urllib.error
 from contextlib import redirect_stdout
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -419,8 +420,12 @@ def http_json(url, timeout, body=None):
         raise TimeoutError("Qualification wall limit reached")
     request = urllib.request.Request(url, data=None if body is None else json.dumps(body).encode(),
                                      headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(request, timeout=timeout) as response:
-        result = json.load(response)
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            result = json.load(response)
+    except urllib.error.HTTPError as exc:
+        detail = exc.read(8192).decode("utf-8", errors="replace")
+        raise RuntimeError(f"Teacher HTTP {exc.code}: {detail}") from exc
     if "error" in result:
         raise RuntimeError(result)
     return result
@@ -464,7 +469,8 @@ def run(args):
     for episode_index, case in enumerate(cases):
         folder = output / f"object{case['task_id']}-seed{case['scene_seed']}"
         folder.mkdir()
-        result = dict(case=case, success=False, status="not_started", native_steps=0, teacher_queries=0)
+        result = dict(case=case, success=False, status="not_started", native_steps=0,
+                      teacher_queries=0, accepted_teacher_pairs=0)
         client = None
         try:
             episode_deadline = min(deadline, time.time() + float(plan.get("episode_wall_seconds", 600)))
@@ -481,6 +487,7 @@ def run(args):
                 request = dict(request_id=request_id, instruction=obs["instruction"], images=obs["images"],
                                draw_seeds=[seed, seed + 1])
                 start = time.monotonic()
+                result["teacher_queries"] += 1
                 reply = http_json(url + "/act", min(180, episode_deadline - time.time()), request)
                 teacher_seconds = time.monotonic() - start
                 save(directory / "teacher-draws.json", reply)
@@ -492,7 +499,7 @@ def run(args):
                 before_step = obs["native_steps"]
                 obs = client.call(dict(command="step", actions=actions))
                 query += 1
-                result.update(native_steps=obs["native_steps"], teacher_queries=query,
+                result.update(native_steps=obs["native_steps"], accepted_teacher_pairs=query,
                               success=bool(obs["success"]))
                 append(folder / "telemetry.jsonl", dict(query=query - 1, native_step_before=before_step,
                        native_step_after=obs["native_steps"], success=obs["success"], owner="MindPI",
