@@ -51,13 +51,15 @@ and actual robot competence remain separate checks.
 4. Increase random-start/data volume only after the teacher and learning mechanics
    pass those checks. Preserve regressions and failed teacher episodes.
 
-If prompted Qwen control is weak, a pretrained robotics teacher is the next
-candidate, rather than immediately scaling unreliable labels. GR00T-N1.7-LIBERO
-is Qwen-derived but currently blocked by the required Cosmos checkpoint's access
-grant. OpenVLA-OFT is a nongated alternative. These native-action teachers need
-their own camera/proprioception/action adapter; they cannot be substituted for
-centimeter macros. A deterministic teacher also cannot supply two genuinely
-stochastic action samples simply by duplicating predictions.
+The next candidate is the released Qwen-derived **MindPI LIBERO flow policy**,
+`EmberNoWeither/MindPI_OXEMix_LIBERO_Finetuned` at
+`e139df5c149e353cc0a16b9cb6ea3f35d74a156f`, with VLAFlow source
+`0343ee3dcb360bef45bd6650480548bb029eface`. Both its weights and the required
+Qwen3-VL-4B backbone are downloaded; an isolated runtime imports successfully.
+Robot competence is still unverified. It samples fresh flow noise for each
+16-step action chunk, so two calls can supply genuine distributional targets.
+These are native controller actions: use a separate action head and normalization,
+never the old centimeter-macro head or mixed PEAR macro replay.
 
 ## Recovered earlier run
 
@@ -90,6 +92,29 @@ demonstrations while exposing the lack of task breadth.
 [demos32 success video](assets/nonpear-teacher/object1-seed2000-demos32-success.mp4).
 The warm18 pre-close boundary is archived for a teacher-recovery diagnostic;
 the seed-2000 screen is not an untouched final evaluation split.
+
+## Qwen-32B qualification outcome, December 8
+
+Qwen served correctly on an ORCD H100, but it **did not qualify as a useful
+robotics teacher** in these bounded diagnostics. Initial responses omitted
+required action fields and were rejected before execution. An explicit full
+action schema fixed formatting; it did not fix grounded control.
+
+| Test after schema fix | Outcome | Bound reached |
+|---|---|---|
+| Object1 reset | No success, 145 native steps / 21 action pairs | Episode wall time |
+| Object0 reset | No success, 183 native steps / 14 action pairs | Remaining wall time |
+| Object2 reset | Not run; zero queries | Global wall time exhausted |
+| Object1 failed student prefix, action-only | No success, 88 native steps / 30 teacher pairs | Macro limit |
+| Same prefix, explicit visual action planning | Failure, 280 native steps / 15 teacher pairs | Full native horizon |
+
+The two reset cases are **time-censored**, not completed 280-step failures.
+The action-only recovery stagnated; the visual-planning trace confused objects
+and direction signs and never achieved native task success. Valid JSON and
+uncapped responses therefore do not establish useful correction labels.
+All failures are retained, **zero student updates used these labels**, and the
+bounded Qwen server closed with its assigned GPU at 0 MiB and no processes.
+[Machine-readable results](assets/nonpear-teacher/qwen32b-qualification.json).
 
 ## Entry points
 
