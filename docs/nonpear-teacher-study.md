@@ -68,6 +68,29 @@ generalist control produced no success in three 900-second episodes, all stopped
 before the native horizon. These are time-censored results, not three completed
 280-step failures. Receipts: `runs/nonpear-teacher-20261207/orcd-recovery/`.
 
+## Matched student baseline, December 8
+
+Two preserved 2.2B NLL heads were evaluated on the same seed-2000 scenes on the
+RTX 4090, with no teacher calls or new training. Both heads were trained only
+on Object1. Median inference latency was 77–78 ms; peak allocated VRAM was 4.56 GB.
+
+| Task | warm18 | demos32 | Interpretation |
+|---|---|---|---|
+| Object1: cream cheese | Fail, 280 steps | Success, 113 steps | New layout of the trained task |
+| Object0: soup | Fail, 280 steps | Fail, 280 steps | Untrained-task transfer |
+| Object2: salad dressing | Fail, 280 steps | Fail, 280 steps | Untrained-task transfer |
+
+On Object1 the warmstart never lifted the target; demos32 lifted it 22.1 cm
+and completed placement. These are **one-layout diagnostics**, not a benchmark
+or new on-policy improvement. They reproduce the value of existing PEAR
+demonstrations while exposing the lack of task breadth.
+
+[Full receipts](assets/nonpear-teacher/student-baselines.json),
+[warm18 failure video](assets/nonpear-teacher/object1-seed2000-warm18-failure.mp4),
+[demos32 success video](assets/nonpear-teacher/object1-seed2000-demos32-success.mp4).
+The warm18 pre-close boundary is archived for a teacher-recovery diagnostic;
+the seed-2000 screen is not an untouched final evaluation split.
+
 ## Entry points
 
 - `scripts/qwen_local_lease.py`: pinned, offline, bounded serving on an assigned GPU.

@@ -1,0 +1,251 @@
+{
+  "status": "complete",
+  "episodes": [
+    {
+      "task_id": 1,
+      "seed": 2000,
+      "trial_id": 1000,
+      "arm": "warm18-nll",
+      "success": false,
+      "native_steps": 280,
+      "macro_actions": 21,
+      "median_inference_ms": 77.2072960000969,
+      "teacher_calls": 0,
+      "peak_cuda_allocated_bytes": 4564488192,
+      "stage_metrics": {
+        "target_object": "cream_cheese_1",
+        "native_frames": 281,
+        "sustained_lift_achieved": false,
+        "longest_lifted_grasp_steps": 0,
+        "first_close": {
+          "before_native_step": 43,
+          "after_native_step": 59,
+          "before_xy_gap_cm": 3.1917503520078503,
+          "before_abs_z_gap_cm": 1.286298797913104,
+          "min_xy_gap_during_close_cm": 1.6524000989092194,
+          "min_abs_z_gap_during_close_cm": 1.2732034787338997
+        },
+        "min_object_basket_xy_cm": 33.02146018591947,
+        "max_lift_cm": 2.3245294578089215e-14,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "summary": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object1/warm18-nll/object1-seed2000/summary.json",
+      "video": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object1/warm18-nll/object1-seed2000/trial-1000.mp4",
+      "video_bytes": 3235472,
+      "interpretation": "same_task_fresh_layout"
+    },
+    {
+      "task_id": 1,
+      "seed": 2000,
+      "trial_id": 1000,
+      "arm": "demos32-nll",
+      "success": true,
+      "native_steps": 113,
+      "macro_actions": 8,
+      "median_inference_ms": 77.78232299995125,
+      "teacher_calls": 0,
+      "peak_cuda_allocated_bytes": 4564488192,
+      "stage_metrics": {
+        "target_object": "cream_cheese_1",
+        "native_frames": 114,
+        "sustained_lift_achieved": true,
+        "longest_lifted_grasp_steps": 60,
+        "first_close": {
+          "before_native_step": 43,
+          "after_native_step": 51,
+          "before_xy_gap_cm": 2.4809319742373193,
+          "before_abs_z_gap_cm": 0.04601517398858043,
+          "min_xy_gap_during_close_cm": 2.467369425040502,
+          "min_abs_z_gap_during_close_cm": 0.04601517398858043
+        },
+        "min_object_basket_xy_cm": 1.3154538890131662,
+        "max_lift_cm": 22.092131280653064,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "summary": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object1/demos32-nll/object1-seed2000/summary.json",
+      "video": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object1/demos32-nll/object1-seed2000/trial-1000.mp4",
+      "video_bytes": 1332041,
+      "interpretation": "same_task_fresh_layout"
+    },
+    {
+      "task_id": 0,
+      "seed": 2000,
+      "trial_id": 1000,
+      "arm": "warm18-nll",
+      "success": false,
+      "native_steps": 280,
+      "macro_actions": 21,
+      "median_inference_ms": 77.3756159999266,
+      "teacher_calls": 0,
+      "peak_cuda_allocated_bytes": 4564488192,
+      "stage_metrics": {
+        "target_object": "alphabet_soup_1",
+        "native_frames": 281,
+        "sustained_lift_achieved": false,
+        "longest_lifted_grasp_steps": 0,
+        "first_close": null,
+        "min_object_basket_xy_cm": 50.72895691156673,
+        "max_lift_cm": 2.467935578120972e-10,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "summary": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object0/warm18-nll/object0-seed2000/summary.json",
+      "video": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object0/warm18-nll/object0-seed2000/trial-1000.mp4",
+      "video_bytes": 3100694,
+      "interpretation": "unseen_task_transfer"
+    },
+    {
+      "task_id": 0,
+      "seed": 2000,
+      "trial_id": 1000,
+      "arm": "demos32-nll",
+      "success": false,
+      "native_steps": 280,
+      "macro_actions": 16,
+      "median_inference_ms": 77.82260449994283,
+      "teacher_calls": 0,
+      "peak_cuda_allocated_bytes": 4564488192,
+      "stage_metrics": {
+        "target_object": "alphabet_soup_1",
+        "native_frames": 281,
+        "sustained_lift_achieved": false,
+        "longest_lifted_grasp_steps": 0,
+        "first_close": null,
+        "min_object_basket_xy_cm": 50.73674590928485,
+        "max_lift_cm": 2.467935578120972e-10,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "summary": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object0/demos32-nll/object0-seed2000/summary.json",
+      "video": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object0/demos32-nll/object0-seed2000/trial-1000.mp4",
+      "video_bytes": 3142491,
+      "interpretation": "unseen_task_transfer"
+    },
+    {
+      "task_id": 2,
+      "seed": 2000,
+      "trial_id": 1000,
+      "arm": "warm18-nll",
+      "success": false,
+      "native_steps": 280,
+      "macro_actions": 45,
+      "median_inference_ms": 77.12261799997577,
+      "teacher_calls": 0,
+      "peak_cuda_allocated_bytes": 4564488192,
+      "stage_metrics": {
+        "target_object": "salad_dressing_1",
+        "native_frames": 281,
+        "sustained_lift_achieved": false,
+        "longest_lifted_grasp_steps": 0,
+        "first_close": {
+          "before_native_step": 33,
+          "after_native_step": 51,
+          "before_xy_gap_cm": 20.047839670238453,
+          "before_abs_z_gap_cm": 0.5818609417017839,
+          "min_xy_gap_during_close_cm": 19.346719363016494,
+          "min_abs_z_gap_during_close_cm": 0.5818609417017839
+        },
+        "min_object_basket_xy_cm": 37.10663850632695,
+        "max_lift_cm": 4.4192385029173664e-07,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "summary": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object2/warm18-nll/object2-seed2000/summary.json",
+      "video": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object2/warm18-nll/object2-seed2000/trial-1000.mp4",
+      "video_bytes": 1983056,
+      "interpretation": "unseen_task_transfer"
+    },
+    {
+      "task_id": 2,
+      "seed": 2000,
+      "trial_id": 1000,
+      "arm": "demos32-nll",
+      "success": false,
+      "native_steps": 280,
+      "macro_actions": 20,
+      "median_inference_ms": 77.88376200028324,
+      "teacher_calls": 0,
+      "peak_cuda_allocated_bytes": 4564488192,
+      "stage_metrics": {
+        "target_object": "salad_dressing_1",
+        "native_frames": 281,
+        "sustained_lift_achieved": false,
+        "longest_lifted_grasp_steps": 0,
+        "first_close": {
+          "before_native_step": 92,
+          "after_native_step": 104,
+          "before_xy_gap_cm": 40.30445171876937,
+          "before_abs_z_gap_cm": 7.812589206451364,
+          "min_xy_gap_during_close_cm": 40.30445171876937,
+          "min_abs_z_gap_during_close_cm": 7.809313794120596
+        },
+        "min_object_basket_xy_cm": 37.10663850633534,
+        "max_lift_cm": 4.4192385029173664e-07,
+        "definition": "Bilateral finger contact and >=2 cm lift sustained for >=5 native steps",
+        "privileged_state_use": "Evaluation only; excluded from policy and teacher observations"
+      },
+      "summary": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object2/demos32-nll/object2-seed2000/summary.json",
+      "video": "/home/suraj-reddy/ssr-opd-control/runs/nonpear-teacher-20261207/student-baselines/object2/demos32-nll/object2-seed2000/trial-1000.mp4",
+      "video_bytes": 2913931,
+      "interpretation": "unseen_task_transfer"
+    }
+  ],
+  "training_updates": 0,
+  "teacher_queries": 0,
+  "cuda": true,
+  "canonical_gripper_history": true,
+  "environment": {
+    "torch": "2.13.0+cu130",
+    "transformers": "5.22.2"
+  },
+  "checkpoint_receipts": [
+    {
+      "name": "warm18-nll",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/live-demo-20261203/code/docs/assets/multi-budget-opd/warm/22b-forward_kl.pt",
+      "sha256": "ecbcada9b9da46023cd2f083e19bca69c47984a1915747cc8b4cf412df88256e",
+      "unique_labeled_states": 18,
+      "training_task_ids": [
+        1
+      ]
+    },
+    {
+      "name": "demos32-nll",
+      "checkpoint": "/home/suraj-reddy/ssr-opd-control/runs/phased-opd-20261202/phase3/budget50-off-22b-forward_kl/forward_kl/budget50/checkpoint.pt",
+      "sha256": "0b729dbd9e4f0d809af76a965402bef779f467226da862c59e045b8a15663be3",
+      "unique_labeled_states": 32,
+      "training_task_ids": [
+        1
+      ]
+    }
+  ],
+  "pool_receipts": [
+    {
+      "task_id": 1,
+      "sha256": "60738891fa73075be93d6e102eebde72e5c8cb38fa4cff026e6b2beb22427294",
+      "source": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/expanded-init-teacher-20261206-v1/qualification/control/pools/object1/starts.npy",
+      "seed": 2000,
+      "trial_id": 1000
+    },
+    {
+      "task_id": 0,
+      "sha256": "a18e0e541609b7da007796d2f357ecca8aa9fa753c823e6c23f8788040b0c13f",
+      "source": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/expanded-init-teacher-20261206-v1/qualification/control/pools/object0/starts.npy",
+      "seed": 2000,
+      "trial_id": 1000
+    },
+    {
+      "task_id": 2,
+      "sha256": "798e8084eaea1ebdad243e8d5677b03ba003665bd0d996f9caf0c6109c70159b",
+      "source": "/orcd/scratch/orcd/012/surajrdy/ssr-opd-control/runs/expanded-init-teacher-20261206-v1/qualification/control/pools/object2/starts.npy",
+      "seed": 2000,
+      "trial_id": 1000
+    }
+  ],
+  "limitations": [
+    "One layout per task is a diagnostic, not a benchmark or statistical gain.",
+    "Both preserved heads were trained on Object1 only; Object0 and Object2 are transfer baselines.",
+    "The demos32 checkpoint was trained on teacher demonstrations; this does not demonstrate a new on-policy OPD gain."
+  ]
+}
