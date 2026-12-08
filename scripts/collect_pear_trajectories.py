@@ -41,13 +41,14 @@ def history_entry(before, action, after):
 
 class HistoryTeacher(PearTeacher):
     def __init__(self, *args, ledger_turns=12, prior_reasoning_tokens=0,
-                 orientation_reference=False, **kwargs):
+                 orientation_reference=False, visual_action_plan=False, **kwargs):
         super().__init__(*args, **kwargs)
         self.ledger_turns, self.ledger = ledger_turns, []
         self.prior_reasoning_tokens = prior_reasoning_tokens
         self.prior_reasoning = ""
         self.prior_reasoning_action = None
         self.orientation_reference = orientation_reference
+        self.visual_action_plan = visual_action_plan
         self.reasoning_tokenizer = (Tokenizer.from_file(
             str(Path(kwargs["tokenizer_snapshot"])/"tokenizer.json"))
             if prior_reasoning_tokens else None)
@@ -60,6 +61,15 @@ class HistoryTeacher(PearTeacher):
                 "approximately +pi or -pi and pitch near zero. These two roll signs at pi "
                 "represent the same orientation. Gripper gaps are measured in centimeters; "
                 "the empty, fully closed limit is near zero centimeters.")
+        if self.visual_action_plan:
+            payload["messages"][0]["content"] += (
+                "\nBefore the final action block, briefly identify the target in the current "
+                "camera views and describe its position relative to the gripper. Use the "
+                "given camera-axis conventions to explain the signs of your proposed arm "
+                "changes. Choose the action from the current images and measured state. "
+                "Check visible evidence of a grasp before transporting. If a previous "
+                "command made no useful progress, reassess its direction and grasp state. "
+                "Keep this visual action plan concise, then output the complete action schema.")
         if self.ledger and self.ledger_turns:
             text = ("\nConfirmed transitions, oldest first, rounded to 3 decimals. Each row: "
                     "[native_step_before, executed_action, measured_state_after, "
@@ -138,7 +148,8 @@ def teacher_from_plan(plan):
         tokenizer_snapshot=plan["tokenizer_snapshot"], tokenizer_python=plan["tokenizer_python"],
         context_limit=plan.get("context_limit", 10240), ledger_turns=plan["ledger_turns"],
         prior_reasoning_tokens=plan.get("prior_reasoning_tokens", 0),
-        orientation_reference=plan.get("orientation_reference", False))
+        orientation_reference=plan.get("orientation_reference", False),
+        visual_action_plan=plan.get("visual_action_plan", False))
 
 
 def run_episode(plan, case, output, deadline, base, tokenizer, guard):
@@ -307,6 +318,7 @@ def main():
     teacher_profile = {k:plan[k] for k in ("temperature", "reasoning_effort", "ledger_turns")}
     teacher_profile.update(model=plan.get("teacher_model", "pear-27b-nvfp4-550e58fc-low"),
                            completion_profile=plan.get("completion_profile", "pear"),
+                           visual_action_plan=plan.get("visual_action_plan", False),
                            base_url=plan.get("teacher_base_url", "http://127.0.0.1:8000/v1"))
     base.save(output/"summary.json", dict(results=results, optimizer_updates=0,
         teacher_profile=teacher_profile,
