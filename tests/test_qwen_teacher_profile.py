@@ -211,6 +211,10 @@ def test_instruct_payload_omits_pear_kwargs_and_exposes_model_profile(tmp_path):
         assert calls == [request]
         assert teacher.request_manifest["completion_profile"] == "qwen3_vl_instruct"
         assert teacher.healthcheck() == [MODEL]
+        system = request["messages"][0]["content"]
+        assert "COMPLETE ACTION SCHEMA" in system
+        assert '"roll":0,"pitch":0,"yaw":0' in system
+        assert "even when only the gripper changes" in system
     finally:
         teacher.close()
 

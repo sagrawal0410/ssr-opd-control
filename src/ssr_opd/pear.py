@@ -224,6 +224,19 @@ class PearTeacher:
         self.control_contract = control_contract
         root = Path(pear_root)
         self.template = (root / "pear/envs/system_prompt.md").read_text()
+        if completion_profile == "qwen3_vl_instruct":
+            # A base VLM has not learned PEAR's complete-action serialization.
+            # Specify the schema; never invent omitted action values in the parser.
+            self.template += (
+                "\n\n## COMPLETE ACTION SCHEMA\n\n"
+                "Every action must include BOTH arm and gripper, including every field shown "
+                "below. Replace the numeric values with your intended commands; use numeric "
+                "0 for each unchanged arm coordinate or held gripper command. Always include "
+                "x, y, z, roll, pitch, yaw, and width, even when only the gripper changes. "
+                "Return exactly these keys with finite numeric values:\n\n"
+                '```json\n{"arm":{"x":0,"y":0,"z":0,"roll":0,"pitch":0,"yaw":0},'
+                '"gripper":{"width":0}}\n```'
+            )
         self.environment = (root / "pear/envs/libero/environment_prompt.md").read_text().strip()
         self.model, self.samples = model, samples
         self.temperature, self.max_tokens = temperature, max_tokens
