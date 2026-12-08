@@ -114,3 +114,101 @@ def test_preparation_preserves_original_and_changes_only_runtime_paths(tmp_path)
     assert after == config
     assert (original / "config.full.yaml").read_text() == original_text
     assert Path(proof["checkpoint"]).is_symlink()
+
+
+def training_plan():
+    return dict(phase="train", cases=[
+        dict(task_id=task, trial_id=1000 + row, scene_seed=5000 + row)
+        for task in (1, 0, 2) for row in range(2)])
+
+
+def test_default_qualification_cases_unchanged():
+    plan = dict(cases=[dict(task_id=task, trial_id=1000, scene_seed=2000) for task in (1, 0, 2)])
+    assert q.validate_plan(plan) == "qualification"
+    plan["cases"][0]["scene_seed"] = 5000
+    with pytest.raises(ValueError, match="First qualification"):
+        q.validate_plan(plan)
+
+
+def test_explicit_train_six_cases_allowed():
+    plan = training_plan()
+    assert q.validate_plan(plan) == "train"
+    assert len(plan["cases"]) == 6
+    plan["cases"].reverse()
+    assert q.validate_plan(plan) == "train"
+    del plan["phase"]
+    with pytest.raises(ValueError, match="First qualification"):
+        q.validate_plan(plan)
+
+
+def test_bounded_object1_training_subset_allowed():
+    plan = training_plan()
+    plan["cases"] = plan["cases"][:2]
+    assert q.validate_plan(plan) == "train"
+    plan["cases"] = []
+    with pytest.raises(ValueError, match="nonempty subset"):
+        q.validate_plan(plan)
+
+
+@pytest.mark.parametrize("split", ["gate", "report", "qualification"])
+@pytest.mark.parametrize("level", ["plan", "case"])
+def test_train_rejects_heldout_split_markers(split, level):
+    plan = training_plan()
+    (plan if level == "plan" else plan["cases"][0])["split"] = split
+    with pytest.raises(ValueError, match="non-train splits"):
+        q.validate_plan(plan)
+
+
+@pytest.mark.parametrize("phase", ["gate", "report", "recovery"])
+def test_other_collection_phases_not_enabled(phase):
+    plan = training_plan()
+    plan["phase"] = phase
+    with pytest.raises(ValueError, match="Supported phases"):
+        q.validate_plan(plan)
+
+
+def test_train_duplicate_case_rejected():
+    plan = training_plan()
+    plan["cases"][1] = dict(plan["cases"][0])
+    with pytest.raises(ValueError, match="Duplicate"):
+        q.validate_plan(plan)
+
+
+@pytest.mark.parametrize("change", [{"scene_seed": 2000}, {"scene_seed": 30000}, {"trial_id": 1002}, {"task_id": 3}])
+def test_train_cases_cannot_expand_or_relabel_heldout_starts(change):
+    plan = training_plan()
+    plan["cases"][0].update(change)
+    with pytest.raises(ValueError, match="subset of Object1/0/2"):
+        q.validate_plan(plan)
+
+
+@pytest.mark.parametrize("field", ["wall_seconds", "episode_wall_seconds"])
+@pytest.mark.parametrize("limit", [0, -1, float("nan"), float("inf"), 7201])
+def test_training_budget_remains_bounded(field, limit):
+    plan = training_plan()
+    plan[field] = limit
+    with pytest.raises(ValueError, match="finite bounded"):
+        q.validate_plan(plan)
+
+
+def test_training_pool_requires_exact_two_seed_rows(tmp_path):
+    case = pool(tmp_path, seed=5000)
+    with pytest.raises(ValueError, match="two-row pool"):
+        q.validate_pool(case, phase="train")
+    path = Path(case["fresh_starts"])
+    rows = np.arange(24, dtype=float).reshape(2, 12)
+    np.save(path, rows)
+    meta = json.loads(path.with_suffix(".json").read_text())
+    meta.update(count=2, seeds=[5000, 5001], sha256=q.sha(path))
+    path.with_suffix(".json").write_text(json.dumps(meta))
+    state, _ = q.validate_pool(dict(case, trial_id=1001, scene_seed=5001), phase="train")
+    np.testing.assert_array_equal(state, rows[1])
+
+
+def test_request_ids_use_actual_seed_and_avoid_episode_collisions():
+    cases = training_plan()["cases"]
+    ids = [q.query_request_id("/runs/train-01", case, 3) for case in cases]
+    assert len(set(ids)) == 6
+    assert ids[:2] == ["train-01-object1-seed5000-query3", "train-01-object1-seed5001-query3"]
+    assert q.query_request_id("/runs/qualification-01", dict(task_id=1, scene_seed=2000), 0) == \
+        "qualification-01-object1-seed2000-query0"

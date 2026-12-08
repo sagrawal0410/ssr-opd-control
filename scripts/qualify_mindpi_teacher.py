@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Bounded MindPI native LIBERO qualification; no student training or PEAR macros.
+"""Bounded MindPI native LIBERO qualification or TRAIN collection; no student training.
 
 Modes: prepare-model copies only config/statistics and links downloaded weights;
 serve loads the model in its isolated interpreter; run uses a separate simulator
 interpreter and HTTP /act. The server draws K=2 independent flow chunks from the
 same observation. Only draw zero executes, for up to 16 native steps per query.
+Plans default to qualification on seed2000. Explicit phase="train" collects a
+bounded subset of Object1/0/2 seeds5000/5001, using checked two-row TRAIN pools.
 """
 from __future__ import annotations
 
@@ -145,7 +147,7 @@ def native_actions(raw14, stats):
     return action.astype(np.float32)
 
 
-def validate_pool(case):
+def validate_pool(case, phase=None):
     """Select the exact archived row, checking metadata, seed, hash and finiteness."""
     import numpy as np
 
@@ -163,7 +165,37 @@ def validate_pool(case):
         raise ValueError("Invalid fresh state array")
     if not 0 <= row < len(states) or meta["seeds"][row] != case["scene_seed"]:
         raise ValueError("Requested start does not match the archived generation seed")
+    if phase == "train" and (meta["count"] != 2 or meta["seeds"] != [5000, 5001]):
+        raise ValueError("TRAIN collection requires a two-row pool with seeds5000/5001")
     return states[row].copy(), meta
+
+
+def validate_plan(plan):
+    """Keep qualification fixed; permit a nonempty subset of the declared six TRAIN cases."""
+    phase = plan.get("phase", "qualification")
+    if phase not in ("qualification", "train"):
+        raise ValueError("Supported phases are qualification and train; gate/report/recovery are excluded")
+    cases = plan["cases"]
+    identities = [(c["task_id"], c["trial_id"], c["scene_seed"]) for c in cases]
+    if len(identities) != len(set(identities)):
+        raise ValueError("Duplicate cases are not allowed")
+    if phase == "qualification":
+        if identities != [(1, 1000, 2000), (0, 1000, 2000), (2, 1000, 2000)]:
+            raise ValueError("First qualification is Object1/0/2 on the same archived seed2000 starts")
+    else:
+        if plan.get("split", "train") != "train" or any(c.get("split", "train") != "train" for c in cases):
+            raise ValueError("TRAIN collection cannot use gate/report or other non-train splits")
+        expected = {(task, 1000 + row, 5000 + row) for task in (1, 0, 2) for row in range(2)}
+        if not identities or not set(identities) <= expected:
+            raise ValueError("TRAIN collection is a nonempty subset of Object1/0/2 seeds5000/5001 (rows1000/1001)")
+    for name, default in (("wall_seconds", 1800), ("episode_wall_seconds", 600)):
+        if not 0 < float(plan.get(name, default)) <= 7200:
+            raise ValueError(f"Require finite bounded {name} in (0,7200] seconds")
+    return phase
+
+
+def query_request_id(output, case, query):
+    return f"{Path(output).name}-object{case['task_id']}-seed{case['scene_seed']}-query{query}"
 
 
 def decode_images(encoded):
@@ -435,17 +467,14 @@ def run(args):
     from smolvla_libero_baseline import NativeClient, archive_observation, simulator_environment
 
     plan = json.loads(Path(args.plan).read_text())
+    phase = validate_plan(plan)
     cases = plan["cases"]
-    if [(c["task_id"], c["trial_id"], c["scene_seed"]) for c in cases] != [(1, 1000, 2000), (0, 1000, 2000), (2, 1000, 2000)]:
-        raise ValueError("First qualification is Object1/0/2 on the same archived seed2000 starts")
     for case in cases:
-        validate_pool(case)
+        validate_pool(case, phase=phase)
     output = Path(args.output).absolute()
     output.mkdir(parents=True, exist_ok=False)
     save(output / "plan.json", plan)
     deadline = time.time() + float(plan.get("wall_seconds", 1800))
-    if not 0 < plan.get("wall_seconds", 1800) <= 7200:
-        raise ValueError("Require a finite bounded qualification wall budget <=7200s")
     url = plan["model_url"].rstrip("/")
     health = http_json(url + "/health", min(30, deadline - time.time()))
     if health["model_revision"] != MODEL_REVISION or health["source_revision"] != SOURCE_REVISION:
@@ -482,7 +511,7 @@ def run(args):
             while not obs["done"]:
                 directory = folder / f"query-{query:03d}"
                 archive_observation(directory, obs)
-                request_id = f"{output.name}-object{case['task_id']}-seed2000-query{query}"
+                request_id = query_request_id(output, case, query)
                 seed = int(plan.get("sampling_seed", 730000)) + episode_index * 1000 + query * 2
                 request = dict(request_id=request_id, instruction=obs["instruction"], images=obs["images"],
                                draw_seeds=[seed, seed + 1])
@@ -520,6 +549,7 @@ def run(args):
             save(folder / "result.json", result)
             results.append(result)
             save(output / "summary.json", dict(model_id=MODEL_ID, model_revision=MODEL_REVISION,
+                 phase=phase,
                  action_space=ACTION_SPACE, horizon=HORIZON, samples_per_observation=2,
                  executes_draw=0, episodes=results, successes=sum(x["success"] for x in results),
                  requested_episodes=len(cases), completed_episodes=sum(x["status"] != "incomplete" for x in results),
