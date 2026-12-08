@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 import numpy as np
-from teacher_reasoning_quality import reasoning_quality
+from teacher_reasoning_quality import completion_quality
 from tokenizers import Tokenizer
 
 from ssr_opd.observation_archive import make_teacher_evidence, save_labeled_observation
@@ -67,8 +67,9 @@ def request(teacher, observation, n, directory, deadline, tokenizer, base, peer_
     if (body.get("model") != teacher.model or len(choices) != n
             or [c.get("index") for c in choices] != list(range(n))):
         raise ValueError("Teacher identity or sample count differs")
-    quality = reasoning_quality(body, payload,
-        lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids))
+    quality = completion_quality(body, payload,
+        lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids),
+        profile=getattr(teacher, "completion_profile", "pear"))
     try:
         actions = [decode_macro_action(extract_choice_action_text(c)[0]) for c in choices]
     except ValueError as exc:

@@ -66,18 +66,24 @@ def test_collector_routes_teacher_and_task_pool(monkeypatch, tmp_path, custom):
         def __init__(self, **kwargs):
             captured["env"] = kwargs
 
+        def reset(self, trial_id):
+            captured["trial_id"] = trial_id
+            raise RuntimeError("stop before simulation")
+
         def close(self):
-            pass
+            captured["env_closed"] = True
 
     class Teacher:
+        request_manifest = {}
+
         def __init__(self, **kwargs):
             captured["teacher"] = kwargs
 
         def healthcheck(self):
-            raise RuntimeError("stop before simulation")
+            captured["healthcheck"] = True
 
         def close(self):
-            pass
+            captured["teacher_closed"] = True
 
     monkeypatch.setattr(module, "PearLibero", Env)
     monkeypatch.setattr(module, "HistoryTeacher", Teacher)
@@ -92,7 +98,55 @@ def test_collector_routes_teacher_and_task_pool(monkeypatch, tmp_path, custom):
     result = module.run_episode(plan, case, tmp_path, module.time.time() + 30,
                                 SimpleNamespace(save=lambda *_: None), None, None)
     assert "stop before simulation" in result["stop_reason"]
-    assert captured["teacher"]["model"] == ("pear-libero-only" if custom else "pear-27b-nvfp4-550e58fc-low")
-    assert captured["teacher"]["base_url"] == ("http://127.0.0.1:8001/v1" if custom else "http://127.0.0.1:8000/v1")
+    assert captured["teacher"]["model"] == (
+        "pear-libero-only" if custom else "pear-27b-nvfp4-550e58fc-low")
+    assert captured["teacher"]["base_url"] == (
+        "http://127.0.0.1:8001/v1" if custom else "http://127.0.0.1:8000/v1")
     assert captured["env"]["fresh_starts"] == ("object2-pool.npy" if custom else "default-pool.npy")
     assert captured["env"]["native_step_limit"] == 280
+    assert captured["trial_id"] == 1000
+    assert captured["healthcheck"] and captured["teacher_closed"] and captured["env_closed"]
+
+
+def test_failed_teacher_preflight_never_constructs_simulator(monkeypatch, tmp_path):
+    """A tokenizer/served-model mismatch produces failure evidence before robot setup."""
+    closed, saved = [], {}
+
+    class Teacher:
+        def healthcheck(self):
+            raise ValueError("wrong pinned model")
+
+        def close(self):
+            closed.append(True)
+
+    monkeypatch.setattr(module, "teacher_from_plan", lambda plan: Teacher())
+    monkeypatch.setattr(module, "PearLibero", lambda **kwargs: pytest.fail("No simulator allowed"))
+    result = module.run_episode({}, dict(task_id=1, trial_id=1000), tmp_path,
+                                module.time.time() + 30,
+                                SimpleNamespace(save=lambda path, value:
+                                                saved.update({path.name: value})), None, None)
+    assert not result["success"] and result["accepted_states"] == 0
+    assert result["native_steps"] is None and not result["clean"]
+    assert "wrong pinned model" in saved["error.json"]["error"]
+    assert saved["summary.json"] == result and closed == [True]
+
+
+@pytest.mark.parametrize("body", [
+    dict(model="wrong-model", choices=[dict(index=0), dict(index=1)]),
+    dict(model="selected-model", choices=[dict(index=0), dict(index=0)]),
+    dict(model="selected-model", choices=[dict(index=1), dict(index=0)]),
+    dict(model="selected-model", choices=[dict(index=0)]),
+])
+def test_cached_response_identity_is_checked_before_reuse(tmp_path, body):
+    context = dict(instruction="lift", images=["left", "right"], state={}, native_steps=0,
+                   native_step_limit=280, gripper_command=1)
+    request = dict(model="selected-model", n=2)
+    source = tmp_path / "source"
+    source.mkdir()
+    (source / "before.json").write_text(json.dumps(context))
+    (source / "request.json").write_text(json.dumps(request))
+    (source / "response.bin").write_text(json.dumps(body))
+    teacher = SimpleNamespace(model="selected-model", build_payload=lambda *_: request)
+    with pytest.raises(ValueError, match="Cached teacher identity or sample count differs"):
+        module.reuse_pair(source, teacher, SimpleNamespace(context=context), tmp_path / "unused",
+                          None, SimpleNamespace(save=lambda *_: pytest.fail("No reuse allowed")))

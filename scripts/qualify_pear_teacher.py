@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Bounded reset-rollout qualification of a PEAR teacher on new LIBERO layouts.
+"""Bounded reset-rollout qualification of a macro teacher on new LIBERO layouts.
 
 Reuses the native layout generator and trajectory collector. This produces
 teacher-usefulness evidence, not student training or an OPD improvement claim.
 The first Object1 case is a smoke case; failure never silently removes it or
-stops the remaining cases. Both PEAR draws are retained and draw zero executes.
+stops the remaining cases. Both teacher draws are retained and draw zero executes.
 
 --prepare-only writes the exact plans and argv lists without starting a simulator
 or making teacher requests. A normal invocation needs a new --output directory.
@@ -78,6 +78,9 @@ def build_plan(template: dict, args, fresh_root: Path) -> dict:
                     fresh_starts=str(fresh_root / f"object{task}" / "starts.npy"))
                for task in args.tasks for i in range(args.count)],
     )
+    if template.get("completion_profile", "pear") == "qwen3_vl_instruct":
+        plan.update(reasoning_effort=None, prior_reasoning_tokens=0,
+                    thinking_token_budget=None, max_tokens=512, context_limit=8192)
     return plan
 
 

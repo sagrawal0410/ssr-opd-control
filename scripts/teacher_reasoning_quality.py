@@ -8,6 +8,50 @@ from __future__ import annotations
 import re
 
 
+def completion_quality(response, request, count_tokens, *, profile="pear"):
+    """Keep PEAR's cap guard; evaluate non-thinking checkpoints by their own contract."""
+    if profile == "pear":
+        return reasoning_quality(response, request, count_tokens)
+    if profile != "qwen3_vl_instruct":
+        raise ValueError("Unknown teacher completion profile: " + str(profile))
+    choices = response.get("choices", [])
+    flags, rows = [], []
+    if not isinstance(choices, list) or len(choices) != request.get("n") or not choices:
+        flags.append("wrong_choice_count")
+        choices = choices if isinstance(choices, list) else []
+    if response.get("model") != request.get("model") or not request.get("model"):
+        flags.append("wrong_model")
+    if (any(not isinstance(choice, dict) for choice in choices)
+            or [choice.get("index") for choice in choices if isinstance(choice, dict)]
+            != list(range(len(choices)))):
+        flags.append("wrong_choice_indexes")
+    if any(key in request for key in
+           ("thinking_token_budget", "chat_template_kwargs", "reasoning_effort")):
+        flags.append("unexpected_reasoning_parameters")
+    for choice in choices:
+        if not isinstance(choice, dict):
+            rows.append(dict(index=None, retokenized_reasoning_tokens=0,
+                             flags=["malformed_choice"], warnings=[], eligible=False))
+            continue
+        message = choice.get("message")
+        if not isinstance(message, dict):
+            message = {}
+        content = message.get("content")
+        issues = []
+        if choice.get("finish_reason") != "stop":
+            issues.append("incomplete_completion")
+        if not isinstance(content, str) or not content.strip():
+            issues.append("missing_action_content")
+        if any(message.get(k) for k in ("reasoning", "reasoning_content")) or (
+                isinstance(content, str) and ("<think>" in content or "</think>" in content)):
+            issues.append("unexpected_reasoning_content")
+        rows.append(dict(index=choice.get("index"), retokenized_reasoning_tokens=0,
+                         flags=issues, warnings=[], eligible=not issues))
+    return dict(eligible=not flags and all(row["eligible"] for row in rows),
+                flags=flags, choices=rows, profile=profile,
+                interpretation="Completion eligibility only; action parsing and native success remain separate")
+
+
 def reasoning_quality(response, request, count_tokens, margin=50):
     budget = request.get("thinking_token_budget")
     choices = response.get("choices", [])

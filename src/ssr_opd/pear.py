@@ -29,7 +29,7 @@ from .execution_history import (
     validate_history_turns,
 )
 from .teacher_control_contract import add_control_observations, control_contract_suffix
-from .teacher_protocol import request_manifest, sampling_parameters
+from .teacher_protocol import NEUTRAL_PARAMETERS, request_manifest, sampling_parameters
 from .transition_history import (
     EPISODE_KEY,
     OBSERVATION_KEY,
@@ -178,7 +178,30 @@ class PearTeacher:
         action_contract: str = "bounded",
         student_history_mode: str = "none",
         thinking_token_budget: int | None = None,
+        completion_profile: str = "pear",
     ):
+        if completion_profile not in ("pear", "qwen3_vl_instruct"):
+            raise ValueError("Unknown teacher completion profile")
+        self.completion_profile = completion_profile
+        if completion_profile == "qwen3_vl_instruct":
+            from .vlm_prompt_budget import PINNED_MODELS
+
+            if type(samples) is not int or samples < 2:
+                raise ValueError("Distributional sampling requires integer K >= 2")
+            if context_mode != "one_transition" or prompt_budget is None:
+                raise ValueError("Qwen Instruct requires an injected pinned one-transition budget")
+            budget_manifest = prompt_budget.manifest
+            if (budget_manifest.get("kind") != "qwen3-vl-offline-token-budget-v1"
+                    or PINNED_MODELS.get(budget_manifest.get("model_id"))
+                    != budget_manifest.get("revision")
+                    or budget_manifest.get("model_id") not in PINNED_MODELS):
+                raise ValueError("Qwen Instruct requires its own pinned tokenizer/processor")
+            if (reasoning_effort is not None or thinking_token_budget is not None
+                    or enable_thinking not in (None, False)
+                    or preserve_thinking not in (None, False)):
+                raise ValueError("Qwen Instruct does not accept PEAR thinking settings")
+            if any(value is None for value in (top_p, top_k, repetition_penalty)):
+                raise ValueError("Qwen Instruct requires explicit top_p, top_k, repetition_penalty")
         if samples < 2 or temperature <= 0:
             raise ValueError("Distributional sampling requires K >= 2 and temperature > 0")
         validate_history_turns(history_turns)
@@ -210,13 +233,20 @@ class PearTeacher:
             enable_thinking=enable_thinking, preserve_thinking=preserve_thinking,
             thinking_token_budget=thinking_token_budget,
         )
+        if completion_profile == "qwen3_vl_instruct":
+            # This released checkpoint is a non-thinking model. Do not send PEAR
+            # template arguments that it could silently ignore or reinterpret.
+            self.parameters.pop("chat_template_kwargs", None)
+            self.parameters.update(NEUTRAL_PARAMETERS)
         if context_mode == "one_transition":
-            sampling_parameters(
-                temperature=temperature, max_tokens=max_tokens, reasoning_effort=reasoning_effort,
-                top_p=top_p, top_k=top_k, repetition_penalty=repetition_penalty,
-                enable_thinking=enable_thinking, preserve_thinking=preserve_thinking,
-                thinking_token_budget=thinking_token_budget, require_explicit=True,
-            )
+            if completion_profile == "pear":
+                sampling_parameters(
+                    temperature=temperature, max_tokens=max_tokens,
+                    reasoning_effort=reasoning_effort,
+                    top_p=top_p, top_k=top_k, repetition_penalty=repetition_penalty,
+                    enable_thinking=enable_thinking, preserve_thinking=preserve_thinking,
+                    thinking_token_budget=thinking_token_budget, require_explicit=True,
+                )
             if self.prompt_budget is None:
                 from .teacher_prompt_budget import LocalPromptBudget
 
@@ -238,6 +268,10 @@ class PearTeacher:
             **({"student_history_mode": student_history_mode}
                if student_history_mode != "none" else {}),
         )
+        if completion_profile != "pear":
+            self.request_manifest.update(
+                kind="vlm-macro-teacher-request-contract-v1", completion_profile=completion_profile,
+            )
         self.manifest = None
         # Teacher requests have simulation/token-counting gaps and may cross a
         # short-lived proxy keepalive. Use a fresh connection; never retry POSTs.
@@ -314,13 +348,21 @@ class PearTeacher:
         payload = self.build_payload(observation, samples)
         response = self.client.post("chat/completions", json=payload)
         response.raise_for_status()
-        choices = response.json()["choices"]
+        body = response.json()
+        choices = body["choices"]
         if len(choices) != samples:
             raise ValueError("Teacher returned a different number of samples than requested")
         # Fail the whole request on invalid/truncated samples rather than silently
         # conditioning the target distribution on parse success.
         if any(c.get("finish_reason") != "stop" for c in choices):
             raise ValueError("Teacher generation did not finish normally")
+        if self.completion_profile == "qwen3_vl_instruct":
+            if (body.get("model") != self.model
+                    or [c.get("index") for c in choices] != list(range(samples))):
+                raise ValueError("Qwen response model or sample indexes differ from request")
+            if any(not isinstance(c.get("message", {}).get("content"), str)
+                   or not c["message"]["content"].strip() for c in choices):
+                raise ValueError("Qwen Instruct requires a final content answer")
         return np.stack([decode_action(extract_choice_action_text(c)[0]) for c in choices])
 
     def healthcheck(self):

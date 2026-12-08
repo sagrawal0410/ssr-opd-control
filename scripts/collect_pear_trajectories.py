@@ -15,7 +15,7 @@ import time
 from pathlib import Path
 
 from pear_recovery_probe import module, physical, request
-from teacher_reasoning_quality import reasoning_quality
+from teacher_reasoning_quality import completion_quality
 from tokenizers import Tokenizer
 
 from ssr_opd.pear import (
@@ -93,8 +93,14 @@ def reuse_pair(source, teacher, current, turn, tokenizer, base):
             or teacher.build_payload(current, 2) != payload):
         raise ValueError("Saved pair does not match this exact teacher input/settings")
     body = json.loads((source/"response.bin").read_bytes())
-    quality = reasoning_quality(body, payload,
-        lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids))
+    choices = body.get("choices", [])
+    if (body.get("model") != teacher.model or len(choices) != 2
+            or any(not isinstance(c, dict) for c in choices)
+            or [c.get("index") for c in choices] != [0, 1]):
+        raise ValueError("Cached teacher identity or sample count differs")
+    quality = completion_quality(body, payload,
+        lambda text: len(tokenizer.encode(text, add_special_tokens=False).ids),
+        profile=getattr(teacher, "completion_profile", "pear"))
     actions = [decode_macro_action(extract_choice_action_text(c)[0]) for c in body["choices"]]
     for name in ("request.json", "response.bin", "http.json", "actions.json"):
         shutil.copyfile(source/name, turn/name)
@@ -105,31 +111,50 @@ def reuse_pair(source, teacher, current, turn, tokenizer, base):
             dict(elapsed_seconds=0), quality)
 
 
-def run_episode(plan, case, output, deadline, base, tokenizer, guard):
-    deadline = min(deadline, time.time() + plan.get("episode_wall_seconds", 3600))
-    env = PearLibero(pear_root=plan["pear_root"], simulator_python=plan["native_python"],
-        suite="libero_object", task_id=case["task_id"], timeout=120,
-        teacher_context_mode="one_transition", action_contract="upstream", record_dir=str(output),
-        fresh_starts=case.get("fresh_starts", plan.get("fresh_starts")),
-        native_step_limit=plan.get("native_step_limit"))
-    teacher = HistoryTeacher(base_url=plan.get("teacher_base_url", "http://127.0.0.1:8000/v1"),
+def teacher_from_plan(plan):
+    profile = plan.get("completion_profile", "pear")
+    if profile not in ("pear", "qwen3_vl_instruct"):
+        raise ValueError("Unknown teacher completion profile")
+    instruct = profile == "qwen3_vl_instruct"
+    budget = None
+    if instruct:
+        from ssr_opd.vlm_prompt_budget import QwenPromptBudget
+        budget = QwenPromptBudget(plan["tokenizer_snapshot"], plan.get("context_limit", 8192),
+                                 model_id=plan["teacher_model_id"],
+                                 python_executable=plan["tokenizer_python"])
+        if plan.get("prior_reasoning_tokens", 0) or plan.get("thinking_token_budget") is not None:
+            raise ValueError("Qwen Instruct cannot reuse PEAR reasoning budgets/history")
+    return HistoryTeacher(base_url=plan.get("teacher_base_url", "http://127.0.0.1:8000/v1"),
         model=plan.get("teacher_model", "pear-27b-nvfp4-550e58fc-low"),
         pear_root=plan["pear_root"], samples=2,
         temperature=plan["temperature"], top_p=.95, top_k=-1, repetition_penalty=1.,
-        timeout=600, max_tokens=plan.get("max_tokens", 7000),
-        reasoning_effort=plan["reasoning_effort"],
-        control_contract=True, enable_thinking=True, preserve_thinking=True,
-        thinking_token_budget=plan.get("thinking_token_budget", 6000),
+        timeout=600, max_tokens=plan.get("max_tokens", 512 if instruct else 7000),
+        reasoning_effort=None if instruct else plan["reasoning_effort"],
+        control_contract=True, enable_thinking=not instruct, preserve_thinking=not instruct,
+        thinking_token_budget=None if instruct else plan.get("thinking_token_budget", 6000),
+        completion_profile=profile, prompt_budget=budget,
         context_mode="one_transition",
         student_history_mode="one_transition", action_contract="upstream",
         tokenizer_snapshot=plan["tokenizer_snapshot"], tokenizer_python=plan["tokenizer_python"],
         context_limit=plan.get("context_limit", 10240), ledger_turns=plan["ledger_turns"],
         prior_reasoning_tokens=plan.get("prior_reasoning_tokens", 0),
         orientation_reference=plan.get("orientation_reference", False))
+
+
+def run_episode(plan, case, output, deadline, base, tokenizer, guard):
+    deadline = min(deadline, time.time() + plan.get("episode_wall_seconds", 3600))
+    env, teacher = None, None
     trace, prefix, success, done, reason = [], 0, False, False, "macro_limit"
     current = None
     try:
+        teacher = teacher_from_plan(plan)
         teacher.healthcheck()
+        env = PearLibero(pear_root=plan["pear_root"], simulator_python=plan["native_python"],
+            suite=case.get("suite", "libero_object"), task_id=case["task_id"], timeout=120,
+            teacher_context_mode="one_transition", action_contract="upstream", record_dir=str(output),
+            fresh_starts=case.get("fresh_starts", plan.get("fresh_starts")),
+            native_step_limit=plan.get("native_step_limit"))
+        base.save(output/"teacher-protocol.json", teacher.request_manifest)
         current = env.reset(case["trial_id"])
         if case.get("student_prefix"):
             source = Path(case["student_prefix"])
@@ -192,8 +217,10 @@ def run_episode(plan, case, output, deadline, base, tokenizer, guard):
                   else type(exc).__name__ + ": " + str(exc))
         base.save(output/"error.json", dict(error=reason))
     finally:
-        teacher.close()
-        env.close()
+        if teacher is not None:
+            teacher.close()
+        if env is not None:
+            env.close()
     result = dict(case=case, success=success, complete=done, stop_reason=reason,
                   clean=bool(trace) and all(t["eligible"] for t in trace),
                   native_steps=current.context["native_steps"] if current else None,
@@ -252,6 +279,13 @@ def main():
     output = Path(args.output)
     output.mkdir(parents=True, exist_ok=False)
     base.save(output/"plan.json", plan)
+    # Fail clearly before creating any episodes when a tokenizer/model profile is incompatible.
+    preflight = teacher_from_plan(plan)
+    try:
+        preflight.healthcheck()
+        base.save(output/"teacher-protocol.json", preflight.request_manifest)
+    finally:
+        preflight.close()
 
     def stop(*_):
         raise TimeoutError("Bounded collection stopped")
@@ -272,6 +306,7 @@ def main():
             break
     teacher_profile = {k:plan[k] for k in ("temperature", "reasoning_effort", "ledger_turns")}
     teacher_profile.update(model=plan.get("teacher_model", "pear-27b-nvfp4-550e58fc-low"),
+                           completion_profile=plan.get("completion_profile", "pear"),
                            base_url=plan.get("teacher_base_url", "http://127.0.0.1:8000/v1"))
     base.save(output/"summary.json", dict(results=results, optimizer_updates=0,
         teacher_profile=teacher_profile,
