@@ -8,7 +8,7 @@ The companion [planning manifest](../configs/expanded-init-teacher-study.json) i
 First compare the current PEAR teacher with the released **PEAR-LIBERO-only** checkpoint on new LIBERO initial states. Qualify reset success and recovery usefulness before collecting a large student dataset. Keep the students as base SmolVLM encoders with learned action heads; changing the teacher does not change them into pretrained VLAs.
 
 - **No Modal or other paid cloud allocation.** Free ORCD access has been checked; GPU availability and a compatible serving environment still need verification. An available 80 GB ORCD GPU is the preferred place for full-precision teacher qualification.
-- The local RTX 4090 currently has a reported NVIDIA driver/library mismatch. Student CUDA work must wait for driver repair/reboot, a successful `nvidia-smi`, and a short inference reproduction check. Existing inference claims do not establish that this host works today.
+- The local RTX 4090 CUDA path was restored on December 7 without restarting the desktop. Use the project interpreter below, which selects matching NVIDIA userspace libraries for each process. System libraries remain mismatched until a convenient reboot; the launcher automatically bypasses the workaround after the loaded kernel changes.
 - Use isolated output paths below. Do not overwrite historical results or mix newly generated states into old result directories.
 - Do not start full 27B PEAR fine-tuning first. The official recipe is distributed GRPO reinforcement learning, with published runs on 32 nodes of 8 H100s or 4 GB300s. That is a published configuration, not a minimum requirement; a reliable single-4090 training recipe has not been established. The teacher already underwent LIBERO training. [Official training recipe](https://github.com/mit-han-lab/pear/blob/main/examples/models/qwen3_8_27b_pear/train/README.md)
 
@@ -67,3 +67,19 @@ Record environment/revision and split checks before running; stop a phase on inc
 Free ORCD download job `31984726` was observed running. Paired H200 screen job `31984962` is submitted after a successful download, with a two-hour hard cap and automatic cancellation if the dependency fails. This first smoke screen uses **one new reset per task** (Object1/0/2, generation seed 2000), both teachers, identical saved pools, two draws per state and a 280-step horizon. It precedes the five-per-task qualification above; no results are claimed yet.
 
 The exact submitted script and current status are in `runs/expanded-init-teacher-20261206-v1/qualification-pair.sbatch` and `status.json`. The cluster output root has the same relative path under `/orcd/scratch/orcd/012/surajrdy/ssr-opd-control`. Source is isolated in its `code/` folder. Native simulator and collector imports passed on ORCD; 47 targeted local tests passed. Student/main training has **not** started: the RTX 4090 has kernel driver `580.178.04` but userspace libraries `580.196.07`, and reboot approval is pending.
+
+## CUDA recovery — 2026-12-07
+
+An automatic package update installed NVIDIA580.196.07 while kernel580.178.04 remained loaded. The official [NVIDIA580.178.04 archive](https://download.nvidia.com/XFree86/Linux-x86_64/580.178.04/NVIDIA-Linux-x86_64-580.178.04.run) passed its integrity check and was **extracted only**, without installation. Matching CUDA/NVML/JIT/compiler and NVIDIA EGL libraries now live privately under `runs/driver-repair-20261207/compat` on the4090. Generic system GLVND and the desktop were left in place.
+
+Launch local project Python through:
+
+```sh
+/home/suraj-reddy/ssr-opd-control/runs/driver-repair-20261207/opd-python scripts/simple_vlm_experiment.py evaluate --plan PLAN.json --output NEW_OUTPUT
+```
+
+This executable wraps the existing `.venv-smolvla/bin/python` with [with_nvidia_compat.sh](../scripts/with_nvidia_compat.sh). It checks the loaded kernel version, applies matching libraries only to the launched process and its children, and bypasses the old libraries after a reboot changes the kernel driver. It does not repair the globally installed driver stack.
+
+Verified CUDA allocation, matrix multiplication, finite backward gradients and synchronization. A real SmolVLM2-2.2B warm18-NLL student rollout on Object1start31 succeeded at **145 native steps**, matching the archived145-step result, with **79.65ms median inference**,4.56GB peak allocated CUDA memory and zero teacher calls. This is a runtime reproduction check, not a newly trained improvement. See `runs/driver-repair-20261207/cuda-probe.json` and `rollout-summary.json`; the remote rollout folder also contains `trial-31.mp4`. The smoke test exited and released its GPU allocation; two unrelated pre-existing GPU processes remain untouched.
+
+Local CUDA is no longer the study blocker. ORCD authentication expired before the December7 status check, so completion/results of jobs31984726 and31984962 remain unverified. No new main student training has started.
