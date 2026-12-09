@@ -1,0 +1,282 @@
+{
+  "num_demos": 2,
+  "rounds": 1,
+  "tasks": {
+    "object1_cream_cheese": {
+      "suite": "libero_object",
+      "task_id": 1,
+      "demo_episodes": 2,
+      "demo_states": 16,
+      "branches": {
+        "mse": [
+          {
+            "round": 0,
+            "demo_states": 16,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 10,
+            "eval_total": 10,
+            "practice_successes": 8,
+            "new_opd_states": 0
+          },
+          {
+            "round": 1,
+            "demo_states": 16,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 10,
+            "eval_total": 10,
+            "practice_successes": 8,
+            "new_opd_states": 0,
+            "note": "no_practice_failures"
+          }
+        ],
+        "nll": [
+          {
+            "round": 0,
+            "demo_states": 16,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 10,
+            "eval_total": 10,
+            "practice_successes": 8,
+            "new_opd_states": 0
+          },
+          {
+            "round": 1,
+            "demo_states": 16,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 10,
+            "eval_total": 10,
+            "practice_successes": 8,
+            "new_opd_states": 0,
+            "note": "no_practice_failures"
+          }
+        ]
+      }
+    },
+    "object0_soup": {
+      "suite": "libero_object",
+      "task_id": 0,
+      "demo_episodes": 2,
+      "demo_states": 18,
+      "branches": {
+        "mse": [
+          {
+            "round": 0,
+            "demo_states": 18,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 4,
+            "eval_total": 10,
+            "practice_successes": 5,
+            "new_opd_states": 9
+          },
+          {
+            "round": 1,
+            "demo_states": 18,
+            "corr_states": 9,
+            "ratio": 3.0,
+            "eval_successes": 2,
+            "eval_total": 10
+          }
+        ],
+        "nll": [
+          {
+            "round": 0,
+            "demo_states": 18,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 5,
+            "eval_total": 10,
+            "practice_successes": 7,
+            "new_opd_states": 3
+          },
+          {
+            "round": 1,
+            "demo_states": 18,
+            "corr_states": 3,
+            "ratio": 3.0,
+            "eval_successes": 4,
+            "eval_total": 10
+          }
+        ]
+      }
+    },
+    "object2_salad_dressing": {
+      "suite": "libero_object",
+      "task_id": 2,
+      "demo_episodes": 2,
+      "demo_states": 16,
+      "branches": {
+        "mse": [
+          {
+            "round": 0,
+            "demo_states": 16,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 6,
+            "eval_total": 10,
+            "practice_successes": 7,
+            "new_opd_states": 3
+          },
+          {
+            "round": 1,
+            "demo_states": 16,
+            "corr_states": 3,
+            "ratio": 3.0,
+            "eval_successes": 8,
+            "eval_total": 10
+          }
+        ],
+        "nll": [
+          {
+            "round": 0,
+            "demo_states": 16,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 5,
+            "eval_total": 10,
+            "practice_successes": 4,
+            "new_opd_states": 12
+          },
+          {
+            "round": 1,
+            "demo_states": 16,
+            "corr_states": 12,
+            "ratio": 3.0,
+            "eval_successes": 10,
+            "eval_total": 10
+          }
+        ]
+      }
+    },
+    "spatial0_bowl_between": {
+      "suite": "libero_spatial",
+      "task_id": 0,
+      "demo_episodes": 2,
+      "demo_states": 10,
+      "branches": {
+        "mse": [
+          {
+            "round": 0,
+            "demo_states": 10,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 5,
+            "eval_total": 10,
+            "practice_successes": 4,
+            "new_opd_states": 12
+          },
+          {
+            "round": 1,
+            "demo_states": 10,
+            "corr_states": 12,
+            "ratio": 3.0,
+            "eval_successes": 8,
+            "eval_total": 10
+          }
+        ],
+        "nll": [
+          {
+            "round": 0,
+            "demo_states": 10,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 6,
+            "eval_total": 10,
+            "practice_successes": 4,
+            "new_opd_states": 12
+          },
+          {
+            "round": 1,
+            "demo_states": 10,
+            "corr_states": 12,
+            "ratio": 3.0,
+            "eval_successes": 8,
+            "eval_total": 10
+          }
+        ]
+      }
+    },
+    "goal0_open_middle_drawer": {
+      "suite": "libero_goal",
+      "task_id": 0,
+      "demo_episodes": 2,
+      "demo_states": 16,
+      "branches": {
+        "mse": [
+          {
+            "round": 0,
+            "demo_states": 16,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 1,
+            "eval_total": 10,
+            "practice_successes": 1,
+            "new_opd_states": 21
+          },
+          {
+            "round": 1,
+            "demo_states": 16,
+            "corr_states": 21,
+            "ratio": 3.0,
+            "eval_successes": 1,
+            "eval_total": 10
+          }
+        ],
+        "nll": [
+          {
+            "round": 0,
+            "demo_states": 16,
+            "corr_states": 0,
+            "ratio": 3.0,
+            "eval_successes": 2,
+            "eval_total": 10,
+            "practice_successes": 1,
+            "new_opd_states": 21
+          },
+          {
+            "round": 1,
+            "demo_states": 16,
+            "corr_states": 21,
+            "ratio": 3.0,
+            "eval_successes": 8,
+            "eval_total": 10
+          }
+        ]
+      }
+    }
+  },
+  "aggregate": {
+    "mse": [
+      {
+        "round": 0,
+        "eval_successes": 26,
+        "eval_total": 50,
+        "total_corr_states": 0
+      },
+      {
+        "round": 1,
+        "eval_successes": 29,
+        "eval_total": 50,
+        "total_corr_states": 45
+      }
+    ],
+    "nll": [
+      {
+        "round": 0,
+        "eval_successes": 28,
+        "eval_total": 50,
+        "total_corr_states": 0
+      },
+      {
+        "round": 1,
+        "eval_successes": 40,
+        "eval_total": 50,
+        "total_corr_states": 48
+      }
+    ]
+  }
+}
