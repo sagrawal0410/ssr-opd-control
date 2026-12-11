@@ -193,6 +193,7 @@ def test_teacher_reasoning_is_bound_to_its_own_executed_action(
     collector = load("collect_pear_trajectories")
     teacher = object.__new__(collector.HistoryTeacher)
     teacher.orientation_reference, teacher.ledger, teacher.ledger_turns = False, [], 12
+    teacher.visual_action_plan = False
     teacher.prior_reasoning_tokens, teacher.prior_reasoning = 2, "Observed, then decided."
     teacher.prior_reasoning_action = {"command": 1}
     teacher.reasoning_tokenizer = SimpleNamespace(
