@@ -1,5 +1,8 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
+[MindPI on five LIBERO tasks](docs/mindpi-poster-20261211.md) · [Success and regression videos](docs/mindpi-poster-20261211.md#two-matched-robot-replays)<br>
+With Laplace handoff and closed-loop selection, the 2.2B student improved from 15 to 42 successes on 100 fresh starts.
+
 [Phase 5 filtering and rescue experiments](docs/assets/handoff-rescue-opd/README.md) · [Object1 learning curves](docs/assets/multi-budget-opd/README.md) · [Earlier 500M demos](docs/assets/simple-opd/README.md) · [2.2B student results, videos and checkpoints](docs/assets/simple-opd-2.2b/README.md)<br>
 [Simple handoff interface and live telemetry](docs/simple-opd-handoff.md)<br>
 These pages contain the current package for the evaluation and scheduler teammates.

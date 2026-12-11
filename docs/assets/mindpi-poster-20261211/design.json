@@ -1,0 +1,123 @@
+{
+  "tasks": [
+    {
+      "suite": "libero_object",
+      "task_id": 1,
+      "slug": "object1_cream_cheese",
+      "horizon": 280
+    },
+    {
+      "suite": "libero_object",
+      "task_id": 0,
+      "slug": "object0_soup",
+      "horizon": 280
+    },
+    {
+      "suite": "libero_object",
+      "task_id": 2,
+      "slug": "object2_salad_dressing",
+      "horizon": 280
+    },
+    {
+      "suite": "libero_spatial",
+      "task_id": 0,
+      "slug": "spatial0_bowl_between",
+      "horizon": 220
+    },
+    {
+      "suite": "libero_goal",
+      "task_id": 0,
+      "slug": "goal0_open_middle_drawer",
+      "horizon": 300
+    }
+  ],
+  "splits": {
+    "practice": [
+      9100,
+      9101,
+      9102,
+      9103,
+      9104,
+      9105,
+      9106,
+      9107
+    ],
+    "gate": [
+      9300,
+      9301,
+      9302,
+      9303,
+      9304,
+      9305,
+      9306,
+      9307,
+      9308,
+      9309,
+      9310,
+      9311,
+      9312,
+      9313,
+      9314,
+      9315,
+      9316,
+      9317,
+      9318,
+      9319
+    ],
+    "report": [
+      9400,
+      9401,
+      9402,
+      9403,
+      9404,
+      9405,
+      9406,
+      9407,
+      9408,
+      9409,
+      9410,
+      9411,
+      9412,
+      9413,
+      9414,
+      9415,
+      9416,
+      9417,
+      9418,
+      9419
+    ]
+  },
+  "rounds": 2,
+  "demo_budgets": [
+    3,
+    2
+  ],
+  "warmstart": {
+    "train": [
+      5000,
+      5001
+    ],
+    "updates": 400,
+    "seed": 7
+  },
+  "candidates": [
+    [
+      400,
+      7
+    ],
+    [
+      400,
+      11
+    ],
+    [
+      1600,
+      7
+    ]
+  ],
+  "deploy_gain": 2,
+  "teacher_draws": 2,
+  "objective": "NLL",
+  "student": "2.2b",
+  "selection": "gate only, paired by seed",
+  "primary": "deployed R2 vs warmstart on separate report, 20 per task"
+}

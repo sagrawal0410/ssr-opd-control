@@ -1,0 +1,42 @@
+[
+  {
+    "task": "object1_cream_cheese",
+    "seed": 9400,
+    "head": "warm",
+    "comparison": "gained",
+    "success": false,
+    "native_steps": 280,
+    "matched_observations": 18,
+    "checkpoint": "f8346bb538d98d194a37dbdebe7b0ed8ca7bd37bf79a0d49f832a02e301d4610"
+  },
+  {
+    "task": "object1_cream_cheese",
+    "seed": 9400,
+    "head": "r2_u400_s7",
+    "comparison": "gained",
+    "success": true,
+    "native_steps": 120,
+    "matched_observations": 8,
+    "checkpoint": "0f571a1381686ca5cd57b834d8ad0bb7a6ae5b3f518b5c0e455511819ec2864e"
+  },
+  {
+    "task": "object2_salad_dressing",
+    "seed": 9402,
+    "head": "warm",
+    "comparison": "lost",
+    "success": true,
+    "native_steps": 105,
+    "matched_observations": 7,
+    "checkpoint": "3bffd50a69ea8fec4d7ee503a197dd3354fc5df560f4cd89faf8856f79e1c439"
+  },
+  {
+    "task": "object2_salad_dressing",
+    "seed": 9402,
+    "head": "r1_u1600_s7",
+    "comparison": "lost",
+    "success": false,
+    "native_steps": 280,
+    "matched_observations": 18,
+    "checkpoint": "93f933d6414a493544a0fdf268b0209147ea777a72d3d5a08c88bd7b8a48e823"
+  }
+]

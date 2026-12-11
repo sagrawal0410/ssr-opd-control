@@ -1,0 +1,400 @@
+{
+  "teacher": {
+    "model_id": "EmberNoWeither/MindPI_OXEMix_LIBERO_Finetuned",
+    "model_revision": "e139df5c149e353cc0a16b9cb6ea3f35d74a156f",
+    "backbone_revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+  },
+  "student": {
+    "model_id": "HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+    "revision": "be92141c8d0ceb98596a923c308ac2bbb4a7c466",
+    "parameters": 2246784880,
+    "feature_dim": 3595
+  },
+  "order": [
+    "warm",
+    "deployed_round_1",
+    "deployed_round_2"
+  ],
+  "tasks": {
+    "object1_cream_cheese": {
+      "gate": [
+        1,
+        4,
+        13
+      ],
+      "report": [
+        0,
+        7,
+        11
+      ],
+      "heads": [
+        "warm",
+        "r1_u1600_s7",
+        "r2_u400_s7"
+      ],
+      "paired": {
+        "gained": 11,
+        "lost": 0,
+        "unchanged": 9,
+        "paired_exact_two_sided": 0.0009765625
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "practice_successes": 1,
+          "attempted_demos": 2,
+          "successful_demos": 2,
+          "new_demo_rows": 16,
+          "corrections": 9,
+          "teacher_queries": 25,
+          "pool_states": 41,
+          "unique_inputs": 41,
+          "demo_share": 0.7804878048780488,
+          "candidate_gate_scores": {
+            "r1_u400_s7": 1,
+            "r1_u400_s11": 3,
+            "r1_u1600_s7": 4
+          },
+          "deployed": "r1_u1600_s7",
+          "promoted": true
+        },
+        {
+          "round": 2,
+          "practice_successes": 3,
+          "attempted_demos": 2,
+          "successful_demos": 2,
+          "new_demo_rows": 16,
+          "corrections": 7,
+          "teacher_queries": 23,
+          "pool_states": 64,
+          "unique_inputs": 64,
+          "demo_share": 0.75,
+          "candidate_gate_scores": {
+            "r2_u400_s7": 13,
+            "r2_u400_s11": 4,
+            "r2_u1600_s7": 13
+          },
+          "deployed": "r2_u400_s7",
+          "promoted": true
+        }
+      ],
+      "checkpoint_sha256": {
+        "warm": "f8346bb538d98d194a37dbdebe7b0ed8ca7bd37bf79a0d49f832a02e301d4610",
+        "r1_u400_s7": "591538d1f3ffaa206e5cf96eb90a4f381e6d4e82d4866cf955794d879692a082",
+        "r1_u400_s11": "5a43e681fdf55651dd713b1823504b85c3eef40e7f2980ae55d6ac9dbb637394",
+        "r1_u1600_s7": "e7c44235aa1410349594308d9eff26e6fcb0968ea636905e6ee0e39f6a834ec5",
+        "r2_u400_s7": "0f571a1381686ca5cd57b834d8ad0bb7a6ae5b3f518b5c0e455511819ec2864e",
+        "r2_u400_s11": "77ea577e95c5b1370328ccbb2908303ded24261a4a239a089f2ee93ad26747b5",
+        "r2_u1600_s7": "a37fe46317635ff3ac2a562e19695bcfc3651032c57043ceb272ab3ed632abb6"
+      }
+    },
+    "object0_soup": {
+      "gate": [
+        1,
+        7,
+        11
+      ],
+      "report": [
+        0,
+        7,
+        9
+      ],
+      "heads": [
+        "warm",
+        "r1_u1600_s7",
+        "r2_u400_s11"
+      ],
+      "paired": {
+        "gained": 9,
+        "lost": 0,
+        "unchanged": 11,
+        "paired_exact_two_sided": 0.00390625
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "practice_successes": 0,
+          "attempted_demos": 3,
+          "successful_demos": 3,
+          "new_demo_rows": 27,
+          "corrections": 6,
+          "teacher_queries": 33,
+          "pool_states": 51,
+          "unique_inputs": 51,
+          "demo_share": 0.8823529411764706,
+          "candidate_gate_scores": {
+            "r1_u400_s7": 5,
+            "r1_u400_s11": 6,
+            "r1_u1600_s7": 7
+          },
+          "deployed": "r1_u1600_s7",
+          "promoted": true
+        },
+        {
+          "round": 2,
+          "practice_successes": 4,
+          "attempted_demos": 2,
+          "successful_demos": 2,
+          "new_demo_rows": 18,
+          "corrections": 5,
+          "teacher_queries": 23,
+          "pool_states": 74,
+          "unique_inputs": 73,
+          "demo_share": 0.8513513513513513,
+          "candidate_gate_scores": {
+            "r2_u400_s7": 9,
+            "r2_u400_s11": 11,
+            "r2_u1600_s7": 11
+          },
+          "deployed": "r2_u400_s11",
+          "promoted": true
+        }
+      ],
+      "checkpoint_sha256": {
+        "warm": "ece65aa387e76f438509c42e05a98785e379b0b6920e7c5c199979a1507dc5d1",
+        "r1_u400_s7": "9de75314bcb8e5e9f7fe6ffa2ee57f4fedca012155119018a663893e9167634f",
+        "r1_u400_s11": "1c2d39757d7c0f4c6e06cdb681924eba0502aa2b6e4064f1a261d3365efd04bd",
+        "r1_u1600_s7": "479c7cb7010136e3740c0654a577ffdc2f7105c60f438ee20ddfaa7dc34da777",
+        "r2_u400_s7": "c875f4fe8d5646858fe5355ead5fcde6cb9d75e929f8f4d6276eec9330c7d115",
+        "r2_u400_s11": "4aa473e589028abd752b1b8c7e4e672dead9ede16fbcdbcfe5b655c5cc8eb6da",
+        "r2_u1600_s7": "8be1a36b8c5a489d5dd7845ebd1da4fca474e4f6a5b3d1b5a5e193749e39ee5b"
+      }
+    },
+    "object2_salad_dressing": {
+      "gate": [
+        8,
+        14,
+        14
+      ],
+      "report": [
+        11,
+        13,
+        13
+      ],
+      "heads": [
+        "warm",
+        "r1_u1600_s7",
+        "r1_u1600_s7"
+      ],
+      "paired": {
+        "gained": 5,
+        "lost": 3,
+        "unchanged": 12,
+        "paired_exact_two_sided": 0.7265625
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "practice_successes": 2,
+          "attempted_demos": 3,
+          "successful_demos": 3,
+          "new_demo_rows": 21,
+          "corrections": 7,
+          "teacher_queries": 28,
+          "pool_states": 44,
+          "unique_inputs": 44,
+          "demo_share": 0.8409090909090909,
+          "candidate_gate_scores": {
+            "r1_u400_s7": 11,
+            "r1_u400_s11": 3,
+            "r1_u1600_s7": 14
+          },
+          "deployed": "r1_u1600_s7",
+          "promoted": true
+        },
+        {
+          "round": 2,
+          "practice_successes": 6,
+          "attempted_demos": 1,
+          "successful_demos": 1,
+          "new_demo_rows": 8,
+          "corrections": 3,
+          "teacher_queries": 11,
+          "pool_states": 55,
+          "unique_inputs": 54,
+          "demo_share": 0.8181818181818182,
+          "candidate_gate_scores": {
+            "r2_u400_s7": 5,
+            "r2_u400_s11": 10,
+            "r2_u1600_s7": 15
+          },
+          "deployed": "r1_u1600_s7",
+          "promoted": false
+        }
+      ],
+      "checkpoint_sha256": {
+        "warm": "3bffd50a69ea8fec4d7ee503a197dd3354fc5df560f4cd89faf8856f79e1c439",
+        "r1_u400_s7": "775f2312099b1c5bcc300e07f53ca4d9dff218be4081ec9e97940e00e864469d",
+        "r1_u400_s11": "3df72d9488b4b81a7baba505acf5eb94b19a2cd2064fbc55a2b4b8d2c944d629",
+        "r1_u1600_s7": "93f933d6414a493544a0fdf268b0209147ea777a72d3d5a08c88bd7b8a48e823",
+        "r2_u400_s7": "bcb60b9c2dae080d43810055b074663e236c42b45242ef00575b71630f3cdff9",
+        "r2_u400_s11": "bd9b8e5adc222b3bad2d18b009bd2b9c34516cb4e1781f272135a21759d4ed38",
+        "r2_u1600_s7": "a02ff4d97805b82ed5a77dd860a4b0f536945e108656145cbb3b3999e041a230"
+      }
+    },
+    "spatial0_bowl_between": {
+      "gate": [
+        2,
+        8,
+        11
+      ],
+      "report": [
+        4,
+        10,
+        5
+      ],
+      "heads": [
+        "warm",
+        "r1_u1600_s7",
+        "r2_u1600_s7"
+      ],
+      "paired": {
+        "gained": 5,
+        "lost": 4,
+        "unchanged": 11,
+        "paired_exact_two_sided": 1.0
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "practice_successes": 3,
+          "attempted_demos": 3,
+          "successful_demos": 3,
+          "new_demo_rows": 15,
+          "corrections": 4,
+          "teacher_queries": 19,
+          "pool_states": 29,
+          "unique_inputs": 29,
+          "demo_share": 0.8620689655172413,
+          "candidate_gate_scores": {
+            "r1_u400_s7": 7,
+            "r1_u400_s11": 2,
+            "r1_u1600_s7": 8
+          },
+          "deployed": "r1_u1600_s7",
+          "promoted": true
+        },
+        {
+          "round": 2,
+          "practice_successes": 7,
+          "attempted_demos": 1,
+          "successful_demos": 1,
+          "new_demo_rows": 5,
+          "corrections": 0,
+          "teacher_queries": 5,
+          "pool_states": 34,
+          "unique_inputs": 34,
+          "demo_share": 0.8823529411764706,
+          "candidate_gate_scores": {
+            "r2_u400_s7": 9,
+            "r2_u400_s11": 4,
+            "r2_u1600_s7": 11
+          },
+          "deployed": "r2_u1600_s7",
+          "promoted": true
+        }
+      ],
+      "checkpoint_sha256": {
+        "warm": "8fb7f489e6f50913978f4172f564b2eb0608839069d0b86d6cb0bfbc3db13bf4",
+        "r1_u400_s7": "17c00dabaa1e1abefef26ede97655b70defb3ff381a027ac121fd60ffcb611d2",
+        "r1_u400_s11": "3e9ed63dcabcfb0787c7003f59980d89b1c3ab61d9cb3b92ea4cd6ba68d9ec76",
+        "r1_u1600_s7": "169cf81079ad6560eda125bb86514ab667ea55615daec4b3b8a5e15184a54f2f",
+        "r2_u400_s7": "86c9335ce0557414ebe48588761d23126ed73302c6b1399a836571220fa2dd76",
+        "r2_u400_s11": "df85449093a7d4cb15be9d1ef40b4a485d70ba348c725103fff48c0e6628a2f0",
+        "r2_u1600_s7": "e8906251c1655f88cfc66cafe3a2f5d7d5d964fefc531c10ec3bde266d39eb77"
+      }
+    },
+    "goal0_open_middle_drawer": {
+      "gate": [
+        0,
+        7,
+        7
+      ],
+      "report": [
+        0,
+        4,
+        4
+      ],
+      "heads": [
+        "warm",
+        "r1_u400_s11",
+        "r1_u400_s11"
+      ],
+      "paired": {
+        "gained": 4,
+        "lost": 0,
+        "unchanged": 16,
+        "paired_exact_two_sided": 0.125
+      },
+      "rounds": [
+        {
+          "round": 1,
+          "practice_successes": 0,
+          "attempted_demos": 3,
+          "successful_demos": 3,
+          "new_demo_rows": 24,
+          "corrections": 8,
+          "teacher_queries": 32,
+          "pool_states": 48,
+          "unique_inputs": 48,
+          "demo_share": 0.8333333333333334,
+          "candidate_gate_scores": {
+            "r1_u400_s7": 2,
+            "r1_u400_s11": 7,
+            "r1_u1600_s7": 0
+          },
+          "deployed": "r1_u400_s11",
+          "promoted": true
+        },
+        {
+          "round": 2,
+          "practice_successes": 2,
+          "attempted_demos": 2,
+          "successful_demos": 2,
+          "new_demo_rows": 16,
+          "corrections": 8,
+          "teacher_queries": 24,
+          "pool_states": 72,
+          "unique_inputs": 71,
+          "demo_share": 0.7777777777777778,
+          "candidate_gate_scores": {
+            "r2_u400_s7": 5,
+            "r2_u400_s11": 3,
+            "r2_u1600_s7": 3
+          },
+          "deployed": "r1_u400_s11",
+          "promoted": false
+        }
+      ],
+      "checkpoint_sha256": {
+        "warm": "c4f985ecae36bab3d563879051fdf52aca6375ad73b261461b2741328f382228",
+        "r1_u400_s7": "57ddf57617ca74aa9173f88519eca00c9d5848fb6874ef32e0a68e48c0386339",
+        "r1_u400_s11": "3f67982f9f8c9c98f31e0811994f528e133aaf984583294d4ba393461772f885",
+        "r1_u1600_s7": "34fbc8cbed193e7606cac10bbb29ddab3a5b60d2a6b38f8705965a956bc64c5b",
+        "r2_u400_s7": "8bc1056a3c94c24c8392b9ec89cd3f47995c07ee5262150a1282defbbf41d317",
+        "r2_u400_s11": "42f6648fd5dc143c38a3937b38f72d6cc0cd7306354f2f4c69a06d77b8f49a85",
+        "r2_u1600_s7": "90e691b6d023854bec03e6e8e9b9cf286522f0a3eb4a42886a0f9dcc27f1576f"
+      }
+    }
+  },
+  "gate_total": [
+    12,
+    40,
+    56
+  ],
+  "report_total": [
+    15,
+    41,
+    42
+  ],
+  "report_n": 100,
+  "primary_paired": {
+    "gained": 34,
+    "lost": 7,
+    "unchanged": 59,
+    "paired_exact_two_sided": 2.532080361561384e-05
+  },
+  "teacher_requests": 223,
+  "gate_episodes": 700,
+  "report_episodes": 260
+}
