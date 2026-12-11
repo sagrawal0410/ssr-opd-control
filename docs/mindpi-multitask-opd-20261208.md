@@ -8,6 +8,8 @@
 - `docs/assets/mindpi-multitask-20261208/report_8demo_capped.json` (8-demo capped-weight ablation)
 - Runners: `scripts/run_mindpi_multitask_opd.py`, `scripts/run_mindpi_lowdata_opd.py`
 
+The [follow-up evaluation](mindpi-replication-20261211.md) tests the same two-demo checkpoints on 50 more layouts and compares two ways to use 48 additional training labels. Each task has its own action head. All fits use seed 7.
+
 ---
 
 ## 1. Experimental Setup
@@ -43,8 +45,7 @@
    - On `goal0_open_middle_drawer` (`libero_goal`), **`2-Demo + OPD NLL` jumped `2/10 → 8/10` (`+60 pp`)** from `21` student-visited corrections, while `OPD-MSE` stayed stuck at `1/10 → 1/10`.
    - On `object2_salad_dressing`, **`2-Demo + OPD NLL` jumped `5/10 → 10/10` (`+50 pp`, 100%)** from `12` corrections.
    - On `spatial0_bowl_between`, **`2-Demo + OPD NLL` jumped `6/10 → 8/10` (`+20 pp`)** from `12` corrections.
-2. **2.5× better sample efficiency than pure demo scaling:**
-   - **`2-Demo + 1 OPD Round (NLL)`** uses only **`124` total teacher-labeled states** (`76` demo + `48` OPD) and reaches **`40/50` (80%)** — nearly matching **`8-Demo NLL` (`42/50 = 84%`)** which requires **`314` states** (`4×` more full teacher demos, `2.5×` more states), and beating **`8-Demo MSE` (`29/50 = 58%`) by `+22 pp`**!
+2. **Label budget.** Two demos per task plus NLL corrections reached **40/50** using 124 labeled states (76 demo + 48 correction). Eight demos per task reached **42/50** using 314 states. The first recipe used 60.5% fewer labeled states and scored four percentage points lower. This comparison does not establish equivalent performance or isolate the effect of how the extra labels were chosen.
 
 ---
 
@@ -61,5 +62,5 @@
 
 ### Key Takeaways from the High-Data (`8`-Demo) Study
 1. **2-draw NLL beats 1-draw MSE by `+26 pp` (`42/50 = 84%` vs `29/50 = 58%`)** on identical demos, with the largest margins on `libero_spatial` (`+40 pp`) and `libero_goal` (`+60 pp`).
-2. **OPD-NLL stays stable near ceiling (`42/50 = 84%`, `7–9/10` on every task)** and boosts `object1_cream_cheese` `7/10 → 9/10` (`+20 pp`), whereas `OPD-MSE` suffers a severe `-50 pp` regression on `object1_cream_cheese` (`7/10 → 2/10`) when averaging multimodal off-trajectory corrections.
-3. **Replay weighting ablation:** Standard `75%` demo anchor (`demo_to_correction=3.0`) outperforms per-state capped ratios (`42/50` vs `39/50`), because extreme importance ratios (`~20–25×` when only `3` correction states exist) increase SGD variance under uniform minibatch sampling.
+2. **Aggregate success was unchanged after corrections.** NLL gained six starts and lost six. MSE gained eleven and lost eleven. On cream cheese, NLL rose from 7/10 to 9/10 while MSE fell from 7/10 to 2/10.
+3. **Replay weighting.** NLL scored 42/50 at 75% demonstration weight and 39/50 with the per-state cap. The capped ratio is an aggregate group weight. When it equals the demo count divided by the correction count, every state has equal weight. These runs did not measure gradient variance or establish why the scores differed.
