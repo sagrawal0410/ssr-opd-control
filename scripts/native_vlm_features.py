@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Current-only frozen VLM features for native LIBERO observations, never PEAR macros.
 
-Encode archived MindPI query observations with a local pinned 256M/500M snapshot.
+Encode archived MindPI query observations with a local pinned SmolVLM snapshot.
 This cache contains no action labels or learned normalization; fit calibration on
 TRAIN downstream and reuse that calibration for validation and later budgets.
 """
@@ -29,6 +29,8 @@ MODELS = {
              "d039ab0d4b9311b617e8ffec1d06c8464364aeb3"),
     "500m": ("HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
              "4cde9d208e19519c36917aa170fffc7e381aa0ad"),
+    "2.2b": ("HuggingFaceTB/SmolVLM2-2.2B-Instruct",
+             "be92141c8d0ceb98596a923c308ac2bbb4a7c466"),
 }
 ACTION_SPACE = "native_LIBERO_relative_OSC_POSE"
 INPUT_SCHEMA = "native-libero-world-current-observation-v1"
@@ -87,7 +89,8 @@ def encoder_runtime(encoder):
                 torchvision=version("torchvision"), tokenizers=version("tokenizers"),
                 pillow=PIL.__version__, numpy=np.__version__, cuda=torch.version.cuda,
                 encoding_dtype="float16", attention="sdpa",
-                model_class=class_name(encoder.model), processor_class=class_name(encoder.processor),
+                model_class=class_name(encoder.model),
+                processor_class=class_name(encoder.processor),
                 image_processor_class=class_name(encoder.processor.image_processor),
                 tokenizer_class=class_name(getattr(encoder.processor, "tokenizer", None)))
 
@@ -215,7 +218,7 @@ def load_archived_observation(path):
 class NativeFrozenVLMEncoder(FrozenVLMEncoder):
     def __init__(self, snapshot, *, model="500m", device="cuda", spatial_side=16):
         if model not in MODELS:
-            raise ValueError("Native student must be a base 256m or 500m VLM")
+            raise ValueError(f"Unknown native student. Choose from {tuple(MODELS)}")
         if torch.device(device).type != "cuda":
             raise ValueError("Native VLM encoding requires CUDA; no silent CPU fallback")
         snapshot = Path(snapshot).resolve()
