@@ -2,7 +2,7 @@
 
 **The student learned. We did not find a consistent benefit from spending labels on on-policy corrections.** On 250 fresh starts, success rose from **22/250 (8.8%)** after two demos per task to **128/250 (51.2%)** with the poster learning loop. At the same label budget, adding demonstration labels alone yielded **121/250 (48.4%)**. The paired OPD difference was **+2.8 percentage points** (95% interval −5.2 to +10.8, two-sided p = 0.564). Changing only the demo replay weights reversed the ranking.
 
-[Watch the 75-second demo](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@4090640bab682ba9d95a87174b8ce9de38e126d6/docs/demo/act-on-the-fly.mp4) · [Presenter guide](demo/README.md) · [Report PDF](assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) · [Vector figure](assets/mindpi-control-20261211/matched.pdf) · [Paired rollouts and step counts](assets/mindpi-control-20261211/fresh-250.csv) · [All contrasts](assets/mindpi-control-20261211/contrasts.json)
+[Watch the 75-second demo](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4) · [Presenter guide](demo/README.md) · [Report PDF](assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) · [Vector figure](assets/mindpi-control-20261211/matched.pdf) · [Paired rollouts and step counts](assets/mindpi-control-20261211/fresh-250.csv) · [All contrasts](assets/mindpi-control-20261211/contrasts.json)
 
 ![Success by task and paired differences across 250 fresh layouts](assets/mindpi-control-20261211/matched.png)
 
