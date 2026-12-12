@@ -1,0 +1,57 @@
+{
+  "object1_cream_cheese": {
+    "demos": 23,
+    "demos_fixed": 37,
+    "eight": 21,
+    "opd": 28,
+    "opd_fixed": 43,
+    "warm": 6,
+    "weighted": 34,
+    "weighted_fixed": 38,
+    "teacher": 50
+  },
+  "object0_soup": {
+    "demos": 30,
+    "demos_fixed": 30,
+    "eight": 20,
+    "opd": 28,
+    "opd_fixed": 23,
+    "warm": 1,
+    "weighted": 21,
+    "weighted_fixed": 38,
+    "teacher": 48
+  },
+  "object2_salad_dressing": {
+    "demos": 26,
+    "demos_fixed": 26,
+    "eight": 38,
+    "opd": 35,
+    "opd_fixed": 26,
+    "warm": 12,
+    "weighted": 43,
+    "weighted_fixed": 33,
+    "teacher": 49
+  },
+  "spatial0_bowl_between": {
+    "demos": 19,
+    "demos_fixed": 19,
+    "eight": 21,
+    "opd": 26,
+    "opd_fixed": 26,
+    "warm": 2,
+    "weighted": 24,
+    "weighted_fixed": 21,
+    "teacher": 49
+  },
+  "goal0_open_middle_drawer": {
+    "demos": 23,
+    "demos_fixed": 12,
+    "eight": 30,
+    "opd": 11,
+    "opd_fixed": 13,
+    "warm": 1,
+    "weighted": 26,
+    "weighted_fixed": 14,
+    "teacher": 50
+  }
+}

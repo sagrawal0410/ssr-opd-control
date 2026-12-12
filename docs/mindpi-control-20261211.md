@@ -1,10 +1,59 @@
 # Does on-policy distillation beat more MindPI demonstrations?
 
-**On the original five-task evaluation, the poster system learned, but the comparison does not show an advantage for on-policy corrections.** The two-demo student solved 15 of 100 layouts. After two rounds it solved 42 with corrections, 46 with demonstration labels alone and 53 with demonstration labels using the same replay weights as the correction pool.
+**The student learned. We did not find a consistent benefit from spending labels on on-policy corrections.** On 250 fresh starts, success rose from **22/250 (8.8%)** after two demos per task to **128/250 (51.2%)** with the poster learning loop. At the same label budget, adding demonstration labels alone yielded **121/250 (48.4%)**. The paired OPD difference was **+2.8 percentage points** (95% interval −5.2 to +10.8, two-sided p = 0.564). Changing only the demo replay weights reversed the ranking.
 
-[Two-page results brief](assets/mindpi-control-20261211/MindPI-original-100.pdf) · [Comparison figure](assets/mindpi-control-20261211/previous.pdf)
+[Vector figure](assets/mindpi-control-20261211/matched.pdf) · [Paired rollouts and step counts](assets/mindpi-control-20261211/fresh-250.csv) · [All contrasts](assets/mindpi-control-20261211/contrasts.json)
 
-We ran the [poster's learning and deployment protocol](mindpi-poster-20261211.md) with **MindPI**, a LIBERO-fine-tuned Qwen3-VL-4B robot policy. The student uses a frozen SmolVLM2-2.2B encoder and a separate 530,722-parameter action head per task. All scores measure native LIBERO success with the student acting alone, unless explicitly labeled as teacher results. All new runs used one local RTX 4090 and no cloud compute.
+![Success by task and paired differences across 250 fresh layouts](assets/mindpi-control-20261211/matched.png)
+
+## Five tasks on fresh layouts
+
+We ran the [poster’s P2 learning and deployment protocol](full-system-4090.md#13-the-learning-loop-demonstration-heavy-uncertainty-tiered) with a different teacher, **MindPI**, a LIBERO-fine-tuned Qwen3-VL-4B robot policy. Each task used a separate 530,722-parameter action head on a frozen SmolVLM2-2.2B encoder. With MindPI the student predicts sequences of 16 native robot actions. PEAR used macro commands. All new runs used one local RTX 4090 and no cloud compute.
+
+Every column below uses the same 50 starts per task. All students act without teacher calls. The last column gives the teacher’s own performance from reset.
+
+| Task | Two demos | Eight demos | Demos only | Weighted demos | Demos + OPD | MindPI |
+|---|---:|---:|---:|---:|---:|---:|
+| Cream cheese into basket | 6 | 21 | 23 | 34 | 28 | 50 |
+| Alphabet soup into basket | 1 | 20 | 30 | 21 | 28 | 48 |
+| Salad dressing into basket | 12 | 38 | 26 | 43 | 35 | 49 |
+| Black bowl onto plate | 2 | 21 | 19 | 24 | 26 | 49 |
+| Open middle drawer | 1 | 30 | 23 | 26 | 11 | 50 |
+| **Successes / 250** | **22** | **130** | **121** | **148** | **128** | **246** |
+| **Success rate** | **8.8%** | **52.0%** | **48.4%** | **59.2%** | **51.2%** | **98.4%** |
+
+The poster system gained **116** starts and lost **10** relative to the warm start, a **42.4-point** improvement (95% interval 36.8 to 48.0). Against standard demos only, OPD solved **59** additional starts and lost **52**. The largest gains were salad dressing (+9) and the bowl (+7). The largest loss was the drawer (−12).
+
+**More training starts helped.** At the same 400 updates, fit seed 7 and initial calibration, increasing from two to eight complete demos per task raised success from 22 to 130 (difference +43.2 points, interval 36.8 to 49.6). This check increased the training data from 76 to 314 rows and used no gate. Its budget differs from the matched comparisons.
+
+**Evaluation design.** We locked the policies before running seeds 10000–10049. The 50 new simulator states per task were distinct from one another and from the 84 earlier layouts per task in the training, practice, gate, replication and original evaluation pools. We verified initial observation digests, the frozen policy hashes and zero teacher queries in scored student episodes. The 40 task-policy entries required 37 distinct checkpoints and 1,850 student episodes. Identical checkpoints reuse the same outcomes. After a PC restart, we reran the entire confirmation split and reproduced all 91 readable pre-restart results exactly. We excluded every interrupted-run observation from the totals.
+
+[Layout checks](assets/mindpi-control-20261211/fresh-layouts.json) · [Checkpoint hashes](assets/mindpi-control-20261211/policies.json) · [Per-task totals](assets/mindpi-control-20261211/counts.json) · [Replay check](assets/mindpi-control-20261211/restart-check.json)
+
+## What comes from the corrections?
+
+The primary comparison uses independently gated final students. The fixed-fit checks remove candidate selection and train from scratch on all 299 rows with seed 7 and 1,600 updates. Matching replay probabilities holds the per-row sampling weight constant, too.
+
+| OPD minus demos | OPD / 250 | Demos / 250 | OPD wins / losses | Difference in points [95% interval] | Paired p |
+|---|---:|---:|---:|---:|---:|
+| Gated, uniform demos (primary) | 128 | 121 | 59 / 52 | +2.8 [−5.2, +10.8] | 0.564 |
+| Gated, matched replay | 128 | 148 | 49 / 69 | −8.0 [−15.2, −0.8] | 0.043 |
+| Fixed fit, uniform demos | 131 | 124 | 53 / 46 | +2.8 [−3.6, +9.6] | 0.486 |
+| Fixed fit, matched replay | 131 | 144 | 36 / 49 | −5.2 [−11.2, +0.8] | 0.125 |
+
+Only the first comparison was primary. The negative result against gated weighted demos is exploratory and unadjusted for multiple comparisons. With training and replay probabilities held fixed, the estimate still favored demos, but its interval included zero. These results do not establish equivalence or consistent harm.
+
+## Can the teacher recover when the student fails?
+
+MindPI succeeded on **246/250** new starts from reset. We separately tested all **27 failed practice episodes** that supplied 57 accepted corrections. We replayed the student up to the first selected correction in each episode, verified the observation, executed the first archived teacher draw and then let MindPI continue within the original horizon. It rescued **5/27**. None of these assisted continuations entered training or student success totals.
+
+| Practice failures | Cream cheese | Soup | Dressing | Bowl | Drawer | Total |
+|---|---:|---:|---:|---:|---:|---:|
+| Teacher completed / attempted | 2/8 | 0/6 | 2/4 | 1/2 | 0/7 | **5/27** |
+
+**Timing is a plausible limitation.** In a post hoc split, MindPI rescued 5/10 episodes with at least half the step budget left and 0/17 with less. The reset and recovery experiments use different state distributions. The selected failures may be harder or unrecoverable, and late queries leave fewer steps. These observations cannot show that any individual label was wrong, or that querying earlier would have helped.
+
+[Teacher revision and query count](assets/mindpi-control-20261211/teacher.json) · [Verified continuation records](assets/mindpi-control-20261211/recovery.csv)
 
 ## How we matched supervision
 
@@ -39,7 +88,7 @@ Each round trained three fresh heads per task, 400 updates at seeds 7 and 11 and
 
 ![Unassisted success counts and paired differences on the earlier layouts](assets/mindpi-control-20261211/previous.png)
 
-[Vector figure](assets/mindpi-control-20261211/previous.pdf) · [Label plan](assets/mindpi-control-20261211/plan.json) · [Checkpoint hashes](assets/mindpi-control-20261211/policies.json)
+[Original two-page summary](assets/mindpi-control-20261211/MindPI-original-100.pdf) · [Vector figure](assets/mindpi-control-20261211/previous.pdf) · [Label plan](assets/mindpi-control-20261211/plan.json) · [Checkpoint hashes](assets/mindpi-control-20261211/policies.json)
 
 We reused seeds 9400–9419 to compare with the original poster replication. The selection starts (9300–9319) were separate. We had seen the OPD scores before designing these controls, so these comparisons are exploratory.
 
@@ -65,6 +114,17 @@ Relative to demos only, OPD gained 19 starts and lost 23 (−4 percentage points
 ### How sensitive were the results to fitting the action head?
 
 We removed candidate selection and refit the full 299-row pools with the same 400-update recipe and per-row weights. On the 100 gate layouts the OPD and weighted-demo scores were 41 vs. 53 at seed 7, 32 vs. 49 at seed 11 and 19 vs. 24 at seed 23. These [gate scores](assets/mindpi-control-20261211/seed-gate.csv) show substantial fitting variability. They reuse validation layouts and cannot serve as independent test replications. All fits condition on the same two rounds of collected data.
+
+We repeated these same three 400-update fits on the separate original evaluation layouts. Corrections trailed matched demos in all three fits. These runs vary initialization and minibatch sampling while holding the collected data fixed. The 100 layouts recur across seeds, so there are 100 distinct evaluation cases.
+
+| Fit seed | Demos + OPD / 100 | Weighted demos / 100 | Difference |
+|---|---:|---:|---:|
+| 7 | 40 | 53 | −13 |
+| 11 | 30 | 43 | −13 |
+| 23 | 26 | 27 | −1 |
+| **Mean** | **32** | **41** | **−9** |
+
+[Paired evaluation by fit seed](assets/mindpi-control-20261211/seed-report.csv)
 
 At [1,600 updates with seed 7](assets/mindpi-control-20261211/fixed-gate.csv), the direction changed against weighted demos. On the same gate layouts, the full-budget OPD fit scored 53, weighted demos scored 50 and uniform demos scored 57. The change in ordering across fit recipes makes a consistent advantage for either source hard to establish.
 
@@ -118,3 +178,24 @@ done
 ```
 
 The controls require the local training archives. Public CSVs contain both successes and failures. The [analysis script](../scripts/mindpi_control_stats.py) uses only the Python standard library.
+
+The confirmation run used a single model process at a time. The following commands use the same shell variables. For the two teacher checks, run the pinned local MindPI service from the original run with its output redirected to a new empty directory. Stop it after the standalone teacher evaluation. In the experiment the server listened on the loopback address only.
+
+```bash
+"${student[@]}" scripts/mindpi_control_eval.py "$out" serial
+url=http://127.0.0.1:8012
+"${student[@]}" scripts/mindpi_control_recovery.py "$out" --url "$url"
+"${student[@]}" scripts/mindpi_control_teacher.py "$out" --url "$url"
+"${student[@]}" scripts/mindpi_control_seedcheck.py "$out" report
+for stage in prepare run; do
+    "${student[@]}" scripts/mindpi_control_corrections.py "$out" "$stage"
+done
+"${student[@]}" scripts/mindpi_control_results.py "$out" runs/mindpi-poster-20261211 "$out/export"
+```
+
+To recompute the fresh comparisons and draw the figure from the repository alone, use the following two commands.
+
+```bash
+python scripts/mindpi_control_stats.py "$data/fresh-250.csv"
+python scripts/plot_mindpi_control.py "$data"
+```

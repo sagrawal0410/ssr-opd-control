@@ -46,3 +46,23 @@ def test_same_weight_control_keeps_true_source_metadata():
     assert m["loss_history"] == original["loss_history"]
     for k, v in opd.state_dict().items():
         assert torch.equal(v, weighted.state_dict()[k])
+
+
+def test_corrections_only_respects_guard_and_excludes_new_demos(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "scripts"))
+    subset = importlib.import_module("mindpi_control_corrections").subsets
+
+    def pool(n, corrections=0):
+        ids = list(range(n)) + list(range(100, 100 + corrections))
+        return dict(
+            origins=["demo"] * n + ["correction"] * corrections,
+            rows=[dict(request_id=str(i), input_sha256=str(i)) for i in ids],
+            x=torch.tensor(ids), y=torch.tensor(ids),
+        )
+
+    records = [dict(request_id=str(100 + i), score=5 - i) for i in range(4)]
+    result = subset(pool(6), pool(10, 4), pool(14), records)
+    assert result["opd"]["x"].tolist() == [0, 1, 2, 3, 4, 5, 100, 101]
+    assert result["demos"]["x"].tolist() == [0, 1, 2, 3, 4, 5, 8, 12]
+    assert result["demos"]["origins"] == ["demo"] * 8
+    assert result["demos"]["replay_groups"] == result["opd"]["origins"]

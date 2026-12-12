@@ -1,7 +1,7 @@
 # SSR OPD Control — PEAR-to-vision robot distillation
 
-[Matched MindPI controls for the final report](docs/mindpi-control-20261211.md) · [Original comparison figure](docs/assets/mindpi-control-20261211/previous.pdf)<br>
-On the original 100 starts, the student scored 42 with on-policy corrections and 46 with demos alone at the same training budget. The before/after gain includes the effect of additional demonstrations.
+[MindPI on 250 fresh starts](docs/mindpi-control-20261211.md) · [Figure](docs/assets/mindpi-control-20261211/matched.pdf) · [Paired outcomes](docs/assets/mindpi-control-20261211/fresh-250.csv)<br>
+The 2.2B student went from 22/250 to 128/250 with the poster learning loop. Demos alone scored 121/250 at the same label budget. The 2.8-point difference was inconclusive.
 
 [MindPI on five LIBERO tasks](docs/mindpi-poster-20261211.md) · [Success and regression videos](docs/mindpi-poster-20261211.md#two-matched-robot-replays)<br>
 With Laplace handoff and closed-loop selection, the 2.2B student improved from 15 to 42 successes on 100 fresh starts.

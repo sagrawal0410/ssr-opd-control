@@ -1,0 +1,18 @@
+{
+  "teacher": {
+    "model_id": "EmberNoWeither/MindPI_OXEMix_LIBERO_Finetuned",
+    "model_revision": "e139df5c149e353cc0a16b9cb6ea3f35d74a156f",
+    "backbone_revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+    "source_revision": "0343ee3dcb360bef45bd6650480548bb029eface",
+    "action_space": "native_LIBERO_relative_OSC_POSE",
+    "chunk_steps": 16,
+    "samples_per_observation": 2,
+    "unnorm_key": "franka",
+    "action_head_dtype": "torch.float32",
+    "backbone_dtype": "torch.bfloat16"
+  },
+  "split": "confirm",
+  "starts": 250,
+  "successes": 246,
+  "teacher_queries": 1970
+}

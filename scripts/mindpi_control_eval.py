@@ -112,7 +112,7 @@ def evaluate(out, worker):
         # Free one GPU model early so the teacher reference can run alongside worker 1.
         jobs = manifest["jobs"]
         cutoff = max(10, len(jobs) // 3) * 2
-        queue = jobs[:cutoff][worker::2]
+        queue = jobs if worker is None else jobs[:cutoff][worker::2]
         if worker == 1:
             queue.extend(jobs[cutoff:])
         for job in queue:
@@ -128,9 +128,9 @@ def evaluate(out, worker):
 if __name__ == "__main__":
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument("out", type=Path)
-    args.add_argument("action", choices=["lock", "0", "1"])
+    args.add_argument("action", choices=["lock", "0", "1", "serial"])
     a = args.parse_args()
     if a.action == "lock":
         lock(a.out.resolve())
     else:
-        evaluate(a.out.resolve(), int(a.action))
+        evaluate(a.out.resolve(), None if a.action == "serial" else int(a.action))

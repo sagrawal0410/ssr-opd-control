@@ -1,6 +1,6 @@
 # MindPI with Laplace handoff and closed-loop deployment
 
-[The matched-budget follow-up](mindpi-control-20261211.md) tests how much of this improvement can be attributed to on-policy corrections. On these same 100 starts, demos alone reached 46 successes.
+[The matched-budget follow-up](mindpi-control-20261211.md) tests how much of this improvement can be attributed to on-policy corrections. On these same 100 starts, demos alone reached 46 successes. On 250 new starts, the poster student scored 128 and demos alone scored 121.
 
 **The student solved 15 of 100 fresh starts before refinement, 41 after Round 1 and 42 after Round 2.** Most of the gain came in the first round. Both rounds used the poster's demonstration and correction policy, with a native-action student adapted to MindPI. All results below come from the local RTX 4090 on December 11, 2026.
 

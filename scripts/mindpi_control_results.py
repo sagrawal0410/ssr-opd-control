@@ -149,6 +149,10 @@ def confirm(root, dest, primary=False):
     proof = read(root / "fresh/verified.json")
     arms = ["opd", "demos"] if primary else COLUMNS
     records = []
+    if not primary:
+        teacher_run = read(root / "teacher_eval/summary.json")
+        assert teacher_run["split"] == "confirm" and teacher_run["starts"] == 250
+        assert teacher_run["teacher"] == read(root / "teacher_recovery/summary.json")["teacher"]
     for slug, policies in manifest["arms"].items():
         rows = [dict(task=slug, seed=s) for s in manifest["seeds"]]
         if not primary:
@@ -173,17 +177,26 @@ def confirm(root, dest, primary=False):
                 row[name + "_steps"] = r["native_steps"]
         assert len({r["first_input"] for r in rows}) == 50
         if not primary:
-            teacher = read(root / "teacher_eval/summary.json")["tasks"][slug]
+            teacher = teacher_run["tasks"][slug]
             for row, t in zip(rows, teacher["episodes"], strict=True):
                 assert t["seed"] == row["seed"] and t["first_input"] == row["first_input"]
                 assert t["pool_sha256"] == proof[slug]["sha256"]
-                row.update(teacher=int(t["success"]), teacher_steps=t["native_steps"])
+                assert t["model_revision"] == teacher_run["teacher"]["model_revision"]
+                assert t["teacher_queries"] == (t["native_steps"] + 15) // 16
+                row.update(
+                    teacher=int(t["success"]),
+                    teacher_steps=t["native_steps"],
+                    teacher_reference_calls=t["teacher_queries"],
+                )
         records.extend(rows)
     assert len(records) == 250
     headline = compare(records, "opd", "demos")
     print("Primary", headline)
     if primary:
         return
+    assert sum(r["teacher"] for r in records) == teacher_run["successes"]
+    assert sum(r["teacher_reference_calls"] for r in records) == teacher_run["teacher_queries"]
+    dump(dest / "teacher.json", {k: v for k, v in teacher_run.items() if k != "tasks"})
     for name in [
         "opd",
         "demos",
@@ -200,9 +213,7 @@ def confirm(root, dest, primary=False):
     assert tests["opd_vs_demos"]["delta_pp"] == headline["delta_pp"]
     table(dest / "fresh-250.csv", records)
     dump(dest / "contrasts.json", tests)
-    dump(dest / "policies.json", manifest["arms"])
     dump(dest / "fresh-layouts.json", proof)
-    dump(dest / "plan.json", read(root / "plan.json"))
     totals = {
         slug: {arm: sum(r[arm] for r in records if r["task"] == slug) for arm in [*arms, "teacher"]}
         for slug in manifest["arms"]
@@ -328,6 +339,66 @@ def small_models(root, dest):
     dump(dest / "500m.json", small)
 
 
+def correction_check(root, dest):
+    """One round on the original student's corrections only, conditional on archived data."""
+    d = root / "corrections-only"
+    gates, report, design = [read(d / (name + ".json")) for name in ("gates", "report", "design")]
+    summary = {}
+    entries = []
+    with (dest / "fresh-250.csv").open() as stream:
+        ref = {(r["task"], int(r["seed"])): r for r in csv.DictReader(stream)}
+    for slug, item in design.items():
+        n, k = item["initial"], item["added"]
+        assert n >= 3 * k and len(item["opd"]) == len(item["demos"]) == k
+        assert all("-r1-correction-" in key for key in item["opd"])
+        rows = [
+            dict(task=slug, seed=seed, warm=int(ref[slug, seed]["warm"]))
+            for seed in range(10000, 10050)
+        ]
+        summary[slug] = dict(initial=n, added=k, warm=sum(r["warm"] for r in rows))
+        for arm in ("opd", "demos"):
+            dec = gates[arm][slug]
+            assert dec["incumbent"] == "warm" and len(dec["candidates"]) == 3
+            best = max(dec["candidates"], key=lambda x: x["successes"])
+            chosen = (
+                best["candidate"] if best["successes"] >= dec["incumbent_score"] + 2 else "warm"
+            )
+            assert dec["deployed"] == chosen
+            for recipe in dec["training"].values():
+                assert recipe["corrections"] == (k if arm == "opd" else 0)
+                assert recipe["corrections"] + recipe["demos"] == n + k
+            score = report[slug][arm]
+            assert score["checkpoint"] == dec["deployed_sha256"] and score["head"] == chosen
+            assert score["task"] == slug and score["split"] == "confirm"
+            for row, ep in zip(rows, score["episodes"], strict=True):
+                assert row["seed"] == ep["seed"] and ep["teacher_queries"] == 0
+                assert ep["checkpoint"] == score["checkpoint"]
+                assert ep["first_input"] == ref[slug, ep["seed"]]["first_input"]
+                assert ep["pool_sha256"] == read(dest / "fresh-layouts.json")[slug]["sha256"]
+                row[arm] = int(ep["success"])
+                row[arm + "_steps"] = ep["native_steps"]
+            assert sum(r[arm] for r in rows) == score["successes"]
+            summary[slug][arm] = dict(
+                deployed=chosen,
+                gate=dec["deployed_score"],
+                successes=score["successes"],
+                sha256=score["checkpoint"],
+                candidates=[c["successes"] for c in dec["candidates"]],
+            )
+        entries.extend(rows)
+    assert len(entries) == 250 and sum(v["added"] for v in design.values()) == 24
+    data = dict(
+        tasks=summary,
+        design=design,
+        opd_vs_demos=compare(entries, "opd", "demos"),
+        opd_vs_warm=compare(entries, "opd", "warm"),
+        demos_vs_warm=compare(entries, "demos", "warm"),
+    )
+    table(dest / "corrections-only.csv", entries)
+    dump(dest / "corrections-only.json", data)
+    print("First round, no new full demonstrations", data["opd_vs_demos"])
+
+
 def secondary(root, dest):
     recover = read(root / "teacher_recovery/summary.json")
     rows = [r for t in recover["tasks"].values() for r in t["episodes"]]
@@ -345,9 +416,13 @@ def secondary(root, dest):
                     "seed",
                     "student_steps",
                     "remaining_steps",
+                    "horizon",
+                    "correction_turn",
+                    "prefix_verified",
                     "success",
                     "native_steps",
                     "teacher_chunks",
+                    "new_teacher_queries",
                     "archived_request_id",
                     "correction_input",
                 ]
@@ -377,3 +452,4 @@ if __name__ == "__main__":
         confirm(args.root, args.dest, primary=args.stage == "primary")
     if args.stage == "all":
         secondary(args.root, args.dest)
+        correction_check(args.root, args.dest)

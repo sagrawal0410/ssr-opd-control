@@ -1,0 +1,450 @@
+{
+  "opd_vs_demos": {
+    "left": "opd",
+    "right": "demos",
+    "n": 250,
+    "left_successes": 128,
+    "right_successes": 121,
+    "wins": 59,
+    "losses": 52,
+    "delta_pp": 2.8,
+    "mcnemar_p": 0.5692202278035747,
+    "clusters": 50,
+    "cluster_ci95_pp": [
+      -5.2,
+      10.8
+    ],
+    "cluster_signflip_p": 0.5640967190265656,
+    "tasks": {
+      "object1_cream_cheese": {
+        "n": 50,
+        "left_successes": 28,
+        "right_successes": 23,
+        "wins": 15,
+        "losses": 10,
+        "delta_pp": 10.0,
+        "mcnemar_p": 0.42435622215270996
+      },
+      "object0_soup": {
+        "n": 50,
+        "left_successes": 28,
+        "right_successes": 30,
+        "wins": 8,
+        "losses": 10,
+        "delta_pp": -4.0,
+        "mcnemar_p": 0.8145294189453125
+      },
+      "object2_salad_dressing": {
+        "n": 50,
+        "left_successes": 35,
+        "right_successes": 26,
+        "wins": 14,
+        "losses": 5,
+        "delta_pp": 18.0,
+        "mcnemar_p": 0.063568115234375
+      },
+      "spatial0_bowl_between": {
+        "n": 50,
+        "left_successes": 26,
+        "right_successes": 19,
+        "wins": 16,
+        "losses": 9,
+        "delta_pp": 14.0,
+        "mcnemar_p": 0.2295229434967041
+      },
+      "goal0_open_middle_drawer": {
+        "n": 50,
+        "left_successes": 11,
+        "right_successes": 23,
+        "wins": 6,
+        "losses": 18,
+        "delta_pp": -24.0,
+        "mcnemar_p": 0.022655844688415527
+      }
+    }
+  },
+  "opd_vs_weighted": {
+    "left": "opd",
+    "right": "weighted",
+    "n": 250,
+    "left_successes": 128,
+    "right_successes": 148,
+    "wins": 49,
+    "losses": 69,
+    "delta_pp": -8.0,
+    "mcnemar_p": 0.07983431282819978,
+    "clusters": 50,
+    "cluster_ci95_pp": [
+      -15.2,
+      -0.8
+    ],
+    "cluster_signflip_p": 0.04334062908310443,
+    "tasks": {
+      "object1_cream_cheese": {
+        "n": 50,
+        "left_successes": 28,
+        "right_successes": 34,
+        "wins": 11,
+        "losses": 17,
+        "delta_pp": -12.0,
+        "mcnemar_p": 0.34492845088243484
+      },
+      "object0_soup": {
+        "n": 50,
+        "left_successes": 28,
+        "right_successes": 21,
+        "wins": 19,
+        "losses": 12,
+        "delta_pp": 14.0,
+        "mcnemar_p": 0.28104151505976915
+      },
+      "object2_salad_dressing": {
+        "n": 50,
+        "left_successes": 35,
+        "right_successes": 43,
+        "wins": 7,
+        "losses": 15,
+        "delta_pp": -16.0,
+        "mcnemar_p": 0.13380050659179688
+      },
+      "spatial0_bowl_between": {
+        "n": 50,
+        "left_successes": 26,
+        "right_successes": 24,
+        "wins": 7,
+        "losses": 5,
+        "delta_pp": 4.0,
+        "mcnemar_p": 0.7744140625
+      },
+      "goal0_open_middle_drawer": {
+        "n": 50,
+        "left_successes": 11,
+        "right_successes": 26,
+        "wins": 5,
+        "losses": 20,
+        "delta_pp": -30.0,
+        "mcnemar_p": 0.004077315330505371
+      }
+    }
+  },
+  "opd_fixed_vs_weighted_fixed": {
+    "left": "opd_fixed",
+    "right": "weighted_fixed",
+    "n": 250,
+    "left_successes": 131,
+    "right_successes": 144,
+    "wins": 36,
+    "losses": 49,
+    "delta_pp": -5.2,
+    "mcnemar_p": 0.19276043534155876,
+    "clusters": 50,
+    "cluster_ci95_pp": [
+      -11.2,
+      0.8
+    ],
+    "cluster_signflip_p": 0.12466190755367279,
+    "tasks": {
+      "object1_cream_cheese": {
+        "n": 50,
+        "left_successes": 43,
+        "right_successes": 38,
+        "wins": 7,
+        "losses": 2,
+        "delta_pp": 10.0,
+        "mcnemar_p": 0.1796875
+      },
+      "object0_soup": {
+        "n": 50,
+        "left_successes": 23,
+        "right_successes": 38,
+        "wins": 4,
+        "losses": 19,
+        "delta_pp": -30.0,
+        "mcnemar_p": 0.002599477767944336
+      },
+      "object2_salad_dressing": {
+        "n": 50,
+        "left_successes": 26,
+        "right_successes": 33,
+        "wins": 7,
+        "losses": 14,
+        "delta_pp": -14.0,
+        "mcnemar_p": 0.18924713134765625
+      },
+      "spatial0_bowl_between": {
+        "n": 50,
+        "left_successes": 26,
+        "right_successes": 21,
+        "wins": 12,
+        "losses": 7,
+        "delta_pp": 10.0,
+        "mcnemar_p": 0.359283447265625
+      },
+      "goal0_open_middle_drawer": {
+        "n": 50,
+        "left_successes": 13,
+        "right_successes": 14,
+        "wins": 6,
+        "losses": 7,
+        "delta_pp": -2.0,
+        "mcnemar_p": 1.0
+      }
+    }
+  },
+  "opd_fixed_vs_demos_fixed": {
+    "left": "opd_fixed",
+    "right": "demos_fixed",
+    "n": 250,
+    "left_successes": 131,
+    "right_successes": 124,
+    "wins": 53,
+    "losses": 46,
+    "delta_pp": 2.8,
+    "mcnemar_p": 0.546713483598813,
+    "clusters": 50,
+    "cluster_ci95_pp": [
+      -3.6,
+      9.6
+    ],
+    "cluster_signflip_p": 0.48627281410153955,
+    "tasks": {
+      "object1_cream_cheese": {
+        "n": 50,
+        "left_successes": 43,
+        "right_successes": 37,
+        "wins": 10,
+        "losses": 4,
+        "delta_pp": 12.0,
+        "mcnemar_p": 0.1795654296875
+      },
+      "object0_soup": {
+        "n": 50,
+        "left_successes": 23,
+        "right_successes": 30,
+        "wins": 10,
+        "losses": 17,
+        "delta_pp": -14.0,
+        "mcnemar_p": 0.24778856337070465
+      },
+      "object2_salad_dressing": {
+        "n": 50,
+        "left_successes": 26,
+        "right_successes": 26,
+        "wins": 10,
+        "losses": 10,
+        "delta_pp": 0.0,
+        "mcnemar_p": 1.0
+      },
+      "spatial0_bowl_between": {
+        "n": 50,
+        "left_successes": 26,
+        "right_successes": 19,
+        "wins": 14,
+        "losses": 7,
+        "delta_pp": 14.0,
+        "mcnemar_p": 0.18924713134765625
+      },
+      "goal0_open_middle_drawer": {
+        "n": 50,
+        "left_successes": 13,
+        "right_successes": 12,
+        "wins": 9,
+        "losses": 8,
+        "delta_pp": 2.0,
+        "mcnemar_p": 1.0
+      }
+    }
+  },
+  "opd_vs_warm": {
+    "left": "opd",
+    "right": "warm",
+    "n": 250,
+    "left_successes": 128,
+    "right_successes": 22,
+    "wins": 116,
+    "losses": 10,
+    "delta_pp": 42.4,
+    "mcnemar_p": 4.948110035757513e-24,
+    "clusters": 50,
+    "cluster_ci95_pp": [
+      36.8,
+      48.0
+    ],
+    "cluster_signflip_p": 7.105427357601002e-15,
+    "tasks": {
+      "object1_cream_cheese": {
+        "n": 50,
+        "left_successes": 28,
+        "right_successes": 6,
+        "wins": 27,
+        "losses": 5,
+        "delta_pp": 44.0,
+        "mcnemar_p": 0.00011307420209050179
+      },
+      "object0_soup": {
+        "n": 50,
+        "left_successes": 28,
+        "right_successes": 1,
+        "wins": 28,
+        "losses": 1,
+        "delta_pp": 54.0,
+        "mcnemar_p": 1.1175870895385742e-07
+      },
+      "object2_salad_dressing": {
+        "n": 50,
+        "left_successes": 35,
+        "right_successes": 12,
+        "wins": 26,
+        "losses": 3,
+        "delta_pp": 46.0,
+        "mcnemar_p": 1.5236437320709229e-05
+      },
+      "spatial0_bowl_between": {
+        "n": 50,
+        "left_successes": 26,
+        "right_successes": 2,
+        "wins": 25,
+        "losses": 1,
+        "delta_pp": 48.0,
+        "mcnemar_p": 8.046627044677734e-07
+      },
+      "goal0_open_middle_drawer": {
+        "n": 50,
+        "left_successes": 11,
+        "right_successes": 1,
+        "wins": 10,
+        "losses": 0,
+        "delta_pp": 20.0,
+        "mcnemar_p": 0.001953125
+      }
+    }
+  },
+  "demos_vs_warm": {
+    "left": "demos",
+    "right": "warm",
+    "n": 250,
+    "left_successes": 121,
+    "right_successes": 22,
+    "wins": 109,
+    "losses": 10,
+    "delta_pp": 39.6,
+    "mcnemar_p": 3.518195580823734e-22,
+    "clusters": 50,
+    "cluster_ci95_pp": [
+      33.2,
+      46.4
+    ],
+    "cluster_signflip_p": 2.842170943040401e-14,
+    "tasks": {
+      "object1_cream_cheese": {
+        "n": 50,
+        "left_successes": 23,
+        "right_successes": 6,
+        "wins": 21,
+        "losses": 4,
+        "delta_pp": 34.0,
+        "mcnemar_p": 0.0009105205535888672
+      },
+      "object0_soup": {
+        "n": 50,
+        "left_successes": 30,
+        "right_successes": 1,
+        "wins": 30,
+        "losses": 1,
+        "delta_pp": 58.0,
+        "mcnemar_p": 2.9802322387695312e-08
+      },
+      "object2_salad_dressing": {
+        "n": 50,
+        "left_successes": 26,
+        "right_successes": 12,
+        "wins": 18,
+        "losses": 4,
+        "delta_pp": 28.0,
+        "mcnemar_p": 0.004343509674072266
+      },
+      "spatial0_bowl_between": {
+        "n": 50,
+        "left_successes": 19,
+        "right_successes": 2,
+        "wins": 17,
+        "losses": 0,
+        "delta_pp": 34.0,
+        "mcnemar_p": 1.52587890625e-05
+      },
+      "goal0_open_middle_drawer": {
+        "n": 50,
+        "left_successes": 23,
+        "right_successes": 1,
+        "wins": 23,
+        "losses": 1,
+        "delta_pp": 44.0,
+        "mcnemar_p": 2.9802322387695312e-06
+      }
+    }
+  },
+  "eight_vs_warm": {
+    "left": "eight",
+    "right": "warm",
+    "n": 250,
+    "left_successes": 130,
+    "right_successes": 22,
+    "wins": 115,
+    "losses": 7,
+    "delta_pp": 43.2,
+    "mcnemar_p": 2.6798310111551315e-26,
+    "clusters": 50,
+    "cluster_ci95_pp": [
+      36.8,
+      49.6
+    ],
+    "cluster_signflip_p": 2.842170943040401e-14,
+    "tasks": {
+      "object1_cream_cheese": {
+        "n": 50,
+        "left_successes": 21,
+        "right_successes": 6,
+        "wins": 18,
+        "losses": 3,
+        "delta_pp": 30.0,
+        "mcnemar_p": 0.0014896392822265625
+      },
+      "object0_soup": {
+        "n": 50,
+        "left_successes": 20,
+        "right_successes": 1,
+        "wins": 20,
+        "losses": 1,
+        "delta_pp": 38.0,
+        "mcnemar_p": 2.09808349609375e-05
+      },
+      "object2_salad_dressing": {
+        "n": 50,
+        "left_successes": 38,
+        "right_successes": 12,
+        "wins": 28,
+        "losses": 2,
+        "delta_pp": 52.0,
+        "mcnemar_p": 8.67992639541626e-07
+      },
+      "spatial0_bowl_between": {
+        "n": 50,
+        "left_successes": 21,
+        "right_successes": 2,
+        "wins": 20,
+        "losses": 1,
+        "delta_pp": 38.0,
+        "mcnemar_p": 2.09808349609375e-05
+      },
+      "goal0_open_middle_drawer": {
+        "n": 50,
+        "left_successes": 30,
+        "right_successes": 1,
+        "wins": 29,
+        "losses": 0,
+        "delta_pp": 58.0,
+        "mcnemar_p": 3.725290298461914e-09
+      }
+    }
+  }
+}
