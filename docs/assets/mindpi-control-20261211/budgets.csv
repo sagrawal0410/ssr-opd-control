@@ -1,0 +1,11 @@
+task,round,rows,unique,corrections,opd_starts,demo_starts
+object1_cream_cheese,1,41,41,9,9,10
+object1_cream_cheese,2,64,64,16,10,12
+object0_soup,1,51,51,6,9,11
+object0_soup,2,74,73,11,10,12
+object2_salad_dressing,1,44,44,7,8,11
+object2_salad_dressing,2,55,54,10,8,11
+spatial0_bowl_between,1,29,29,4,7,9
+spatial0_bowl_between,2,34,34,4,8,10
+goal0_open_middle_drawer,1,48,48,8,8,11
+goal0_open_middle_drawer,2,72,71,16,9,12

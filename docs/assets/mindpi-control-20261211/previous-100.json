@@ -1,0 +1,337 @@
+{
+  "totals": {
+    "opd": {
+      "gate": [
+        12,
+        40,
+        56
+      ],
+      "report": [
+        15,
+        41,
+        42
+      ]
+    },
+    "demos": {
+      "gate": [
+        12,
+        57,
+        66
+      ],
+      "report": [
+        15,
+        38,
+        46
+      ]
+    },
+    "weighted": {
+      "gate": [
+        12,
+        61,
+        67
+      ],
+      "report": [
+        15,
+        51,
+        53
+      ]
+    }
+  },
+  "tasks": {
+    "object1_cream_cheese": {
+      "opd": {
+        "gate": [
+          1,
+          4,
+          13
+        ],
+        "report": [
+          0,
+          7,
+          11
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r2_u400_s7"
+        ]
+      },
+      "demos": {
+        "gate": [
+          1,
+          15,
+          15
+        ],
+        "report": [
+          0,
+          9,
+          9
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r1_u1600_s7"
+        ]
+      },
+      "weighted": {
+        "gate": [
+          1,
+          15,
+          15
+        ],
+        "report": [
+          0,
+          17,
+          17
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r1_u1600_s7"
+        ]
+      }
+    },
+    "object0_soup": {
+      "opd": {
+        "gate": [
+          1,
+          7,
+          11
+        ],
+        "report": [
+          0,
+          7,
+          9
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r2_u400_s11"
+        ]
+      },
+      "demos": {
+        "gate": [
+          1,
+          10,
+          13
+        ],
+        "report": [
+          0,
+          7,
+          11
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r2_u1600_s7"
+        ]
+      },
+      "weighted": {
+        "gate": [
+          1,
+          11,
+          11
+        ],
+        "report": [
+          0,
+          5,
+          5
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r1_u1600_s7"
+        ]
+      }
+    },
+    "object2_salad_dressing": {
+      "opd": {
+        "gate": [
+          8,
+          14,
+          14
+        ],
+        "report": [
+          11,
+          13,
+          13
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r1_u1600_s7"
+        ]
+      },
+      "demos": {
+        "gate": [
+          8,
+          12,
+          15
+        ],
+        "report": [
+          11,
+          9,
+          11
+        ],
+        "selected": [
+          "warm",
+          "r1_u400_s7",
+          "r2_u1600_s7"
+        ]
+      },
+      "weighted": {
+        "gate": [
+          8,
+          15,
+          15
+        ],
+        "report": [
+          11,
+          14,
+          14
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r1_u1600_s7"
+        ]
+      }
+    },
+    "spatial0_bowl_between": {
+      "opd": {
+        "gate": [
+          2,
+          8,
+          11
+        ],
+        "report": [
+          4,
+          10,
+          5
+        ],
+        "selected": [
+          "warm",
+          "r1_u1600_s7",
+          "r2_u1600_s7"
+        ]
+      },
+      "demos": {
+        "gate": [
+          2,
+          11,
+          11
+        ],
+        "report": [
+          4,
+          9,
+          9
+        ],
+        "selected": [
+          "warm",
+          "r1_u400_s11",
+          "r1_u400_s11"
+        ]
+      },
+      "weighted": {
+        "gate": [
+          2,
+          12,
+          14
+        ],
+        "report": [
+          4,
+          7,
+          9
+        ],
+        "selected": [
+          "warm",
+          "r1_u400_s7",
+          "r2_u400_s7"
+        ]
+      }
+    },
+    "goal0_open_middle_drawer": {
+      "opd": {
+        "gate": [
+          0,
+          7,
+          7
+        ],
+        "report": [
+          0,
+          4,
+          4
+        ],
+        "selected": [
+          "warm",
+          "r1_u400_s11",
+          "r1_u400_s11"
+        ]
+      },
+      "demos": {
+        "gate": [
+          0,
+          9,
+          12
+        ],
+        "report": [
+          0,
+          4,
+          6
+        ],
+        "selected": [
+          "warm",
+          "r1_u400_s11",
+          "r2_u400_s11"
+        ]
+      },
+      "weighted": {
+        "gate": [
+          0,
+          8,
+          12
+        ],
+        "report": [
+          0,
+          8,
+          8
+        ],
+        "selected": [
+          "warm",
+          "r1_u400_s11",
+          "r2_u400_s11"
+        ]
+      }
+    }
+  },
+  "opd_vs_demos": {
+    "n": 100,
+    "left_successes": 42,
+    "right_successes": 46,
+    "wins": 19,
+    "losses": 23,
+    "delta_pp": -4.0,
+    "mcnemar_p": 0.6439689563703723,
+    "clusters": 20,
+    "cluster_ci95_pp": [
+      -19.0,
+      11.0
+    ],
+    "cluster_signflip_p": 0.708099365234375
+  },
+  "opd_vs_weighted": {
+    "n": 100,
+    "left_successes": 42,
+    "right_successes": 53,
+    "wins": 16,
+    "losses": 27,
+    "delta_pp": -11.0,
+    "mcnemar_p": 0.12628947438543037,
+    "clusters": 20,
+    "cluster_ci95_pp": [
+      -25.0,
+      3.0
+    ],
+    "cluster_signflip_p": 0.199462890625
+  }
+}

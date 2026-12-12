@@ -1,0 +1,372 @@
+{
+  "object1_cream_cheese": {
+    "opd": {
+      "file": "opd",
+      "checkpoint": "r2_u400_s7",
+      "sha256": "0f571a1381686ca5cd57b834d8ad0bb7a6ae5b3f518b5c0e455511819ec2864e",
+      "labels": 64,
+      "corrections": 16,
+      "seed": 7,
+      "updates": 400
+    },
+    "demos": {
+      "file": "demos",
+      "checkpoint": "r1_u1600_s7",
+      "sha256": "675a48c831e8140896440e84f8ff0c3cae2c3cca86d0f13448e38068d6340f00",
+      "labels": 41,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "weighted": {
+      "file": "weighted",
+      "checkpoint": "r1_u1600_s7",
+      "sha256": "ed562682e56d3ab560515a54665822f263f686e61d2ccdf548f53f7d6ce74a6a",
+      "labels": 41,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "warm": {
+      "file": "warm",
+      "checkpoint": "warm",
+      "sha256": "f8346bb538d98d194a37dbdebe7b0ed8ca7bd37bf79a0d49f832a02e301d4610",
+      "labels": 16,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "eight": {
+      "file": "eight",
+      "checkpoint": "eight",
+      "sha256": "7e3dd2460425b1cf052b0647eccb0b812c6e2a7e2a9245c35daa6f11afea2e81",
+      "labels": 68,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "opd_fixed": {
+      "file": "opd_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "a37fe46317635ff3ac2a562e19695bcfc3651032c57043ceb272ab3ed632abb6",
+      "labels": 64,
+      "corrections": 16,
+      "seed": 7,
+      "updates": 1600
+    },
+    "weighted_fixed": {
+      "file": "weighted_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "84bc9027502da5969f13fa24dea48f5816ecdf2658f17a14ff164098110da934",
+      "labels": 64,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "demos_fixed": {
+      "file": "demos_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "e2f6108db69dcf0e84f5d896df3961342b41264d2a62defdf304b1d338dd2d4f",
+      "labels": 64,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    }
+  },
+  "object0_soup": {
+    "opd": {
+      "file": "opd",
+      "checkpoint": "r2_u400_s11",
+      "sha256": "4aa473e589028abd752b1b8c7e4e672dead9ede16fbcdbcfe5b655c5cc8eb6da",
+      "labels": 74,
+      "corrections": 11,
+      "seed": 11,
+      "updates": 400
+    },
+    "demos": {
+      "file": "demos",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "df6ad092151ee88dda14191e9c6dd58b65a492412c221eeb396b74274d287b9d",
+      "labels": 74,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "weighted": {
+      "file": "weighted",
+      "checkpoint": "r1_u1600_s7",
+      "sha256": "932eb99a3d2dc3c775aaa7360634f634c56f6121f105135e619164ca4cb27664",
+      "labels": 51,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "warm": {
+      "file": "warm",
+      "checkpoint": "warm",
+      "sha256": "ece65aa387e76f438509c42e05a98785e379b0b6920e7c5c199979a1507dc5d1",
+      "labels": 18,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "eight": {
+      "file": "eight",
+      "checkpoint": "eight",
+      "sha256": "5e8d7542e2e2f7f1a0d03adc91a8ad3835d350ce94a4f16b1d31fa323db50010",
+      "labels": 74,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "opd_fixed": {
+      "file": "opd_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "8be1a36b8c5a489d5dd7845ebd1da4fca474e4f6a5b3d1b5a5e193749e39ee5b",
+      "labels": 74,
+      "corrections": 11,
+      "seed": 7,
+      "updates": 1600
+    },
+    "weighted_fixed": {
+      "file": "weighted_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "d0f02cc2347b3fd856367b1b9c972dcd21d6c12e2282a30bcb100b2f106ccadc",
+      "labels": 74,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "demos_fixed": {
+      "file": "demos",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "df6ad092151ee88dda14191e9c6dd58b65a492412c221eeb396b74274d287b9d",
+      "labels": 74,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    }
+  },
+  "object2_salad_dressing": {
+    "opd": {
+      "file": "opd",
+      "checkpoint": "r1_u1600_s7",
+      "sha256": "93f933d6414a493544a0fdf268b0209147ea777a72d3d5a08c88bd7b8a48e823",
+      "labels": 44,
+      "corrections": 7,
+      "seed": 7,
+      "updates": 1600
+    },
+    "demos": {
+      "file": "demos",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "bcfe8b8add2295e395c5d9189c3e6830fd723cafd6e0de1364c22a771eae6d95",
+      "labels": 55,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "weighted": {
+      "file": "weighted",
+      "checkpoint": "r1_u1600_s7",
+      "sha256": "881c17994295edb5fb9c08a2d85e2daac9299575b5d303837b2d4dd00fe54cc9",
+      "labels": 44,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "warm": {
+      "file": "warm",
+      "checkpoint": "warm",
+      "sha256": "3bffd50a69ea8fec4d7ee503a197dd3354fc5df560f4cd89faf8856f79e1c439",
+      "labels": 16,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "eight": {
+      "file": "eight",
+      "checkpoint": "eight",
+      "sha256": "746ce13b1b1c03c01abd3da423f8ae31437d10db7cf7fab343547f80516a5dd3",
+      "labels": 62,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "opd_fixed": {
+      "file": "opd_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "a02ff4d97805b82ed5a77dd860a4b0f536945e108656145cbb3b3999e041a230",
+      "labels": 55,
+      "corrections": 10,
+      "seed": 7,
+      "updates": 1600
+    },
+    "weighted_fixed": {
+      "file": "weighted_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "1034ef3c38a954aa57bff532405712b25f709eaa3b28a601f94f8300d4049786",
+      "labels": 55,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "demos_fixed": {
+      "file": "demos",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "bcfe8b8add2295e395c5d9189c3e6830fd723cafd6e0de1364c22a771eae6d95",
+      "labels": 55,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    }
+  },
+  "spatial0_bowl_between": {
+    "opd": {
+      "file": "opd",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "e8906251c1655f88cfc66cafe3a2f5d7d5d964fefc531c10ec3bde266d39eb77",
+      "labels": 34,
+      "corrections": 4,
+      "seed": 7,
+      "updates": 1600
+    },
+    "demos": {
+      "file": "demos",
+      "checkpoint": "r1_u400_s11",
+      "sha256": "4005e986ad13b1820cab2b4e84eb24071ab8a418407b99f2a9fe653903843a6c",
+      "labels": 29,
+      "corrections": 0,
+      "seed": 11,
+      "updates": 400
+    },
+    "weighted": {
+      "file": "weighted",
+      "checkpoint": "r2_u400_s7",
+      "sha256": "d66eff731e0bbedca9213fc52dbab3c9934ccf8f44472a0e3e6bc86ceb10dc20",
+      "labels": 34,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "warm": {
+      "file": "warm",
+      "checkpoint": "warm",
+      "sha256": "8fb7f489e6f50913978f4172f564b2eb0608839069d0b86d6cb0bfbc3db13bf4",
+      "labels": 10,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "eight": {
+      "file": "eight",
+      "checkpoint": "eight",
+      "sha256": "3198c4609e7ad4ca55895abced8155415e17f90dd61620dd023c3fe16d7a8231",
+      "labels": 44,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "opd_fixed": {
+      "file": "opd",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "e8906251c1655f88cfc66cafe3a2f5d7d5d964fefc531c10ec3bde266d39eb77",
+      "labels": 34,
+      "corrections": 4,
+      "seed": 7,
+      "updates": 1600
+    },
+    "weighted_fixed": {
+      "file": "weighted_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "809f900119219c8c1cc6b058563234c87d2ed20763e5b234a0e7acaa99ade221",
+      "labels": 34,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "demos_fixed": {
+      "file": "demos_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "d103ffd297ebf028162bb2db220bc2c4500046542026844f3729a82b052347ad",
+      "labels": 34,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    }
+  },
+  "goal0_open_middle_drawer": {
+    "opd": {
+      "file": "opd",
+      "checkpoint": "r1_u400_s11",
+      "sha256": "3f67982f9f8c9c98f31e0811994f528e133aaf984583294d4ba393461772f885",
+      "labels": 48,
+      "corrections": 8,
+      "seed": 11,
+      "updates": 400
+    },
+    "demos": {
+      "file": "demos",
+      "checkpoint": "r2_u400_s11",
+      "sha256": "39733649d198fb89b76953c6f361bde02228c1086ede31005eee492c568c251a",
+      "labels": 72,
+      "corrections": 0,
+      "seed": 11,
+      "updates": 400
+    },
+    "weighted": {
+      "file": "weighted",
+      "checkpoint": "r2_u400_s11",
+      "sha256": "bafd32e4da13b8799db14fb8d563fceaea715c785c17a5e1996e42f959cec6bb",
+      "labels": 72,
+      "corrections": 0,
+      "seed": 11,
+      "updates": 400
+    },
+    "warm": {
+      "file": "warm",
+      "checkpoint": "warm",
+      "sha256": "c4f985ecae36bab3d563879051fdf52aca6375ad73b261461b2741328f382228",
+      "labels": 16,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "eight": {
+      "file": "eight",
+      "checkpoint": "eight",
+      "sha256": "7d55e8a22c0065f860fede236e0064fb2eff9a5681681359b26188380f4af929",
+      "labels": 66,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 400
+    },
+    "opd_fixed": {
+      "file": "opd_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "90e691b6d023854bec03e6e8e9b9cf286522f0a3eb4a42886a0f9dcc27f1576f",
+      "labels": 72,
+      "corrections": 16,
+      "seed": 7,
+      "updates": 1600
+    },
+    "weighted_fixed": {
+      "file": "weighted_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "fddfaa0c0e14663ac7fa321085ae5087c1bf54d13700411c34313fd9331a5d76",
+      "labels": 72,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    },
+    "demos_fixed": {
+      "file": "demos_fixed",
+      "checkpoint": "r2_u1600_s7",
+      "sha256": "1ee744422cb3e821edc10e3b1ee515f3827a67a798357cba4d7c1bc44dba0bbc",
+      "labels": 72,
+      "corrections": 0,
+      "seed": 7,
+      "updates": 1600
+    }
+  }
+}

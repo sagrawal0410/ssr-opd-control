@@ -30,8 +30,8 @@ class _Jitter(nn.Module):
         return x + 0.02 * noise
 
 
-def fit(x, y, calibration, stats, origins, updates, seed):
-    """Fresh poster candidate. Each demo *state* has twice a correction's mass."""
+def fit(x, y, calibration, stats, origins, updates, seed, *, replay_groups=None):
+    """Fresh poster candidate, with separate sampling roles for matched controls."""
     x = torch.as_tensor(x, dtype=torch.float32).detach()
     y = torch.as_tensor(y, dtype=torch.float32, device=x.device).detach()
     origins = list(origins)
@@ -42,7 +42,10 @@ def fit(x, y, calibration, stats, origins, updates, seed):
     n_demo = origins.count("demo")
     if n_demo * 4 < 3 * len(x):
         raise ValueError("At least 75% of the actual pool must be demonstration states")
-    weights = x.new_tensor([2.0 if o == "demo" else 1.0 for o in origins])
+    sampling = origins if replay_groups is None else list(replay_groups)
+    if len(sampling) != len(x) or set(sampling) - {"demo", "correction"}:
+        raise ValueError("Invalid replay groups")
+    weights = x.new_tensor([2.0 if o == "demo" else 1.0 for o in sampling])
     weights /= weights.sum()
 
     # Do not advance MindPI's separate sampling stream when fitting a candidate.
@@ -82,6 +85,9 @@ def fit(x, y, calibration, stats, origins, updates, seed):
         schedule="cosine", dropout=0.1, input_jitter_std=0.02, grad_clip=5.0,
         jitter_excluded_indices=[x.shape[1] - 1], loss_history=torch.stack(losses).tolist(),
     )
+    if replay_groups is not None:
+        metadata.update(sampling_rule="same per-slot sampling mass as the OPD pool",
+                        unit_weight_slots=[i for i, v in enumerate(sampling) if v == "correction"])
     return head.eval(), metadata
 
 

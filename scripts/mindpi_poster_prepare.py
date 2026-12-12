@@ -54,6 +54,7 @@ def refit(path, pool, updates, seed):
         pool["origins"],
         updates,
         seed,
+        replay_groups=pool.get("replay_groups"),
     )
     save_native_checkpoint(path, head, encoder_manifest=pool["manifest"], training_metadata=meta)
     return dict(

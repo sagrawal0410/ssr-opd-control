@@ -1,0 +1,485 @@
+{
+  "tasks": {
+    "object1_cream_cheese": [
+      {
+        "round": 1,
+        "pool_sha256": "81afb73fdb58b41692408e4245d548f28edfc5b5bbf9432e3d74196a661bb67a",
+        "cumulative": 41,
+        "replacements": [
+          {
+            "slot": 32,
+            "seed": 5002,
+            "turn": 2
+          },
+          {
+            "slot": 33,
+            "seed": 5003,
+            "turn": 0
+          },
+          {
+            "slot": 34,
+            "seed": 5003,
+            "turn": 6
+          },
+          {
+            "slot": 35,
+            "seed": 5004,
+            "turn": 4
+          },
+          {
+            "slot": 36,
+            "seed": 5005,
+            "turn": 2
+          },
+          {
+            "slot": 37,
+            "seed": 5005,
+            "turn": 7
+          },
+          {
+            "slot": 38,
+            "seed": 5006,
+            "turn": 5
+          },
+          {
+            "slot": 39,
+            "seed": 5007,
+            "turn": 1
+          },
+          {
+            "slot": 40,
+            "seed": 5007,
+            "turn": 7
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "pool_sha256": "1087314b1209b7eb6e00b4578893f6bf7f151ec2d68e39661a6df696da0333e9",
+        "cumulative": 64,
+        "replacements": [
+          {
+            "slot": 57,
+            "seed": 5002,
+            "turn": 4
+          },
+          {
+            "slot": 58,
+            "seed": 5003,
+            "turn": 3
+          },
+          {
+            "slot": 59,
+            "seed": 5004,
+            "turn": 2
+          },
+          {
+            "slot": 60,
+            "seed": 5005,
+            "turn": 1
+          },
+          {
+            "slot": 61,
+            "seed": 5006,
+            "turn": 1
+          },
+          {
+            "slot": 62,
+            "seed": 5006,
+            "turn": 8
+          },
+          {
+            "slot": 63,
+            "seed": 5007,
+            "turn": 5
+          }
+        ]
+      }
+    ],
+    "object0_soup": [
+      {
+        "round": 1,
+        "pool_sha256": "42b2e867d989c8741c6989962c0bca264c57b896217f9902e2b2e9c64b37d8eb",
+        "cumulative": 51,
+        "replacements": [
+          {
+            "slot": 45,
+            "seed": 5002,
+            "turn": 4
+          },
+          {
+            "slot": 46,
+            "seed": 5003,
+            "turn": 5
+          },
+          {
+            "slot": 47,
+            "seed": 5004,
+            "turn": 5
+          },
+          {
+            "slot": 48,
+            "seed": 5005,
+            "turn": 5
+          },
+          {
+            "slot": 49,
+            "seed": 5006,
+            "turn": 6
+          },
+          {
+            "slot": 50,
+            "seed": 5007,
+            "turn": 6
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "pool_sha256": "6d2b949be4c20566f62ab97cb95f02de9d48ccd3cc289777c559deef365e5e94",
+        "cumulative": 74,
+        "replacements": [
+          {
+            "slot": 69,
+            "seed": 5002,
+            "turn": 6
+          },
+          {
+            "slot": 70,
+            "seed": 5003,
+            "turn": 8
+          },
+          {
+            "slot": 71,
+            "seed": 5005,
+            "turn": 1
+          },
+          {
+            "slot": 72,
+            "seed": 5006,
+            "turn": 3
+          },
+          {
+            "slot": 73,
+            "seed": 5007,
+            "turn": 5
+          }
+        ]
+      }
+    ],
+    "object2_salad_dressing": [
+      {
+        "round": 1,
+        "pool_sha256": "5d4e5b9b4167edbe692ef5af49dc1457a5ecc62cde4db219c2307746fe594da2",
+        "cumulative": 44,
+        "replacements": [
+          {
+            "slot": 37,
+            "seed": 5002,
+            "turn": 3
+          },
+          {
+            "slot": 38,
+            "seed": 5003,
+            "turn": 1
+          },
+          {
+            "slot": 39,
+            "seed": 5004,
+            "turn": 0
+          },
+          {
+            "slot": 40,
+            "seed": 5004,
+            "turn": 7
+          },
+          {
+            "slot": 41,
+            "seed": 5005,
+            "turn": 5
+          },
+          {
+            "slot": 42,
+            "seed": 5006,
+            "turn": 4
+          },
+          {
+            "slot": 43,
+            "seed": 5007,
+            "turn": 3
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "pool_sha256": "cbb6d000b51e0d08f2230d7829cc8cabf1377e5f06a7dc80664333263922d6a7",
+        "cumulative": 55,
+        "replacements": [
+          {
+            "slot": 52,
+            "seed": 5002,
+            "turn": 7
+          },
+          {
+            "slot": 53,
+            "seed": 5004,
+            "turn": 6
+          },
+          {
+            "slot": 54,
+            "seed": 5006,
+            "turn": 6
+          }
+        ]
+      }
+    ],
+    "spatial0_bowl_between": [
+      {
+        "round": 1,
+        "pool_sha256": "2db18e445588e7dd8ec501b4d0c7fbc91e9d7c592fdedf6504a2385c79b020dc",
+        "cumulative": 29,
+        "replacements": [
+          {
+            "slot": 25,
+            "seed": 5002,
+            "turn": 4
+          },
+          {
+            "slot": 26,
+            "seed": 5004,
+            "turn": 0
+          },
+          {
+            "slot": 27,
+            "seed": 5005,
+            "turn": 4
+          },
+          {
+            "slot": 28,
+            "seed": 5007,
+            "turn": 0
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "pool_sha256": "888c74e4482cee57caf04dc669da05d7d8137bbbe4501d832141988b81406d3f",
+        "cumulative": 34,
+        "replacements": []
+      }
+    ],
+    "goal0_open_middle_drawer": [
+      {
+        "round": 1,
+        "pool_sha256": "e87f29e53133ee34d74be16add4cfc743b81644516f57444a723e9ac8b2002b3",
+        "cumulative": 48,
+        "replacements": [
+          {
+            "slot": 40,
+            "seed": 5002,
+            "turn": 3
+          },
+          {
+            "slot": 41,
+            "seed": 5003,
+            "turn": 1
+          },
+          {
+            "slot": 42,
+            "seed": 5003,
+            "turn": 7
+          },
+          {
+            "slot": 43,
+            "seed": 5004,
+            "turn": 5
+          },
+          {
+            "slot": 44,
+            "seed": 5005,
+            "turn": 2
+          },
+          {
+            "slot": 45,
+            "seed": 5006,
+            "turn": 0
+          },
+          {
+            "slot": 46,
+            "seed": 5006,
+            "turn": 6
+          },
+          {
+            "slot": 47,
+            "seed": 5007,
+            "turn": 4
+          }
+        ]
+      },
+      {
+        "round": 2,
+        "pool_sha256": "ef262a521b72cb23d62614d6c32bf7441683584e71fd6b9902166488fce51f5b",
+        "cumulative": 72,
+        "replacements": [
+          {
+            "slot": 64,
+            "seed": 5002,
+            "turn": 2
+          },
+          {
+            "slot": 65,
+            "seed": 5003,
+            "turn": 0
+          },
+          {
+            "slot": 66,
+            "seed": 5004,
+            "turn": 0
+          },
+          {
+            "slot": 67,
+            "seed": 5004,
+            "turn": 6
+          },
+          {
+            "slot": 68,
+            "seed": 5005,
+            "turn": 1
+          },
+          {
+            "slot": 69,
+            "seed": 5005,
+            "turn": 7
+          },
+          {
+            "slot": 70,
+            "seed": 5006,
+            "turn": 7
+          },
+          {
+            "slot": 71,
+            "seed": 5007,
+            "turn": 5
+          }
+        ]
+      }
+    ]
+  },
+  "candidates": [
+    [
+      400,
+      7
+    ],
+    [
+      400,
+      11
+    ],
+    [
+      1600,
+      7
+    ]
+  ],
+  "gate": [
+    9300,
+    9301,
+    9302,
+    9303,
+    9304,
+    9305,
+    9306,
+    9307,
+    9308,
+    9309,
+    9310,
+    9311,
+    9312,
+    9313,
+    9314,
+    9315,
+    9316,
+    9317,
+    9318,
+    9319
+  ],
+  "exploratory": [
+    9400,
+    9401,
+    9402,
+    9403,
+    9404,
+    9405,
+    9406,
+    9407,
+    9408,
+    9409,
+    9410,
+    9411,
+    9412,
+    9413,
+    9414,
+    9415,
+    9416,
+    9417,
+    9418,
+    9419
+  ],
+  "confirm": [
+    10000,
+    10001,
+    10002,
+    10003,
+    10004,
+    10005,
+    10006,
+    10007,
+    10008,
+    10009,
+    10010,
+    10011,
+    10012,
+    10013,
+    10014,
+    10015,
+    10016,
+    10017,
+    10018,
+    10019,
+    10020,
+    10021,
+    10022,
+    10023,
+    10024,
+    10025,
+    10026,
+    10027,
+    10028,
+    10029,
+    10030,
+    10031,
+    10032,
+    10033,
+    10034,
+    10035,
+    10036,
+    10037,
+    10038,
+    10039,
+    10040,
+    10041,
+    10042,
+    10043,
+    10044,
+    10045,
+    10046,
+    10047,
+    10048,
+    10049
+  ],
+  "primary": "OPD vs uniform demos, independently gated final heads, 250 fresh pairs",
+  "inference": "paired by task and seed, resample and sign-flip whole numeric seed clusters",
+  "sampling": "Per round take midpoints of equal bins in remaining demo queries sorted by seed and turn",
+  "weighting": "demos: uniform. weighted: same slot weights as OPD (2:1).",
+  "fixed": "Final cumulative pools, fresh 1600 updates seed 7, no gate",
+  "scale": "Eight full train demos, 400 updates seed 7, same calibration as two",
+  "cost": "Match rows used in training and K=2 draws. Archive collection cost differs."
+}
