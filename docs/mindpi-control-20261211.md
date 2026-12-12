@@ -2,7 +2,7 @@
 
 **The student learned. We did not find a consistent benefit from spending labels on on-policy corrections.** On 250 fresh starts, success rose from **22/250 (8.8%)** after two demos per task to **128/250 (51.2%)** with the poster learning loop. At the same label budget, adding demonstration labels alone yielded **121/250 (48.4%)**. The paired OPD difference was **+2.8 percentage points** (95% interval −5.2 to +10.8, two-sided p = 0.564). Changing only the demo replay weights reversed the ranking.
 
-[Vector figure](assets/mindpi-control-20261211/matched.pdf) · [Paired rollouts and step counts](assets/mindpi-control-20261211/fresh-250.csv) · [All contrasts](assets/mindpi-control-20261211/contrasts.json)
+[Report PDF](assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) · [Vector figure](assets/mindpi-control-20261211/matched.pdf) · [Paired rollouts and step counts](assets/mindpi-control-20261211/fresh-250.csv) · [All contrasts](assets/mindpi-control-20261211/contrasts.json)
 
 ![Success by task and paired differences across 250 fresh layouts](assets/mindpi-control-20261211/matched.png)
 
@@ -26,13 +26,13 @@ The poster system gained **116** starts and lost **10** relative to the warm sta
 
 **More training starts helped.** At the same 400 updates, fit seed 7 and initial calibration, increasing from two to eight complete demos per task raised success from 22 to 130 (difference +43.2 points, interval 36.8 to 49.6). This check increased the training data from 76 to 314 rows and used no gate. Its budget differs from the matched comparisons.
 
-**Evaluation design.** We locked the policies before running seeds 10000–10049. The 50 new simulator states per task were distinct from one another and from the 84 earlier layouts per task in the training, practice, gate, replication and original evaluation pools. We verified initial observation digests, the frozen policy hashes and zero teacher queries in scored student episodes. The 40 task-policy entries required 37 distinct checkpoints and 1,850 student episodes. Identical checkpoints reuse the same outcomes. After a PC restart, we reran the entire confirmation split and reproduced all 91 readable pre-restart results exactly. We excluded every interrupted-run observation from the totals.
+**Evaluation design.** We locked the policies before running seeds 10000–10049. The 50 new simulator states per task were distinct from one another and from the 84 earlier layouts per task in the training, practice, gate, replication and original evaluation pools. We verified initial observation digests, the frozen policy hashes and zero teacher queries in scored student episodes. The 40 task-policy entries required 37 distinct checkpoints and 1,850 student episodes. Identical checkpoints reuse the same outcomes. After a PC restart, we reran the entire confirmation split. Of 144 interrupted episode records, 91 were readable and reproduced exactly. The remaining 53 were unreadable. Only the complete rerun contributes to the totals.
 
 [Layout checks](assets/mindpi-control-20261211/fresh-layouts.json) · [Checkpoint hashes](assets/mindpi-control-20261211/policies.json) · [Per-task totals](assets/mindpi-control-20261211/counts.json) · [Replay check](assets/mindpi-control-20261211/restart-check.json)
 
 ## What comes from the corrections?
 
-The primary comparison uses independently gated final students. The fixed-fit checks remove candidate selection and train from scratch on all 299 rows with seed 7 and 1,600 updates. Matching replay probabilities holds the per-row sampling weight constant, too.
+The primary comparison uses independently gated final students. The replay controls held the same 242 full-demonstration rows in common and substituted additional demo labels for 57 student-visited rows. The fixed-fit checks remove candidate selection and train from scratch on all 299 rows with seed 7 and 1,600 updates. Matching replay probabilities holds the per-row sampling weight constant, too.
 
 | OPD minus demos | OPD / 250 | Demos / 250 | OPD wins / losses | Difference in points [95% interval] | Paired p |
 |---|---:|---:|---:|---:|---:|
@@ -42,6 +42,25 @@ The primary comparison uses independently gated final students. The fixed-fit ch
 | Fixed fit, matched replay | 131 | 144 | 36 / 49 | −5.2 [−11.2, +0.8] | 0.125 |
 
 Only the first comparison was primary. The negative result against gated weighted demos is exploratory and unadjusted for multiple comparisons. With training and replay probabilities held fixed, the estimate still favored demos, but its interval included zero. These results do not establish equivalence or consistent harm.
+
+## What if the only new labels are corrections?
+
+In the [poster’s PEAR run](full-system-4090-results.md), none of five requested full demonstrations succeeded. MindPI completed all 22 in the five-task experiment. The same request rule thus produced different training data. To test the poster’s correction-only situation, we removed all new full demonstrations and repeated the first round with the original student’s own practice states.
+
+Per task we kept the highest Laplace-ranked accepted corrections up to the 75% demonstration floor. The control added the same number of evenly spaced teacher-visited labels from the archive, with identical sampling weights. Both started with 76 rows across tasks and had **24 additional labels**. Each arm trained three fresh candidates per task and used the same +2/20 closed-loop gate. We stopped after one round because the archived second-round corrections were collected by different policies.
+
+| Task | Added labels | Two demos | Extra demo labels | Corrections only |
+|---|---:|---:|---:|---:|
+| Cream cheese | 5 | 6 | 15 | 14 |
+| Soup | 6 | 1 | 1 | 6 |
+| Salad dressing | 5 | 12 | 34 | 12 |
+| Bowl | 3 | 2 | 22 | 8 |
+| Drawer | 5 | 1 | 14 | 1 |
+| **Total** | **24** | **22/250** | **86/250** | **41/250** |
+
+The gate promoted three correction heads and four demonstration heads. The remaining tasks kept their starting heads. Compared with the starting policy, the correction arm gained 24 starts and lost five (**+7.6 points**, interval +3.6 to +11.6). The extra-demo arm gained 74 starts and lost ten (**+25.6 points**, interval +19.2 to +32.0). In their direct comparison, corrections won 22 layouts and lost 67 (**−18.0 points**, interval −24.8 to −11.6). This was an exploratory check designed after the primary comparison, reusing those layouts. Neither before/after change isolates the effect of the labels from retraining and candidate selection.
+
+[Per-start outcomes](assets/mindpi-control-20261211/corrections-only.csv) · [Label IDs, gates and paired statistics](assets/mindpi-control-20261211/corrections-only.json)
 
 ## Can the teacher recover when the student fails?
 
