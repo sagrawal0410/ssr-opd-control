@@ -41,10 +41,11 @@ def previous(root, poster, dest):
     """Compare the original 100 layouts with identical warm starts, gate and training recipes."""
     plan = read(root / "plan.json")
     group = {"opd": poster, "demos": root / "demos", "weighted": root / "weighted"}
-    paired_rows, summary, gate_rows = [], {}, []
+    paired_rows, summary, gate_rows, fixed = [], {}, [], []
     for slug, stages in plan["tasks"].items():
         ref = {}
         task_rows = [dict(task=slug, seed=s) for s in plan["exploratory"]]
+        fixed_rows = [dict(task=slug, seed=s) for s in plan["gate"]]
         summary[slug] = {}
         for arm, folder in group.items():
 
@@ -81,6 +82,10 @@ def previous(root, poster, dest):
                     assert meta["sha256"] == obs["checkpoint"]
                     assert (meta["updates"], meta["seed"]) == (updates, seed)
                     assert meta["demos"] + meta["corrections"] == stage["cumulative"]
+                    if rnd == 2 and updates == 1600 and seed == 7:
+                        for row, episode in zip(fixed_rows, obs["episodes"], strict=True):
+                            assert row["seed"] == episode["seed"]
+                            row[arm] = int(episode["success"])
                     if arm != "opd":
                         assert meta["corrections"] == 0
                     gate_rows.append(
@@ -114,6 +119,7 @@ def previous(root, poster, dest):
             summary[slug][arm] = dict(gate=gate, report=report["scores"], selected=active)
         assert len(set(v[0] for v in ref.values())) == 40
         paired_rows.extend(task_rows)
+        fixed.extend(fixed_rows)
     totals = {
         arm: {
             part: [sum(s[arm][part][i] for s in summary.values()) for i in range(3)]
@@ -123,12 +129,16 @@ def previous(root, poster, dest):
     }
     assert totals["opd"]["report"] == [15, 41, 42]
     table(dest / "previous-100.csv", paired_rows)
+    table(dest / "fixed-gate.csv", fixed)
     table(dest / "candidate-gates.csv", gate_rows)
     data = dict(
         totals=totals,
         tasks=summary,
         opd_vs_demos=compare(paired_rows, "opd", "demos"),
         opd_vs_weighted=compare(paired_rows, "opd", "weighted"),
+        fixed_gate_1600_s7={
+            "opd_vs_" + arm: compare(fixed, "opd", arm) for arm in ("demos", "weighted")
+        },
     )
     dump(dest / "previous-100.json", data)
     print("Previous", totals)

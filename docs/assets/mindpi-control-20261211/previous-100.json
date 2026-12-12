@@ -333,5 +333,37 @@
       3.0
     ],
     "cluster_signflip_p": 0.199462890625
+  },
+  "fixed_gate_1600_s7": {
+    "opd_vs_demos": {
+      "n": 100,
+      "left_successes": 53,
+      "right_successes": 57,
+      "wins": 21,
+      "losses": 25,
+      "delta_pp": -4.0,
+      "mcnemar_p": 0.6587380770236564,
+      "clusters": 20,
+      "cluster_ci95_pp": [
+        -18.0,
+        9.0
+      ],
+      "cluster_signflip_p": 0.674072265625
+    },
+    "opd_vs_weighted": {
+      "n": 100,
+      "left_successes": 53,
+      "right_successes": 50,
+      "wins": 22,
+      "losses": 19,
+      "delta_pp": 3.0,
+      "mcnemar_p": 0.755228657504631,
+      "clusters": 20,
+      "cluster_ci95_pp": [
+        -8.0,
+        14.0
+      ],
+      "cluster_signflip_p": 0.732666015625
+    }
   }
 }
