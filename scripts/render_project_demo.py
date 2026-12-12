@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["pillow>=10", "imageio-ffmpeg>=0.5", "qrcode>=8.0"]
 # ///
-"""Render the silent 75 s LIBERO presentation and its thumbnail from local recordings."""
+"""Render the silent 90 s LIBERO presentation and its thumbnail from local recordings."""
 
 import argparse
 import csv
@@ -76,9 +76,40 @@ with (CHECK / "fresh-250.csv").open() as table:
     FRESH = list(csv.DictReader(table))
 COUNTS = read(CHECK / "counts.json")
 CONTRAST = read(CHECK / "contrasts.json")["opd_vs_demos"]
-STRESS = {row["mode"]: row for row in read(ASSETS / "full-system-4090/stress/stress_summary.json")}
+with (CHECK / "nll500.csv").open() as table:
+    SMALL = list(csv.DictReader(table))
+SMALL_TOTALS = {a: sum(int(r[a]) for r in SMALL) for a in ("warm", "demos", "opd")}
+small_check = read(CHECK / "500m.json")["nll500"]["combined"]
+assert len(SMALL) == small_check["n"] == 100
+assert all(v == small_check[k] for k, v in SMALL_TOTALS.items())
 REPLAYS = read(PILOT / "replays.json")[:2]
-TOTALS = {a: sum(int(r[a]) for r in FRESH) for a in ("warm", "demos", "opd")}
+# One matched rehearsal clip, separate from the two-round poster curve.
+REHEARSAL = ASSETS / "live-demo-rehearsal-20261203-fresh"
+WARM = [
+    r
+    for r in read(ASSETS / "multi-budget-opd/evaluations/warm-22b.json")
+    if r["arm"]["name"] == "forward_kl"
+]
+BEFORE = next(r for r in WARM if r["case"]["trial_id"] == 30)
+DASH = REHEARSAL / "dashboard"
+with (DASH / "events.jsonl").open() as stream:
+    start30 = [
+        r
+        for r in map(json.loads, stream)
+        if r.get("start_id") == 30 and r.get("kind") == "report" and r.get("round") == 1
+    ]
+AFTER = next(r for r in start30 if r.get("phase") == "end")
+PEAR_CLIP = DASH / next(r["url"] for r in start30 if r["type"] == "video").lstrip("/")
+with (REHEARSAL / "receipts/rounds.jsonl").open() as stream:
+    rehearsal = json.loads(next(stream))
+assert rehearsal["pool_demo_states"] == 18 and rehearsal["pool_corrections"] == 6
+assert not BEFORE["success"] and not BEFORE["teacher_calls"] and AFTER["success"]
+with (ASSETS / "full-system-4090/live/rounds.jsonl").open() as stream:
+    ROUNDS = list(map(json.loads, stream))
+assert [r["pool_corrections"] for r in ROUNDS] == [3, 6]
+assert all(r["deployed"] and r["pool_demo_states"] == 18 for r in ROUNDS)
+assert len(WARM) == 20
+TOTALS = {a: sum(int(r[a]) for r in FRESH) for a in ("warm", "demos", "opd", "weighted")}
 assert len(FRESH) == CONTRAST["n"] == 250
 assert (
     TOTALS["demos"] == CONTRAST["right_successes"] and TOTALS["opd"] == CONTRAST["left_successes"]
@@ -134,9 +165,9 @@ def fade_region(im, t, start, y, end, bg=INK, x=0, right=WIDTH):
         im.paste(Image.blend(Image.new("RGB", region.size, bg), region, opacity), (x, y))
 
 
-def decode(ff, path, steps, wrist=False):
+def decode(ff, path, steps, wrist=False, side=256):
     # Preserve every native step exactly. Decode one camera at a time to bound memory.
-    crop = f"crop=256:256:{256 if wrist else 0}:0"
+    crop = f"crop={side}:{side}:{side if wrist else 0}:0"
     proc = subprocess.run(
         [
             ff,
@@ -156,11 +187,11 @@ def decode(ff, path, steps, wrist=False):
         check=True,
         stdout=subprocess.PIPE,
     )
-    stride = 256 * 256 * 3
+    stride = side * side * 3
     if len(proc.stdout) != (steps + 1) * stride:
         raise ValueError(f"Camera length disagrees with run log for {path}")
     return [
-        Image.frombytes("RGB", (256, 256), proc.stdout[i : i + stride])
+        Image.frombytes("RGB", (side, side), proc.stdout[i : i + stride])
         for i in range(0, len(proc.stdout), stride)
     ]
 
@@ -178,7 +209,10 @@ def chapter(im, tag, right, title):
 
 def bookend(ff, n, closing=False):
     # The uninterrupted front view begins and the wrist view ends the film.
-    source = decode(ff, PAIRS / "warmstart/opd.mp4", REPLAYS[1]["native_steps"], wrist=closing)
+    if closing:
+        source = decode(ff, PAIRS / "warmstart/opd.mp4", REPLAYS[1]["native_steps"], wrist=True)
+    else:
+        source = decode(ff, PEAR_CLIP, AFTER["native_steps"], side=512)
     base = canvas()
     text(base, 84, 100, "MIT   /   6.5940     TINYML", 32, 650, SKY)
     if closing:
@@ -203,7 +237,8 @@ def bookend(ff, n, closing=False):
         t = j / FPS
         im = base.copy()
         idx = min(len(source) - 1, (41 if closing else 16) + j)
-        im.paste(fit(source[idx], (960, 1080), 12, 0, 227), (960, 0))
+        roi = (12, 0, 227) if closing else (24, 0, 454)
+        im.paste(fit(source[idx], (960, 1080), *roi), (960, 0))
         rect(im, 84, 174, round(111 * ease(t / 0.7)), 6, SKY)
         fade_region(im, t, 0.12, 390, 620, right=950)
         if not closing:
@@ -230,29 +265,49 @@ def point_out(view, roi, target, j):
     return Image.blend(marked, view, ease((j - 11) / 7))
 
 
-def pair(ff, n, index=None):
+def pair(ff, n, index=None, pear=False):
     warm = index is None
-    if warm:
+    if pear:
+        seed = BEFORE["case"]["trial_id"]
+        title, roi, target = (
+            "Pick up the cream cheese and place it in the basket",
+            (0, 61, 464),
+            (313, 311, 29),
+        )
+        names = ["Two demonstrations", "After six corrections"]
+        outcomes = [BEFORE["success"], AFTER["success"]]
+        steps = [BEFORE["native_steps"], AFTER["native_steps"]]
+        clips = [
+            decode(
+                ff, ASSETS / "multi-budget-opd/demos/22b-nll-warm-val30.mp4", steps[0], side=512
+            ),
+            decode(ff, PEAR_CLIP, steps[1], side=512),
+        ]
+        tag = "PEAR-27B     /     POSTER REHEARSAL"
+        note = "The first gripper closes on air. The updated student lifts the box into the basket."
+    elif warm:
         task, seed = "warmstart", REPLAYS[0]["seed"]
         assert seed == REPLAYS[1]["seed"] and [m["success"] for m in REPLAYS] == [False, True]
         steps = [m["native_steps"] for m in REPLAYS]
         names = ["Two demonstrations", "After two rounds"]
         arms = ("warm", "opd")
-        title, roi = "Same start, different outcome", (0, 33, 224)
+        roi = (0, 33, 224)
         target = (158, 156, 15)
         note = "The first student misses the box. The updated student places it in the basket."
-        tag = "BEFORE AND AFTER     /     CREAM CHEESE"
+        tag = "MINDPI     /     2.2B STUDENT"
+        title = "A new teacher for five LIBERO tasks"
     else:
         task, title, roi, target, note = TASKS[index]
         row = next(r for r in FRESH if r["task"] == task and r["demos"] != r["opd"])
         seed = row["seed"]
         arms = ("demos", "opd")
         steps = [int(row[a + "_steps"]) for a in arms]
-        names = ["Demos only", "Demos + OPD"]
+        names = ["Demos only", "Distributional OPD"]
         tag = f"PAIRED TRIAL     {index + 1:02d} / 05"
-    outcomes = [m["success"] for m in REPLAYS] if warm else [bool(int(row[a])) for a in arms]
+    if not pear:
+        outcomes = [m["success"] for m in REPLAYS] if warm else [bool(int(row[a])) for a in arms]
+        clips = [decode(ff, PAIRS / task / (a + ".mp4"), steps[k]) for k, a in enumerate(arms)]
     assert steps[outcomes.index(True)] < steps[outcomes.index(False)]
-    clips = [decode(ff, PAIRS / task / (a + ".mp4"), steps[k]) for k, a in enumerate(arms)]
     base = canvas()
     chapter(base, tag, f"LIBERO     /     START {seed}     /     STUDENT ONLY", title)
     xcoords = (84, 978)
@@ -274,7 +329,9 @@ def pair(ff, n, index=None):
             base,
             84,
             1013,
-            "MindPI provided more demonstrations and corrections during training.",
+            "PEAR labeled states from failed attempts. Both students act without assistance."
+            if pear
+            else "MindPI provided more demonstrations and corrections during training.",
             34,
             450,
             GRAY,
@@ -305,13 +362,13 @@ def pair(ff, n, index=None):
 
 
 def method(ff, n):
-    clip = decode(ff, PAIRS / "warmstart/opd.mp4", REPLAYS[1]["native_steps"], wrist=True)
+    clip = decode(ff, PEAR_CLIP, AFTER["native_steps"], wrist=True, side=512)
     base = canvas()
-    text(base, 84, 83, "ON-POLICY DISTILLATION   /   OPD", 32, 680, SKY)
+    text(base, 84, 83, "DISTRIBUTIONAL ON-POLICY DISTILLATION   /   OPD", 32, 680, SKY)
     text(base, 81, 207, "How the student learns", 76, 665, limit=940)
     items = [
         ("01", "Find uncertain actions", "Laplace uncertainty flags states in failed trials."),
-        ("02", "Query the MindPI teacher", "Fit the action head to two teacher samples per state."),
+        ("02", "Ask PEAR for corrections", "Fit the action head to two samples per queried state."),
         ("03", "Test before switching", "Require two more successes on 20 matched starts."),
     ]
     for i, (num, title, desc) in enumerate(items):
@@ -325,52 +382,65 @@ def method(ff, n):
     for j in range(n):
         im = base.copy()
         im.paste(
-            fit(clip[round((len(clip) - 1) * j / (n - 1))], (772, 856), 12, 0, 230), (1064, 83)
+            fit(clip[round((len(clip) - 1) * j / (n - 1))], (772, 856), 24, 0, 460), (1064, 83)
         )
         for i, start in enumerate((0.25, 2.8, 5.6)):
             fade_region(im, j / FPS, start, 271 + 218 * i, 468 + 218 * i, right=1030)
         yield im
 
 
-def plot(ff, n, stress=False):
+def plot(ff, n, small=False, pear=False):
     base = canvas(LIGHT)
-    if stress:
-        label = "SYSTEMS TEST     /     RTX 4090"
-        title = "Can training share the control GPU?"
-        sub = "Decisions exceeding the 100 ms deadline"
-        keys = ["unscheduled", "scheduled", "solo"]
-        values = [100 * STRESS[k]["miss_fraction"] for k in keys]
-        names = ["Unscheduled training", "Scheduled training", "Inference alone"]
-        colors = ["#CA5C0B", BLUE, "#737A83"]
-        limit = 50
-        rate = STRESS["scheduled"]["updates_per_hour"] / STRESS["unscheduled"]["updates_per_hour"]
-        takeaway = (
-            f"Scheduling cut misses nearly ninefold and kept {rate:.0%} of training throughput."
-        )
-        foot = "Separate replay test with archived observations and recorded PEAR delays."
-    else:
-        label = "EVALUATION     /     250 FRESH STARTS"
-        title = "The student learned. Did corrections help?"
-        sub = "Unassisted success across five tasks"
+    if pear:
+        label = "PEAR-27B     /     SEPARATE TWO-ROUND STUDY"
+        sub = "Cream cheese into basket   /   Same 20 development starts, no teacher assistance"
+        keys = ["warm", "r1", "opd"]
+        values = [sum(r["success"] for r in WARM)] + [
+            int(r["deployed_30_49"].split("/")[0]) for r in ROUNDS
+        ]
+        title = f"The student solved {values[-1]} of {len(WARM)} starts"
+        names = ["Two demos", "Round 1", "Round 2"]
+        colors = ["#858C94", "#69A5CA", BLUE]
+        limit = 20
+        takeaway = "We kept the original 18 demonstration states and added six corrections."
+        foot = "A separate set of 20 starts determined which student to deploy after each round."
+    elif small:
+        label = "MINDPI     /     500M STUDENT     /     SEPARATE ONE-ROUND STUDY"
+        title = "How should we use 48 new labels?"
+        sub = "Student success on 100 starts across five tasks"
         keys = ["warm", "demos", "opd"]
-        values = [100 * TOTALS[k] / len(FRESH) for k in keys]
-        names = ["Two demos per task", "Demos only", "Demos + OPD"]
+        values = [100 * SMALL_TOTALS[k] / len(SMALL) for k in keys]
+        names = ["Two demos per task", "Extra demo labels", "Distributional OPD"]
         colors = ["#858C94", "#414950", BLUE]
+        limit = 80
+        gain = SMALL_TOTALS["opd"] - SMALL_TOTALS["demos"]
+        takeaway = f"With corrections, the student solved {gain} more starts than with extra demos."
+        foot = "Both updates used 76 initial demonstration states and 48 new labels."
+    else:
+        label = "MINDPI     /     2.2B STUDENT     /     250 FRESH STARTS"
+        title = "How much did the student improve?"
+        sub = "Student success across five tasks without teacher assistance"
+        keys = ["warm", "demos", "opd", "weighted"]
+        values = [100 * TOTALS[k] / len(FRESH) for k in keys]
+        names = ["Two demos per task", "Demos only", "Distributional OPD", "Weighted demos"]
+        colors = ["#858C94", "#414950", BLUE, "#414950"]
         limit = 60
-        lo, hi = CONTRAST["cluster_ci95_pp"]
-        takeaway = "We found no clear advantage over additional demonstrations."
+        takeaway = (
+            f"The student went from {TOTALS['warm']} to {TOTALS['opd']} successes"
+            " with demos and corrections."
+        )
         foot = (
-            f"OPD vs. demos only     {CONTRAST['delta_pp']:+.1f} percentage points"
-            f"      /      95% interval   {lo:+.1f} to {hi:+.1f} points"
-        ).replace("-", "−")
+            "Weighted demos scored highest. "
+            "Only the replay weights differed between demo baselines."
+        )
     text(base, 84, 83, label, 32, 680, BLUE)
     text(base, 81, 207, title, 77, 670, INK, limit=1760)
     text(base, 84, 292, sub, 45, 480, MUTED)
     x0, width = 576, 1050
-    for tick in range(0, limit + 1, 10):
+    for tick in range(0, limit + 1, 5 if pear else 10):
         x = x0 + int(tick / limit * width)
         rect(base, x, 395, 2, 365, "#CCD1D6" if tick else "#555F68")
-        text(base, x, 373, f"{tick}%", 31, 520, MUTED, "m")
+        text(base, x, 373, str(tick) if pear else f"{tick}%", 31, 520, MUTED, "m")
     rect(base, 84, 830, 1752, 2, "#BFC6CD")
     text(base, 84, 919, takeaway, 48, 625, INK, limit=1752)
     text(base, 84, 997, foot, 36, 480, MUTED, limit=1752)
@@ -378,7 +448,7 @@ def plot(ff, n, stress=False):
         im = base.copy()
         t = j / FPS
         for i, (name, v, color) in enumerate(zip(names, values, colors)):
-            y = 427 + 121 * i
+            y = 427 + 121 * i if len(keys) == 3 else 408 + 94 * i
             text(im, 84, y + 47, name, 43, 590, INK, limit=478)
             p = ease((t - 0.21 * i) / 0.81)
             rect(im, x0, y, v / limit * width * p, 58, color)
@@ -386,10 +456,10 @@ def plot(ff, n, stress=False):
                 im,
                 1836,
                 y + 47,
-                f"{v:.1f}%",
+                f"{v}/20" if pear else f"{v:.1f}%",
                 55,
                 665,
-                color if i == keys.index("scheduled" if stress else "opd") else INK,
+                color if keys[i] == "opd" else INK,
                 "r",
             )
             fade_region(im, t, 0.25 + 0.21 * i, y - 10, y + 70, LIGHT, x=1640)
@@ -399,13 +469,15 @@ def plot(ff, n, stress=False):
 
 def budget(ff, n):
     base = canvas()
-    text(base, 84, 85, "MINDPI     /     MATCHED LABEL BUDGET", 32, 680, SKY)
+    text(base, 84, 85, "MINDPI     /     2.2B STUDENT     /     MATCHED LABEL BUDGET", 32, 680, SKY)
     text(base, 81, 226, "How should we spend the next 57 labels?", 79, 665, limit=1755)
-    text(base, 84, 319, "Both training pools share 242 demonstration labels.", 46, 460, GRAY)
+    text(
+        base, 84, 319, "Both students start with the same 242 demonstration labels.", 46, 460, GRAY
+    )
     for k, (arm, extra, color) in enumerate(
         [
             ("Demos only", "57 more demonstration labels", WHITE),
-            ("Demos + OPD", "57 corrections on student states", SKY),
+            ("Distributional OPD", "57 corrections on student states", SKY),
         ]
     ):
         y = 490 + 193 * k
@@ -430,9 +502,11 @@ def budget(ff, n):
 
 def scenes():
     yield 5, bookend
-    yield 7, pair
+    yield 7, lambda ff, n: pair(ff, n, pear=True)
     yield 9, method
-    yield 6, lambda ff, n: plot(ff, n, stress=True)
+    yield 8, lambda ff, n: plot(ff, n, pear=True)
+    yield 7, pair
+    yield 6, lambda ff, n: plot(ff, n, small=True)
     yield 5, budget
     for i in range(len(TASKS)):
         yield 6, lambda ff, n, i=i: pair(ff, n, i)
@@ -494,7 +568,7 @@ def render(ff, output, preview):
             if frames - start != seconds * FPS:
                 raise RuntimeError("Incomplete scene")
         writer.stdin.close()
-        if writer.wait() or frames != 75 * FPS:
+        if writer.wait() or frames != 90 * FPS:
             raise RuntimeError("Incomplete film")
     print(output, frames, "frames")
 
