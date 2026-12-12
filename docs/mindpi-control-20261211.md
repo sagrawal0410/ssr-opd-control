@@ -2,7 +2,7 @@
 
 **The student learned. We did not find a consistent benefit from spending labels on on-policy corrections.** On 250 fresh starts, success rose from **22/250 (8.8%)** after two demos per task to **128/250 (51.2%)** with the poster learning loop. At the same label budget, adding demonstration labels alone yielded **121/250 (48.4%)**. The paired OPD difference was **+2.8 percentage points** (95% interval −5.2 to +10.8, two-sided p = 0.564). Changing only the demo replay weights reversed the ranking.
 
-[Report PDF](assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) · [Vector figure](assets/mindpi-control-20261211/matched.pdf) · [Paired rollouts and step counts](assets/mindpi-control-20261211/fresh-250.csv) · [All contrasts](assets/mindpi-control-20261211/contrasts.json)
+[Watch the 75-second demo](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@4090640bab682ba9d95a87174b8ce9de38e126d6/docs/demo/act-on-the-fly.mp4) · [Presenter guide](demo/README.md) · [Report PDF](assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) · [Vector figure](assets/mindpi-control-20261211/matched.pdf) · [Paired rollouts and step counts](assets/mindpi-control-20261211/fresh-250.csv) · [All contrasts](assets/mindpi-control-20261211/contrasts.json)
 
 ![Success by task and paired differences across 250 fresh layouts](assets/mindpi-control-20261211/matched.png)
 
@@ -167,6 +167,8 @@ We pair outcomes by task and reset seed. Since five tasks use each numeric seed,
 This study used the released [MindPI checkpoint](nonpear-teacher-study.md) as the requested non-PEAR teacher. We did not fine-tune PEAR or run a controlled PEAR versus MindPI comparison. The tasks span LIBERO Object, Spatial and Goal. The original [scheduler, timing, energy and replay-compression measurements](full-system-4090-results.md) use the PEAR configuration. They remain separate from these student-learning results.
 
 ## Reproduction and data files
+
+Run `python3 scripts/reproduce_results.py` from the repository root to recompute the paired tables and chart using the archived outcomes. Run `uv run scripts/run_public_experiment.py` to also fit and score three PEAR action heads on a CPU. The [public experiment](public-experiment.md) measures action prediction on recorded inputs. The closed-loop results here come from the RTX 4090.
 
 The [original learning run](mindpi-poster-20261211.md#reproducing-the-run) and [500M replication](mindpi-replication-20261211.md) supply the teacher archives, student trajectories and initial checkpoints. The 4090 archive of this comparison is under `runs/mindpi-control-20261211`. The original learning run is the sibling directory `mindpi-poster-20261211`. The tables and plots in this directory use no cloud services.
 

@@ -10,7 +10,23 @@ uv run scripts/run_public_experiment.py
 
 The first run installs Python dependencies, including PyTorch. No GPU, credentials, simulator, model downloads or teacher requests are needed. With the repository dependencies already installed, use `python scripts/run_public_experiment.py`. For a short installation check, append `--updates 10 --out results/smoke`.
 
+## Present it live
+
+```bash
+uv run scripts/run_public_experiment.py --present
+```
+
+The terminal first rebuilds the published tables from recorded episodes. Then press **Enter** once per fit. As the optimizer runs, the terminal shows completed CPU updates and prints scores after reloading each trained checkpoint.
+
+1. **Warm start.** Show what the student predicts after two demonstrations.
+2. **More demos.** Add 14 states from a third teacher demonstration.
+3. **Corrections.** Spend those same 14 labels on states visited by the student instead. Read the signed changes in XYZ error and gripper agreement against the more-demos fit.
+
+The presentation and automated modes run the same code. For an offline presentation, run the automated command once with network access to install dependencies, then use `uv run --offline scripts/run_public_experiment.py --present`.
+
 ## What runs
+
+Both modes run [the result reproduction script](../scripts/reproduce_results.py) first. Its `published/` subfolder holds `README.md`, `comparison.svg` and `results.json` for the archived MindPI and PEAR closed-loop studies. These episode counts come from the recorded runs. The laptop performs no new simulations.
 
 The script trains three fresh distributional action heads on [committed SmolVLM2-500M features and PEAR actions](assets/multi-budget-opd/). The inputs come from actual LIBERO rollouts. It calibrates each head on its own training split, fits it for 400 updates, saves it, reloads it and scores it on the same 20 observations.
 
@@ -24,7 +40,7 @@ The two 32-state fits match the number of states and teacher draws. Their additi
 
 ## Reading the output
 
-`results/public-experiment/` contains three portable `.pt` heads and `results.json` with training losses, starts, per-state metrics and means. A run on macOS with PyTorch 2.15.0 produced the following values. Different PyTorch versions and CPU kernels can change the fitted weights.
+`results/public-experiment/` contains three portable `.pt` heads and a separate `results.json` with training losses, starts, per-state metrics, means and signed differences. Use `--out` to keep another run in a different directory. A run on macOS with PyTorch 2.15.0 produced the following values. Different PyTorch versions and CPU kernels can change the fitted weights.
 
 | Head | Mean NLL ↓ | XYZ error ↓ | Gripper agreement ↑ |
 |---|---:|---:|---:|
@@ -36,4 +52,4 @@ The [evaluation pool](assets/handoff-rescue-opd/phase5a/500m-pool-features.pt) p
 
 XYZ error measures the Euclidean distance between the head's predicted motion and each teacher motion, in centimeters. Gripper agreement compares close, hold or open. Both average over valid teacher draws and then states. NLL includes the continuous arm density, so negative values are possible.
 
-**Corrections reduced position error and lost gripper agreement in this run.** Neither metric measures task completion. See the [original closed-loop LIBERO results](assets/multi-budget-opd/README.md) for episode success on starts 30–49. Those evaluations used the original checkpoints. The separate five-task MindPI study uses a different teacher.
+**Corrections reduced position error by 0.85 cm and lowered gripper agreement by 7.5 percentage points in this run.** Neither metric measures task completion. See the [original closed-loop LIBERO results](assets/multi-budget-opd/README.md) for episode success on starts 30–49. Those evaluations used the original checkpoints. The separate five-task MindPI study uses a different teacher.

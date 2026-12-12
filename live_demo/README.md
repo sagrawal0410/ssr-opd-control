@@ -6,6 +6,12 @@ deployed success rate, teacher dependence per round, and recorded rollouts.
 
 **To run it on the real machines, follow [`SETUP_LIVE_RUN.md`](SETUP_LIVE_RUN.md).**
 
+## Replay the recorded poster session
+
+From the repository root run `python3 scripts/present_demo.py`. This opens a read-only local dashboard with the December 3 fresh-layout rehearsal, the original event timing and six LIBERO videos. Choose Practice, Training, Deployment or Final gate to inspect a decision. The timeline starts at 60× and the videos play at 1×. Press Ctrl+C to close the server.
+
+Use `python3 scripts/present_demo.py --check` to verify the recording without opening a browser. See the [presenter guide](../docs/demo/README.md) for the video, narration and live CPU training instructions.
+
 ## Preview it with simulated data
 
 ```bash

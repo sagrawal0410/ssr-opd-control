@@ -10,10 +10,13 @@
 # url = "https://download.pytorch.org/whl/cpu"
 # explicit = true
 # ///
-"""Refit three PEAR / SmolVLM2-500M heads on CPU and score held-out actions offline."""
+"""Rebuild archived results, then fit and score three PEAR / SmolVLM2-500M heads on CPU."""
 
 import argparse
 import json
+import subprocess
+import sys
+from contextlib import nullcontext
 from pathlib import Path
 
 import torch
@@ -29,6 +32,11 @@ POOLS = {
     "warm18": BUDGETS / "warm/500m-forward_kl-features.pt",
     "demos32": BUDGETS / "budget50/500m-off-policy-forward_kl-features.pt",
     "corrections32": BUDGETS / "budget50/500m-on-policy-forward_kl-features.pt",
+}
+STAGES = {
+    "warm18": "Warm start | 18 demonstration states",
+    "demos32": "More demos | 18 original + 14 new demonstration states",
+    "corrections32": "Corrections | 18 original + 14 student states labeled by PEAR",
 }
 EVAL_POOL = ASSETS / "handoff-rescue-opd/phase5a/500m-pool-features.pt"
 TENSORS = ("features", "targets", "valid")
@@ -106,29 +114,62 @@ def score(head, test):
     }
 
 
-def run(out, updates):
+def progress(updates):
+    """Count real optimizer steps only during this single-threaded presentation fit."""
+    from torch.optim.optimizer import register_optimizer_step_post_hook
+
+    completed = 0
+    milestones = {updates * i // 4 for i in range(1, 5)}
+
+    def on_step(optimizer, args, kwargs):
+        nonlocal completed
+        completed += 1
+        if completed in milestones:
+            print(f" {completed}/{updates}", end="\n" if completed == updates else "", flush=True)
+
+    print("  CPU updates", end="", flush=True)
+    return register_optimizer_step_post_hook(on_step)
+
+
+def run(out, updates, present=False):
     pools, test = load_splits()
     out.mkdir(parents=True, exist_ok=True)
+    print("ARCHIVED RESULTS  |  Recomputing tables from recorded episodes", flush=True)
+    replay = Path(__file__).resolve().with_name("reproduce_results.py")
+    subprocess.run([sys.executable, replay, "--out", out / "published"], check=True)
+
     results = {
         "experiment": "LIBERO Object1, PEAR, offline action prediction",
         "encoder": pools["warm18"]["encoder_manifest"]["model_id"],
         "torch": str(torch.__version__), "updates_per_head": updates, "recipe": RECIPE,
         "eval_states": len(test["rows"]), "eval_draws": int(test["valid"].sum()), "arms": {},
     }
-    print("Offline action prediction on 20 recorded states. No simulator or teacher calls.")
-    print("Fit             States  Draws      NLL   XYZ error   Grip match")
-    for name, pool in pools.items():
+    print("\nFRESH CPU FITS  |  PEAR to SmolVLM2-500M  |  Cream cheese into basket")
+    print("Action prediction on 20 held-out states. No simulator or teacher calls.")
+    print("Lower NLL and XYZ error are better. Higher gripper agreement is better.")
+    if not present:
+        print("Fit             States  Draws      NLL   XYZ error   Grip match")
+    for stage, (name, pool) in enumerate(pools.items(), 1):
         n = len(pool["rows"])
         draws = int(pool["valid"].sum())
+        if present:
+            print(f"\n[{stage}/{len(pools)}] {STAGES[name]}")
+            try:
+                input(f"  Press Enter to fit on {draws} teacher draws ")
+            except EOFError:
+                raise SystemExit("Presentation stopped. Omit --present for unattended runs.")
+            if not sys.stdin.isatty():
+                print()
         # Give the original demos twice the total replay weight of the new group.
         weights = None
         if n > 18:
             anchor = torch.arange(n) < 18
             weights = torch.where(anchor, 2.0 / anchor.sum(), 1.0 / (~anchor).sum())
-        head, losses = trainer.train_head(
-            **{k: pool[k] for k in TENSORS}, encoder_manifest=pool["encoder_manifest"],
-            updates=updates, state_weights=weights, **RECIPE,
-        )
+        with progress(updates) if present else nullcontext():
+            head, losses = trainer.train_head(
+                **{k: pool[k] for k in TENSORS}, encoder_manifest=pool["encoder_manifest"],
+                updates=updates, state_weights=weights, **RECIPE,
+            )
         checkpoint = out / f"{name}.pt"
         trainer.save_portable_checkpoint(
             checkpoint, head, pool["encoder_manifest"], label_count=n,
@@ -144,8 +185,20 @@ def run(out, updates):
             minibatch_losses=losses, evaluation=report,
         )
         m = report["mean"]
-        print(f"{name:15} {n:6}  {draws:5} {m['nll']:8.2f}   {m['xyz_error_cm']:5.2f} cm"
-              f"      {m['gripper_agreement']:6.1%}", flush=True)
+        if present:
+            print(f"  NLL {m['nll']:.2f}  |  XYZ error {m['xyz_error_cm']:.2f} cm"
+                  f"  |  Grip match {m['gripper_agreement']:.1%}", flush=True)
+        else:
+            print(f"{name:15} {n:6}  {draws:5} {m['nll']:8.2f}   {m['xyz_error_cm']:5.2f} cm"
+                  f"      {m['gripper_agreement']:6.1%}", flush=True)
+    demo = results["arms"]["demos32"]["evaluation"]["mean"]
+    corr = results["arms"]["corrections32"]["evaluation"]["mean"]
+    xyz = corr["xyz_error_cm"] - demo["xyz_error_cm"]
+    grip = 100 * (corr["gripper_agreement"] - demo["gripper_agreement"])
+    results["corrections_minus_demos"] = {"xyz_error_cm": xyz, "gripper_agreement_pp": grip}
+    print("\nCorrections minus demos  |  32 states and 56 teacher draws each")
+    print(f"XYZ error {xyz:+.2f} cm  |  Grip match {grip:+.1f} percentage points")
+    print("These scores measure action prediction. Archived tables report task success.")
     path = out / "results.json"
     path.write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
     print(f"Saved three checkpoints and {path}")
@@ -155,8 +208,10 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("results/public-experiment"))
     parser.add_argument("--updates", type=int, default=400, help="Optimizer steps per head")
+    parser.add_argument("--present", action="store_true",
+                        help="Pause before each CPU fit and show live optimizer progress")
     args = parser.parse_args()
     if args.updates < 1:
         parser.error("--updates must be positive")
     torch.set_num_threads(1)
-    run(args.out, args.updates)
+    run(args.out, args.updates, present=args.present)

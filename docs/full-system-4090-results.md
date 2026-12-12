@@ -1,5 +1,9 @@
 # Full On-Device System on RTX 4090: Poster Results (`poster-runs-20261202`)
 
+[Watch the 75-second demo](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@4090640bab682ba9d95a87174b8ce9de38e126d6/docs/demo/act-on-the-fly.mp4) · [Present the interactive replay](demo/README.md)
+
+The video uses the scheduling results below. Its deployment example comes from the separate December 3 rehearsal, followed by the December 11 MindPI study.
+
 Execution report for [docs/full-system-4090.md](full-system-4090.md) run on December 2, 2026.
 
 - **On-device control, scheduling, encoding, fitting, and closed-loop gating:** Local RTX 4090 (24 GB, `.venv-smolvla`: PyTorch `2.13.0+cu130`, `transformers 5.22.2`, exact Phase 3–5 runtime).
