@@ -4,7 +4,7 @@ Each pair shows the lowest seed where the two students had different outcomes in
 
 Both [gate-selected students](../../assets/mindpi-control-20261211/policies.json) ran without teacher assistance. `demos.mp4` used demonstrations alone and `opd.mp4` used demonstrations plus MindPI corrections. The original clips show front and wrist views at 20 fps, starting with the initial observation.
 
-| Task | Seed | Demos only | Demos + OPD |
+| Task | Seed | Demos only | Distributional OPD |
 |---|---:|---:|---:|
 | Cream cheese | 10000 | [Success at 128](object1_cream_cheese/demos.mp4) | [Timeout at 280](object1_cream_cheese/opd.mp4) |
 | Alphabet soup | 10002 | [Timeout at 280](object0_soup/demos.mp4) | [Success at 136](object0_soup/opd.mp4) |

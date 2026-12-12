@@ -1,10 +1,10 @@
 # Present Act on the Fly
 
-[Watch the 75-second film](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4) · [Download the MP4](https://raw.githubusercontent.com/sagrawal0410/ssr-opd-control/c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4) · [Results brief](../assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) · [Project home](../../README.md)
+[Watch the 90-second film](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) · [Download the MP4](https://raw.githubusercontent.com/sagrawal0410/ssr-opd-control/9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) · [Results brief](../assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) · [Project home](../../README.md)
 
-[![Play the captioned robot demo](preview.jpg)](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4)
+[![Play the captioned robot demo](preview.jpg)](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4)
 
-The 1080p film is silent for live narration. It opens with the same robot failing and then succeeding in LIBERO, followed by five side-by-side comparisons at a matched label budget. The interactive poster replay below uses a separate PEAR rehearsal.
+The 90-second 1080p film is silent for live narration. It opens with a PEAR-trained student on the cream cheese task, then shows what changed with MindPI across five LIBERO tasks. The interactive replay below uses the PEAR rehearsal.
 
 [Watch the original camera clips](paired/README.md) · [Open the 250 paired results](../assets/mindpi-control-20261211/fresh-250.csv)
 
@@ -38,29 +38,32 @@ Use Ctrl+C in the dashboard terminal to stop playback. If the browser does not o
 | Time | What to say |
 |---|---|
 | 0:00 | Can a robot learn from its mistakes? |
-| 0:05 | Same scene, same box. With two demonstrations the student misses. After two rounds of training, it places the box on its own. |
-| 0:12 | Laplace uncertainty helps us select states from failed attempts. MindPI shows two possible actions. We train a new head and require two extra successes on 20 paired starts before deploying it. |
-| 0:21 | In a separate RTX 4090 replay, scheduling cut deadline misses from 45% to 5% while retaining 90% of training throughput. |
-| 0:27 | Both training pools share 242 demonstration labels. For the remaining 57 we compare extra demonstrations with corrections on student states. |
-| 0:32 | Both lift the cream cheese. The student on the right overshoots, even though it wins more often across all 50 layouts. |
-| 0:38 | Watch the soup can. This time the demos-only gripper closes on air. |
-| 0:44 | The student trained with corrections lifts the dressing. This task shows its largest gain across layouts. |
-| 0:50 | Both lift the bowl. The left student tips it at the rim. |
-| 0:56 | The drawer reverses the result. Demos alone solved 23 starts against 11 for mixed training. |
-| 1:02 | On 250 fresh starts the updated student solved 128, up from 22. Demos alone solved 121. The difference between 128 and 121 is inconclusive. |
-| 1:11 | Scan the code for recordings, results and the CPU experiment. |
+| 0:05 | PEAR trained this student. On start 30, the original student misses the box. After six corrections the student places it in the basket at step 110. |
+| 0:12 | We use uncertainty to choose states from failed attempts. We fit a new head to teacher samples, then require two extra successes on 20 selection starts before switching. |
+| 0:21 | In a separate two-round PEAR study, the student solved 5, then 13, then 17 of 20 development starts. We retained six corrections alongside the original 18 demonstration states. |
+| 0:29 | We switched teachers to test five tasks. Here the 2.2B student learns from both MindPI demonstrations and corrections. |
+| 0:36 | In a separate 500M study, corrections solved 75 of 100 starts against 67 with extra demonstration labels at the same budget. |
+| 0:42 | For the 2.2B comparison, both pools include 242 demonstration states. We spend the remaining 57 labels on extra demonstration states or student-state corrections. |
+| 0:47 | Both lift the cream cheese. The student on the right overshoots, even though it wins more often across all 50 layouts. |
+| 0:53 | Watch the soup can. This time the demos-only gripper closes on air. |
+| 0:59 | The student trained with corrections lifts the dressing. This task shows its largest gain across layouts. |
+| 1:05 | Both lift the bowl. The left student tips it at the rim. |
+| 1:11 | The drawer reverses the result. Demos alone solved 23 starts against 11 for distributional OPD. |
+| 1:17 | On 250 fresh starts the 2.2B student went from 22 successes to 128. Uniform demo replay reached 121 and weighted demos led with 148. |
+| 1:26 | Scan the code for the experiment and results. |
 
 ## What the film shows
 
-- The opening [cream cheese comparison](../assets/mindpi-poster-20261211/replays.json) uses seed 9400. The second student received both demonstrations and corrections. Neither policy called the teacher during evaluation.
-- The [GPU measurements](../assets/full-system-4090/stress/stress_summary.json) use archived observations and replayed PEAR latencies on a desktop RTX 4090.
-- Each of the five [matched examples](paired/README.md) uses the lowest fresh seed on which outcomes differed. The brackets identify the target at reset. Playback speed varies by task. Each pair runs in sync until the first success, then cuts to both actual final frames. The counters show native simulator steps.
-- The [full study](../mindpi-control-20261211.md) reports 50 fresh starts per task, including those where the students agreed. The final chart compares mixed training against uniform demo replay. A separate weighted demo control solved 148 of 250.
+- **PEAR footage.** The comparison uses the [original student](../assets/multi-budget-opd/demos/22b-nll-warm-val30.mp4) and the [first deployed rehearsal head](../assets/live-demo-rehearsal-20261203-fresh/dashboard/videos/trial-30-5.mp4) on the same start. The [rehearsal](../live-demo-rehearsal-20261203.md) recorded a successful placement in 110 native steps. The following wrist view is from that rollout.
+- **PEAR learning curve.** The [two-round poster study](../assets/full-system-4090/live/rounds.jsonl) used starts 10–29 for deployment and 30–49 for development reporting. The latter had prior use. The six corrections are retained training states. Failed demonstrations also consumed teacher calls.
+- **MindPI.** The [cream cheese example](../assets/mindpi-poster-20261211/replays.json) uses start 9400. The [500M comparison](../mindpi-control-20261211.md#separate-500m-check) used different starts and training settings from the 2.2B study.
+- **Five tasks.** Each [matched example](paired/README.md) uses the lowest fresh seed on which outcomes differed. The brackets mark the target at reset. Playback speed varies by task. Each pair runs in sync until the first success, then cuts to both actual final frames. The counters show native simulator steps.
+- **2.2B results.** The [full study](../mindpi-control-20261211.md) covers 50 fresh starts per task, including those where the students agreed. The same demonstration examples produced different outcomes under different replay weights.
 
 ## Rebuild and cite
 
 Regenerate the film with `uv run scripts/render_project_demo.py`. The script writes `results/act-on-the-fly.mp4` using the bundled Source Sans 3 [font](../../live_demo/static/fonts/OFL.txt), Pillow, FFmpeg and qrcode. Add `--preview results/preview.jpg` to export the cover. To paste the video into a LaTeX report using `hyperref`, use the following line.
 
 ```tex
-\href{https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4}{Act on the Fly: 75-second robot demo}
+\href{https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4}{Act on the Fly: 90-second robot demo}
 ```

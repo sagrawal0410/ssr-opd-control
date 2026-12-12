@@ -7,9 +7,9 @@
 Shaurya Agrawal · Suraj Reddy · Humaid Alhuthali<br>
 Massachusetts Institute of Technology · 6.5940 TinyML
 
-[**Watch the 75-second demo**](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4) &nbsp; · &nbsp; [Results PDF](docs/assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) &nbsp; · &nbsp; [Documentation](docs/README.md) &nbsp; · &nbsp; [Poster figures](docs/poster/README.md)
+[**Watch the 90-second demo**](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) &nbsp; · &nbsp; [Results PDF](docs/assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) &nbsp; · &nbsp; [Documentation](docs/README.md) &nbsp; · &nbsp; [Poster figures](docs/poster/README.md)
 
-[![Student placing the cream cheese box into a basket in LIBERO, scene and wrist views](docs/demo/rollout.gif)](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4)
+[![Student placing the cream cheese box into a basket in LIBERO, scene and wrist views](docs/demo/rollout.gif)](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4)
 
 *One policy, two cameras. The deployed student completes the LIBERO task without teacher calls.*
 
@@ -33,7 +33,7 @@ This command **rebuilds the published tables and chart** from recorded episodes,
 | Live training with a pause before each fit | `uv run scripts/run_public_experiment.py --present` |
 | Results and plots only, standard library | `python3 scripts/reproduce_results.py` |
 
-[Experiment guide](docs/public-experiment.md) · [Presenter notes](docs/demo/README.md) · [Download video](https://raw.githubusercontent.com/sagrawal0410/ssr-opd-control/c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4) · [All scripts](scripts/README.md)
+[Experiment guide](docs/public-experiment.md) · [Presenter notes](docs/demo/README.md) · [Download video](https://raw.githubusercontent.com/sagrawal0410/ssr-opd-control/9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) · [All scripts](scripts/README.md)
 
 ## How it works
 

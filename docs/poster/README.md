@@ -1,6 +1,6 @@
 # Poster figures
 
-[Results and interpretation](../full-system-4090-results.md) · [Watch the robot](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4) · [Source measurements](../assets/full-system-4090/)
+[Results and interpretation](../full-system-4090-results.md) · [Watch the robot](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) · [Source measurements](../assets/full-system-4090/)
 
 The poster covers the PEAR system. The [MindPI follow-up](../mindpi-control-20261211.md) uses a different teacher and five tasks.
 

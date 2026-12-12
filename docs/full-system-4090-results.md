@@ -1,8 +1,8 @@
 # Full On-Device System on RTX 4090: Poster Results (`poster-runs-20261202`)
 
-[Watch the 75-second demo](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@c990d59be4ac7288456ff8d7177b97f83fba7fe8/docs/demo/act-on-the-fly.mp4) · [Present the interactive replay](demo/README.md)
+[Watch the 90-second demo](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) · [Present the interactive replay](demo/README.md)
 
-The film uses the scheduling measurements below. Its student rollouts come from the [five-task MindPI study](mindpi-control-20261211.md). The interactive replay uses the separate December 3 PEAR rehearsal.
+The film shows the two-round PEAR curve below alongside the [December 3 rehearsal](live-demo-rehearsal-20261203.md) and the [five-task MindPI study](mindpi-control-20261211.md). The rehearsal and learning curve come from separate runs.
 
 Execution report for [docs/full-system-4090.md](full-system-4090.md) run on December 2, 2026.
 
