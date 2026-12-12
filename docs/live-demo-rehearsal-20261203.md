@@ -1,100 +1,32 @@
-# Live Demo Rehearsal Report (2026-12-03, RTX 4090 + MIT ORCD L40S)
+# Live poster rehearsal on fresh LIBERO starts
 
-Full 120-minute end-to-end rehearsal of `live_demo/SETUP_LIVE_RUN.md` running the real SmolVLM2-2.2B continual-OPD student + LIBERO Object1 simulator on a local **RTX 4090 (24 GB)** and asynchronous **PEAR-27B-NVFP4** teacher calls (`vLLM 0.28.0` + Marlin patch, `OPD_MAX_MODEL_LEN=12288`, `OPD_IMAGE_LIMIT=4`, `OPD_MAX_NUM_SEQS=3`, `OPD_GPU_MEMORY_UTILIZATION=0.90`) on a free **MIT ORCD L40S (45 GB)** Slurm job (`31465477`, `node3505`).
+**December 3, 2026 · LIBERO Object1 · SmolVLM2-2.2B on RTX 4090 · PEAR-27B on L40S**
 
-## Offline Replay
-
-The complete event log and all 9 uploaded MP4 rollouts are saved under `docs/assets/live-demo-rehearsal-20261203/dashboard/` (without any auth token) so the finished run can be replayed locally in any browser:
+The [interactive demo](demo/README.md) replays the 50-minute session with 200 additional practice layouts (1000–1199). Run the following from the repository root with Python 3.11 or newer.
 
 ```bash
-python3 live_demo/server.py --data docs/assets/live-demo-rehearsal-20261203/dashboard --port 8765
-# open http://127.0.0.1:8765/
-python3 live_demo/check_feed.py --file docs/assets/live-demo-rehearsal-20261203/dashboard/events.jsonl
+python3 scripts/present_demo.py --check
+python3 scripts/present_demo.py
 ```
 
----
+The read-only browser session includes six robot videos and 3,989 events between the recorded start and end. The [full event stream](assets/live-demo-rehearsal-20261203-fresh/dashboard/events.jsonl) includes 4,264 events with setup and shutdown telemetry. To collect new episodes, follow the [hardware guide](../live_demo/SETUP_LIVE_RUN.md).
 
-## §6.2 Pass Criteria Scorecard
+## What the deployment gate selected
 
-| Check | Target (`SETUP_LIVE_RUN.md` §6.2) | Measured Result (2026-12-03) | Status |
-|---|---|---|---|
-| `check_feed.py` | 0 ERROR during the whole run | **0 error(s), 3 warning(s)** across 6,509+ events (all 3 warnings explained below) | PASS |
-| Model inference latency | p99 ≤ 100 ms with practice + gate; if not, set `max_evals = 2` | `max_evals=3` spiked concurrent p95-of-p99 to `180.7 ms` (`81.7% ≤ 100 ms`); after switching to **`max_evals=2`**, full-run **18,460 inferences achieved 92.41% ≤ 100 ms** (median 5 s `p50 = 77.51 ms`, `p99 = 78.29 ms`) | PASS (with `max_evals=2`) |
-| `warm18` baseline & practice | Gate `10–29` = `5/20`; `TRAIN 2–9` deterministic | P0 `warm18` on `10–29` = `5/20` (exact); `TRAIN 2–9` practice = `3/8` (`127` macros, `16/127 = 12.6%` Laplace flagged unsure) | PASS |
-| Round 1 wall time & deploy | Complete ≤ 35 min; plausible deploy decision | **20.6 min (`1,237.2 s`)**; deployed **`R1 fresh_u400_s7`** at **`11/20`** (`+7/−1`, one-sided McNemar `p = 0.0352`, `swap = 0.18 ms`) vs `fresh_u1600_s7` (`9/20`, `p = 0.1445`); held-out `30–49` hit **`14/20` (`70%`)** → **`10/40 → 25/40 (62.5%)`** | PASS |
-| PEAR label latency (L40S) | Record p50; corrections ≤ 10 min | Pre-run §3.4 probe: **`71.48 s`** (2 draws, `status: 200`, `accepted: 1`); in-loop label calls (`n=3`): **`p50 = 98.71 s`** (`61.44–107.85 s`); async demo turns (`n=27`): **`p50 = 44.57 s`** (`8.96–171.09 s`); `33` teacher calls, **`0` failed** | PASS |
-| Videos | Newest rollout plays and seeks in browser | **9 real H.264 MP4s** (`18 MB` total: 8 practice starts + R1 report start `30`) uploaded and playable via Range serving | PASS |
-| Crash & restart recovery | `kill <loop pid>` + `--resume`; `student_side.sh stop/start` (no `--fresh`) | Both passed cleanly: `server.py` restarted and replayed all `3,788` events (`epoch: 0781cefb6b9a`); `live_loop.py --resume` passed preflight and continued cleanly | PASS |
-| Disk growth | Measure `du -sh` growth/hr | Without pruning, `archive_observations: true` + `practice_continuous: true` grew **`~39 GB/hr`** (`25 GB` in ~40 min); fixed in `live_loop.py` via `archive_observations = (kind == "practice")` + `practice_keep_batches: 3` | CAUGHT & FIXED |
-| Session end | `run_end` arrives and clock stops at `2:00:xx` | `run_end` emitted at `120.0 min` (`seq: 5734`, `rounds: 9`, `deployed: "R1 fresh_u400_s7"`); no orphaned processes; dashboard stayed up for replay | PASS |
+| Stage | Gate starts 10–29 | Report starts 30–49 | Head in control |
+|---|---:|---:|---|
+| Initial student | 5/20 | 5/20 | `warm18` |
+| Round 1 | 15/20 | 16/20 | `fresh_u1600_s7` |
+| Round 6 | 15/20 | 16/20 | Round 1 head retained |
 
----
+The dashboard combines gate and report counts, giving **10/40 → 31/40**. Only the gate starts determine deployment. The report starts have prior development use. The 200 extra layouts were for practice, and repeated practice episodes can share a layout.
 
-## Round-by-Round Summary (`receipts/rounds.jsonl`)
+- **Round 1.** The student solved one of eight initial practice episodes. PEAR supplied six corrections alongside 18 demonstration states. The two candidates solved 10 and 15 of the 20 gate starts. The winning head gained 11 and lost one relative to the initial head. The round took 13 minutes.
+- **Round 6.** PEAR completed a demonstration on layout 1002 in 142 native steps, adding ten states. The new 34-state pool produced two candidates scoring 3/20 and 0/20. Neither cleared the gate. The dashboard retained the previous report count without another evaluation.
+- **Session.** The loop ended after four consecutive steady rounds. It recorded 384 practice episodes, including 19 successes in the last 20, and 42 teacher calls with no failed calls. Of 5,315 student inferences, 95.9% finished within 100 ms.
 
-| Round | Wall Time | Practice (`2–9`) | Tier Request / Action | Pool (`demo + corr`, share) | Gate (`10–29`) | Report (`30–49`) | Deployed |
-|---:|---:|---|---|---|---:|---:|---|
-| 0 (warm18) | — | `3/8` (`12.6%` unsure) | baseline | `18` (`18 + 0`, `100.0%`) | `5/20` | `5/20` | `warm18` (`10/40`) |
-| 1 | `1,237.2 s` (`20.6 m`) | `3/8` (`127` macros) | 3 demos req (1 started: `train 9`); 3 labels accepted | `21` (`18 + 3`, `85.7%`) | **`11/20`** (`p=0.0352`) | **`14/20`** | **`R1 fresh_u400_s7` (`25/40`)** |
-| 2 | `163.1 s` | `3/8` (`734` macros, `0.14%` unsure) | `r1-demo-train9` finished (`11` turns, `episode_time_limit`, `success: false`); 2 labels exited 1 (laptop sleep dropped tunnel) | `21` (`18 + 3`, `85.7%`) | skipped | — | no |
-| 3–5 | `~3.0 s` each | `3/8` | 0 new labels (see Bug 1 below) | `21` (`18 + 3`, `85.7%`) | skipped | — | no |
-| 6 | `260.2 s` | `3/8` | 1 async demo started (`train 7`); 0 labels | `21` (`18 + 3`, `85.7%`) | skipped | — | no |
-| 7–8 | `~3.1 s` each | `3/8` | `r6-demo-train7` running on L40S; 0 labels | `21` (`18 + 3`, `85.7%`) | skipped | — | no |
-| 9 | `3.0 s` | `3/8` | `r6-demo-train7` finished (`16` turns, `280` steps, `native_horizon`, `success: false`) | `21` (`18 + 3`, `85.7%`) | skipped | — | no |
+[Session checks](assets/live-demo-rehearsal-20261203-fresh/receipts/check_feed.txt) · [Round log](assets/live-demo-rehearsal-20261203-fresh/receipts/rounds.jsonl) · [Round 1 gate](assets/live-demo-rehearsal-20261203-fresh/receipts/r1_gate.json) · [Round 6 gate](assets/live-demo-rehearsal-20261203-fresh/receipts/r6_gate.json) · [Configuration](assets/live-demo-rehearsal-20261203-fresh/receipts/live_config.json)
 
----
+## Earlier sessions
 
-## Bugs & Operational Issues Found (and Fixes Applied)
-
-1. **Failed correction jobs were recorded in `state["labelled"]` (`live_demo/live_loop.py`) — FIXED:**
-   - During Round 2, laptop sleep dropped the Mac-mediated SSH tunnel to ORCD, causing `corr0` (`train8/turn-004`) and `corr1` (`train6/turn-007`) to exit `1`.
-   - `live_loop.py` unconditionally appended all attempted `(head, trial_id, turn)` entries to `self.st["labelled"]`, preventing Round 3 from retrying them and causing Rounds 3–8 to skip training with `"no new labels"`.
-   - **Fix committed:** `run_labels()` now returns `(outs, succeeded_turns)` and only marks turns whose correction subprocess exited `0` and produced `forward_kl/features.pt`.
-2. **Unbounded disk growth (`~39 GB/hr`) & `archive_observations` template footgun (`live_demo/live_loop.py`) — FIXED:**
-   - `simple_student_corrections.py` requires `"archive_observations": true` on practice rollouts, while sharing one `eval-template.json` caused gate/report runs and continuous practice batches to write ~25 GB in 40 minutes.
-   - **Fix committed:** `evaluate()` now sets `p["archive_observations"] = (kind == "practice")`, and `practice_loop()` auto-prunes superseded `practice/b*` folders via `practice_keep_batches: 3` (pinning the active batch during `tier`/`run_labels` and using monotonic max batch numbering across `--resume`).
-3. **`max_evals = 3` inference p99 spike — FIXED:**
-   - Three concurrent evaluators on the 4090 pushed p95-of-p99 to `180.7 ms`. Default in `live_loop.py` and `live_config.example.json` is now **`max_evals = 2`** (which held `92.41% ≤ 100 ms`).
-4. **L40S demo wall-clock cap (`demo-template.json`) — DOCUMENTED:**
-   - The 12-02 B200 template's `episode_wall_seconds: 1100` cut off `r1-demo-train9` after 11 turns (`stop_reason: "episode_time_limit"`). `SETUP_LIVE_RUN.md` now recommends `episode_wall_seconds: 2400` / `wall_seconds: 2700` on L40S.
-5. **Candidate Training Loss chart broke on real negative Gaussian NLL losses (`live_demo/static/app.js`) — FIXED:**
-   - Real `fit_arm.py` forward-KL / Gaussian NLL training losses are negative (`-2.49 → -9.52`), whereas `mock_feed.py` and `fake_steps.py` used positive synthetic losses (`+1.4 → +0.26`).
-   - `renderLoss()` called `niceStep(maxLoss / 3)` where `Math.log10(negative)` produced `NaN`, wiping out the y-axis and both SVG paths.
-   - **Fix committed:** guarded `niceStep`/`niceMax` against non-positive inputs and updated `renderLoss()` to auto-scale `[ymin, ymax]` cleanly for negative and mixed-sign loss ranges while keeping the `0`-anchored axis for non-negative losses.
-6. **Session-day ops checklist (`SETUP_LIVE_RUN.md`):**
-   - Sync the 4090 system clock with NTP (`sudo timedatectl set-ntp true`; during rehearsal `opd-pc` lagged ORCD by `+389 s`).
-   - Run `live_demo/tunnel.sh` directly from the 4090 (not through a sleeping laptop) and launch the free MIT ORCD L40S teacher with `live_demo/orcd_l40s_pear.sbatch`.
-
-## Saved Receipts
-
-- `docs/assets/live-demo-rehearsal-20261203/dashboard/events.jsonl` — complete event stream (`6,702` events, `run_end` at `seq: 5734`)
-- `docs/assets/live-demo-rehearsal-20261203/dashboard/epoch.txt` — dashboard session epoch (`0781cefb6b9a`)
-- `docs/assets/live-demo-rehearsal-20261203/dashboard/videos/` — all 9 recorded H.264 MP4 rollouts (`18 MB`)
-- `docs/assets/live-demo-rehearsal-20261203/receipts/rounds.jsonl` — per-round ledger (R1–R9)
-- `docs/assets/live-demo-rehearsal-20261203/receipts/state.json` — final `live_loop.py` state
-- `docs/assets/live-demo-rehearsal-20261203/receipts/r1_{gate,requests,requests_fixed,pool}.json` — Round 1 tiering, pool merge, and McNemar gate receipts
-- `docs/assets/live-demo-rehearsal-20261203/receipts/live_config.json` — exact config used during the rehearsal
-- `docs/assets/live-demo-rehearsal-20261203/receipts/check_feed.txt` — final `check_feed.py` verification (`0 error(s), 3 warning(s)`)
-
----
-
-## Follow-Up Post-Fix Fresh-Starts Rehearsal (`7fff499` / `1a33941`, `10/40 → 31/40`)
-
-After applying all fixes above plus `1a33941` (200 fresh LIBERO layouts `1000–1199`, `demo_native_steps: 336`, `practice_batch_size: 8`, `demo_retry_same_start: false`), `0bf59eb` (`tier_requests.py` `tau_corr_remaining` + steady-state defaults), and `7fff499` (`LiberoEnv.TRIALS_PER_TASK` fix in `robot_sim.py`), we ran a clean unattended session over a direct `opd-pc ↔ MIT ORCD node3007` tunnel (`31497543`, `mit_normal_gpu`, L40S).
-
-### Offline Replay (`9.8 MB`, `0 error(s), 0 warning(s)`)
-
-```bash
-python3 live_demo/server.py --data docs/assets/live-demo-rehearsal-20261203-fresh/dashboard --port 8766
-# open http://127.0.0.1:8766/
-python3 live_demo/check_feed.py --file docs/assets/live-demo-rehearsal-20261203-fresh/dashboard/events.jsonl --strict
-```
-
-### Summary Metrics
-
-- **`check_feed.py --strict`:** **`0 error(s), 0 warning(s)`** across `4,264` events (`50.1 min`, ended naturally via steady state: *"steady state held for 4 rounds in a row"*).
-- **Round 1 (`13.0 min`, `782.4 s`):** `warm18` solved `1/8` on unseen `1000+` layouts → `6` live L40S Tier C labels (`pool = 24`: `18` demos + `6` corrections, `demo_share = 75.0%`) → deployed **`R1 fresh_u1600_s7`** at **`15/20 (75%)` VAL `10–29`** (`+11/−1`, one-sided McNemar `p = 0.0032`, beating `fresh_u400_s7` at `10/20`) + **`16/20 (80%)` held-out `30–49`** → **`10/40 (25.0%) → 31/40 (77.5%)`**.
-- **Unseen fresh-layout generalization (`1000–1199`):** Practice jumped **`1/8 → 8/8` (`100%`)**, then `7/8`, `7/8`, `7/8`, `8/8` across **`384` practice episodes (`last 20: 19 solved = 95%`)**; flagged unsure dropped to `4.3%`.
-- **Live L40S fresh-layout demo & deploy gate (Round 6):** L40S PEAR solved **`r4-demo-train1002`** (`native_success`, `clean: true`, `+10` demo states, `142` steps). Round 6 encoded it (`pool = 34`, `82.4%` demos) and trained 2 more candidates (`4` loss curves on UI); both regressed (`3/20`, `0/20` vs `15/20`) and **the deploy gate cleanly blocked both**, keeping `31/40` live.
-- **Latency, teacher & disk:** `5,315` inferences (**`95.9% ≤ 100 ms`**), `42` L40S teacher calls (**`0` failed**), `6` uploaded MP4 rollouts (`8.9 MB`), total run disk only **`770 MB`** (`practice_keep_batches: 3` pruning active; `49 GB` free on `opd-pc`).
-
+The [initial 120-minute rehearsal](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/live-demo-rehearsal-20261203.md) used different practice starts. It exposed issues with failed-label retries, disk growth, concurrent evaluation and the display of negative losses. Its [nine videos and measurements](https://github.com/sagrawal0410/ssr-opd-control/tree/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/live-demo-rehearsal-20261203) are archived separately. The [December 2 poster experiment](full-system-4090-results.md) used a B200 for PEAR and had a separate learning curve.

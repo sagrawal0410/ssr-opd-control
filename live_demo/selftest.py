@@ -33,7 +33,8 @@ def free_port() -> int:
 
 def tiny_mp4(path: Path) -> Path:
     """Any small mp4 from the repo, else a few bytes (the upload path is what is being tested)."""
-    for cand in sorted((ROOT / "docs" / "assets").glob("*.mp4")):
+    videos = ROOT / "docs/assets/live-demo-rehearsal-20261203-fresh/dashboard/videos"
+    for cand in sorted(videos.glob("*.mp4")):
         if cand.stat().st_size < 5_000_000:
             return cand
     path.write_bytes(b"\x00\x00\x00\x18ftypmp42" + b"\x00" * 64)

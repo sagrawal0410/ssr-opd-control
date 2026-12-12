@@ -74,7 +74,8 @@ def evaluate(a):
     plan, out = load(a["plan"]), Path(a["output"])
     out.mkdir(parents=True, exist_ok=False)
     save(out / "plan.json", plan)
-    clips = sorted((Path(__file__).resolve().parent.parent / "docs" / "assets").glob("*.mp4"))
+    assets = Path(__file__).resolve().parent.parent / "docs/assets"
+    clips = sorted(assets.glob("live-demo-rehearsal-20261203-fresh/dashboard/videos/*.mp4"))
     results = []
     for arm in plan["arms"]:
         p = p_success(arm["checkpoint"])

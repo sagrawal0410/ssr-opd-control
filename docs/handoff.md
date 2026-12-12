@@ -203,7 +203,7 @@ teacher query limits and single-owner dispatch are unchanged. The empty-close
 event is immediate, not an additional persistent latch; later HOLD actions do not
 re-emit it. PEAR still chooses any recovery action.
 
-An [archived-data regression](assets/pear-empty-close-risk-regression-summary.json)
+An [archived-data regression](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/pear-empty-close-risk-regression-summary.json)
 on all 55 frozen500 TRAIN0/1/3 observations reproduced the prior 20 support flags
 exactly. The sole additional cue occurred before TRAIN1 turn6/native step64,
 after a confirmed CLOSE left a 0.4 cm gap: nine decisions before its first support

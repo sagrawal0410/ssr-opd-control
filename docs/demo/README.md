@@ -2,6 +2,8 @@
 
 [Watch the 75-second film](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@4090640bab682ba9d95a87174b8ce9de38e126d6/docs/demo/act-on-the-fly.mp4) · [Download the MP4](https://raw.githubusercontent.com/sagrawal0410/ssr-opd-control/4090640bab682ba9d95a87174b8ce9de38e126d6/docs/demo/act-on-the-fly.mp4) · [Results brief](../assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) · [Project home](../../README.md)
 
+[![Play the captioned robot demo](preview.jpg)](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@4090640bab682ba9d95a87174b8ce9de38e126d6/docs/demo/act-on-the-fly.mp4)
+
 The film has on-screen captions and no audio track, so you can narrate it at a poster session. All robot footage is from LIBERO simulation. The PEAR rehearsal, the scheduling replay and the MindPI study are distinct experiments.
 
 ## Before the session

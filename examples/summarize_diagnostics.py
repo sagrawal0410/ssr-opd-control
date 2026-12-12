@@ -1,4 +1,4 @@
-"""Rebuild the checked-in diagnostic report from completed local experiment outputs."""
+"""Build a diagnostic report from completed local experiment outputs."""
 # Long lines in this file are embedded Markdown paragraphs and table headers.
 # ruff: noqa: E501
 
@@ -108,7 +108,7 @@ uv run ssr-opd train --config configs/reach.json --output runs/reach
 uv run python examples/summarize_diagnostics.py --comparison runs/verified-comparison --reach runs/reach
 ```
 
-Fresh output directories are required. To connect the actual teacher and simulator, follow [PEAR integration](pear-integration.md). Real-model results, VLM-backbone validation and device benchmarks remain to be run on the GPU environment. Compute scheduling remains assigned to the separate owner.
+Use fresh output directories for these diagnostics. For PEAR, LIBERO and GPU benchmarks, see the [RTX 4090 run guide](https://github.com/sagrawal0410/ssr-opd-control/blob/main/docs/full-system-4090.md) and [measured results](https://github.com/sagrawal0410/ssr-opd-control/blob/main/docs/full-system-4090-results.md).
 """
     )
     (args.output / "results.md").write_text(report)

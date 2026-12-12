@@ -82,7 +82,7 @@
 | ORCD `Job 4` | `warm18` + all rescue (`TRAIN3`) | 1 (`235` st) | 31 | `2/20` | `3/20` | `5/40` (12.5%) | reference for filter |
 | ORCD `Job 4` | **`warm18` + filtered rescue (`TRAIN3`)** | 1 | 26 | `5/20` | **`8/20`** | **`13/40` (32.5%)** | **`+10/-2` vs unfiltered ($p = 0.0386$)**; `+9/-6` vs `warm18` ($p = 0.607$) |
 | ORCD `Job 4` | `demos32` + filtered rescue (`TRAIN3`) | 1 | 40 | `2/20` | `0/20` | `2/40` (5.0%) | regressed vs `demos32` |
-| ORCD `Job 4` | `warm18` + rescue + Shaurya `nll_lepig` | 1 | 31 | `1/20` | `0/20` | `1/40` (2.5%) | `+0/-9` vs `warm18` ($p = 0.0039$) |
+| ORCD `Job 4` | `warm18` + rescue + `nll_lepig` | 1 | 31 | `1/20` | `0/20` | `1/40` (2.5%) | `+0/-9` vs `warm18` ($p = 0.0039$) |
 | ORCD `Job 6` | `0_warm18` (Round 0) | 0 | 18 | `4/20` | `5/20` | `9/40` (22.5%) | reference |
 | ORCD `Job 6` | **`1_online_r1_33st`** (+R1 `TRAIN3` rescue) | 1 (`232` st) | 33 | **`8/20`** | `5/20` | **`13/40` (32.5%)** | `+10/-6` vs `0_warm18` ($p = 0.455$); also solved `2/4 vs 0/4` on `TRAIN6–9` |
 | ORCD `Job 6` | `2_online_r2_48st` (+R2 `TRAIN6` rescue) | 2 (`243` st) | 48 | `0/20` | `1/20` | `1/40` (2.5%) | **`+0/-8` vs `0_warm18` ($p = 0.0078$)** — Round-2 continual collapse |
@@ -107,11 +107,11 @@
 | `Job 2` (`Object2`) | 2nd-task transfer (`1` clean PEAR demo, `14` st) | `22b-mse` / `22b-nll` on `Object2 30–49` | `0/20` / `0/20` | — | — | PEAR solved only `1/6` training starts on `Object2` (insufficient demo coverage) |
 | `Job 13` (`Object0`) | 2nd-task `Object0` PEAR demo collection (`train0–4`) | `Qwen3.8-27B-PEAR-NVFP4` on L40S (`task_id=0`) | — | — | `1/5` clean (`train3`, `125` st) | Confirms teacher trajectory-collection bottleneck generalizes beyond `Object1` (`1/6` on `Object2`, `1/5` on `Object0`) |
 
-### Table 3C: End-to-End Validation Through Humaid's PR #1 Evaluation Harness (`Job 14`, `evaluation/`)
+### Table 3C: End-to-End Validation Through the PR #1 Evaluation Harness (`Job 14`, `evaluation/`)
 
-Ran Humaid's unmodified PR #1 evaluation suite (`18/18` unit tests passing in `0.79 s`, `evaluation/experiment.py` + `evaluation/analyze.py`, `pear_waypoint`, `Object1` `val 10–14` + `test 30–49`) bridged to our real `.venv-cu130` `SmolVLM2-2.2B` CUDA student on ORCD L40S:
+We ran the unmodified PR #1 evaluation suite (`18/18` unit tests passing in `0.79 s`, `evaluation/experiment.py` + `evaluation/analyze.py`, `pear_waypoint`, `Object1` `val 10–14` + `test 30–49`) bridged to our real `.venv-cu130` `SmolVLM2-2.2B` CUDA student on ORCD L40S:
 
-| Condition (Humaid `outcomes-and-compute.csv`) | `test 30–49` Success | Median Episode Wall Time | Student Commands | Median Action Latency *(incl. PNG HTTP IPC)* |
+| Condition (`outcomes-and-compute.csv`) | `test 30–49` Success | Median Episode Wall Time | Student Commands | Median Action Latency *(incl. PNG HTTP IPC)* |
 |---|---:|---:|---:|---:|
 | `warm18-nll` (`18` labels) | `8/20` (40%) | `9.12 s` | 323 | `259.3 ms` |
 | **`demos32-nll` (`32` labels)** | **`14/20` (70%)** | **`4.39 s`** *(>2× faster)* | 285 | `260.8 ms` |
@@ -121,15 +121,15 @@ Ran Humaid's unmodified PR #1 evaluation suite (`18/18` unit tests passing in `0
 
 ---
 
-## Pillar 4 — Mechanistic Diagnosis & Shaurya `R1–R7` Systems Summary
+## Pillar 4 — Mechanistic Diagnosis & `R1–R7` Systems Summary
 
 1. **Physical failure localization (4090 `Phase 3` + `Phase 5B`):**
    - Once the `2.2B` student lifts the cream cheese, task completion is **`94–100%`** (`demos32: 16/17`, `demos53: 3/3`, `opd53: 2/2`).
    - Failure is almost entirely a **`2–4 cm` pre-grasp XY drift before `first_close`**: `demos32` (`2.63 cm` XY gap, `29/40` sustained lift) vs `warm18` (`3.82 cm`, `14/40` lift) vs `opd32` (`6.1 cm` median XY gap) vs `opd53` (`7.0 cm`).
 2. **Closed-loop vs open-loop gap (`R1` + `7301a18` parent-preservation & nullspace protection):**
    - In `R1` (`gate_check.py`), open-loop fresh-label NLL had **`Spearman ρ = 0.14`** with closed-loop native Δ, missed 4 native regressions (`baseline`, `no_replay`, `per_label16`, `per_label4`), and false-alarmed on both improvements.
-   - In Codex's bounded parent-preservation test (`7301a18`), exact parent-KL anchoring reduced open-loop XYZ drift on all 28 successful-parent states to **`0.117 cm` mean (`0.375 cm` max)** with zero gripper switches — gaining 3 new TRAIN starts (`6, 7, 8`) yet **still losing 2/3 parent starts (`2, 3`)** under closed-loop visual feedback.
-   - In Codex's exact nullspace output-protection probe (`7301a18`), freezing the MLP bodies and projecting residuals strictly onto the exact nullspace of all 28 successful-parent hidden vectors reduced opening XYZ command drift to **`2.61 × 10⁻⁷ cm`** (`3.58 × 10⁻⁷` max normalized diff!) — yet by native step `21`, **69 pixels** (2 agent + 67 wrist) differed by 1 intensity level → VLM semantic features shifted `0.07434` → by steps `50–65` XYZ diverged `0.955 cm` → **still lost `TRAIN2` and `TRAIN3` (`1/8` vs `3/8` parent)**. Static open-loop preservation cannot guarantee closed-loop trajectory preservation under visual feedback.
+   - In the bounded parent-preservation test (`7301a18`), exact parent-KL anchoring reduced open-loop XYZ drift on all 28 successful-parent states to **`0.117 cm` mean (`0.375 cm` max)** with zero gripper switches — gaining 3 new TRAIN starts (`6, 7, 8`) yet **still losing 2/3 parent starts (`2, 3`)** under closed-loop visual feedback.
+   - In the exact nullspace output-protection probe (`7301a18`), freezing the MLP bodies and projecting residuals strictly onto the exact nullspace of all 28 successful-parent hidden vectors reduced opening XYZ command drift to **`2.61 × 10⁻⁷ cm`** (`3.58 × 10⁻⁷` max normalized diff!) — yet by native step `21`, **69 pixels** (2 agent + 67 wrist) differed by 1 intensity level → VLM semantic features shifted `0.07434` → by steps `50–65` XYZ diverged `0.955 cm` → **still lost `TRAIN2` and `TRAIN3` (`1/8` vs `3/8` parent)**. Static open-loop preservation cannot guarantee closed-loop trajectory preservation under visual feedback.
 3. **Complete `R1–R7` runbook outcomes (committed in `b2adc3a` at `docs/orcd-runbook-r1-r7-results.md`):**
    - `R1`: Open-loop deploy gate **UNSAFE** (`ρ = 0.14`) → requires closed-loop rollout check.
    - `R2`: Update count non-monotonic (`40→1600`); matched warm-only controls essential (`400` full-batch `17/40` > `1600` `6/40`).
@@ -141,17 +141,11 @@ Ran Humaid's unmodified PR #1 evaluation suite (`18/18` unit tests passing in `0
 
 ---
 
-## Ready-to-Use Poster Figures & Presentation Videos (Already on `origin/main`)
+## Figures, robot videos and measurements
 
-- **Learning curves & multi-budget PDF/PNG:**
-  - `docs/assets/multi-budget-opd/` (Phase 3 curves PNG/PDF + paired videos)
-  - `docs/assets/handoff-rescue-opd/filter-ablation.pdf` (and `.png`)
-  - `docs/assets/handoff-rescue-opd/rescue-learning.pdf` (and `.png`)
-- **Side-by-side robot demo videos (for tomorrow's presentation!):**
-  - `docs/assets/handoff-rescue-opd/demos/22b-start37-rescue-learning.mp4` (`warm18` & `demos32` fail `start37` at step 280; rescue-trained `22b-rescue29` solves natively at step 117)
-  - `docs/assets/handoff-rescue-opd/demos/adaptive-train8-pear-rescue.mp4` (adaptive PEAR rescue of `TRAIN8` after 2 student actions → success at step 179 vs student-only fail 280)
-  - `docs/assets/handoff-rescue-opd/parent-preservation/demos/train6-before-after.mp4`, `train7-before-after.mp4`, `train8-before-after.mp4` (three newly learned robot demos with parent-KL anchoring)
-- **Systems & Runbook docs:**
-  - `docs/orcd-runbook-r1-r7-results.md` + `docs/assets/orcd-runbook-r1-r7/` (commit `b2adc3a`)
-  - `docs/simple-opd-handoff.md` + `docs/assets/simple-handoff/concurrent-scheduler-profile.json` (commit `0df6878`)
-  - `docs/assets/handoff-rescue-opd/README.md` (commits `3e71ac0`, `7301a18`)
+- [Phase 3 learning curves](assets/multi-budget-opd/README.md) and [Phase 5 rescue analysis](assets/handoff-rescue-opd/README.md)
+- [Archived filter ablation](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/handoff-rescue-opd/filter-ablation.pdf) and [rescue learning](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/handoff-rescue-opd/rescue-learning.pdf)
+- [Student-only rescue on start 37](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/handoff-rescue-opd/demos/22b-start37-rescue-learning.mp4). The warm and demonstration heads timed out at 280 steps. The recovery-trained head succeeded at step 117.
+- [Assisted rescue on training start 8](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/handoff-rescue-opd/demos/adaptive-train8-pear-rescue.mp4). PEAR took over after two student actions and succeeded at step 179.
+- [Parent-preservation videos on starts 6–8](https://github.com/sagrawal0410/ssr-opd-control/tree/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/handoff-rescue-opd/parent-preservation/demos)
+- [R1–R7 results](orcd-runbook-r1-r7-results.md), [handoff protocol](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/simple-opd-handoff.md) and [concurrent timing measurements](assets/simple-handoff/concurrent-scheduler-profile.json)

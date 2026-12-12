@@ -10,24 +10,8 @@
   "native_python": "/ABSOLUTE/PATH/TO/libero-venv/bin/python",
   "arms": [
     {
-      "name": "baseline8-mse",
-      "checkpoint": "docs/assets/simple-opd-2.2b/baseline8-mse.pt"
-    },
-    {
-      "name": "baseline8-nll",
-      "checkpoint": "docs/assets/simple-opd-2.2b/baseline8-nll.pt"
-    },
-    {
       "name": "demo18-mse-executed",
       "checkpoint": "docs/assets/simple-opd-2.2b/demo18-mse-executed.pt"
-    },
-    {
-      "name": "demo18-mse-two-draw",
-      "checkpoint": "docs/assets/simple-opd-2.2b/demo18-mse-two-draw.pt"
-    },
-    {
-      "name": "demo18-nll",
-      "checkpoint": "docs/assets/simple-opd-2.2b/demo18-nll.pt"
     }
   ],
   "cases": [

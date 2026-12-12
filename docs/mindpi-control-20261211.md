@@ -164,7 +164,7 @@ The 500M NLL advantage over additional demonstrations was promising but inconclu
 
 We pair outcomes by task and reset seed. Since five tasks use each numeric seed, we keep the five outcomes together in an exact two-sided sign-flip test and a percentile bootstrap over seeds. We compute the empirical resampling distribution by convolution. Intervals describe layout variation for fixed policies on these tasks. They exclude variation from training on new data or testing on new tasks. Secondary tests are exploratory and unadjusted.
 
-This study used the released [MindPI checkpoint](nonpear-teacher-study.md) as the requested non-PEAR teacher. We did not fine-tune PEAR or run a controlled PEAR versus MindPI comparison. The tasks span LIBERO Object, Spatial and Goal. The original [scheduler, timing, energy and replay-compression measurements](full-system-4090-results.md) use the PEAR configuration. They remain separate from these student-learning results.
+This study used the released [MindPI checkpoint](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/nonpear-teacher-study.md) as the requested non-PEAR teacher. We did not fine-tune PEAR or run a controlled PEAR versus MindPI comparison. The tasks span LIBERO Object, Spatial and Goal. The original [scheduler, timing, energy and replay-compression measurements](full-system-4090-results.md) use the PEAR configuration. They remain separate from these student-learning results.
 
 ## Reproduction and data files
 

@@ -1,4 +1,6 @@
-# Real-Hardware Validation of `docs/agent-runbook.md` (`R1–R7` + Separate-GPU PEAR Latency)
+# Hardware validation of R1–R7 and remote PEAR latency
+
+[Experiment protocol](hardware-validation.md) · [Measurement files](assets/orcd-runbook-r1-r7/)
 
 **Date:** December 2, 2026  
 **Environment:** MIT ORCD (`NVIDIA L40S 48 GB` & `NVIDIA H200 141 GB`) + Local `NVIDIA RTX 4090 24 GB`  

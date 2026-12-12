@@ -1,9 +1,5 @@
 .venv/
-.venv-sim/
-.venv-teacher/
-.venv-vllm/
-.venv-learner/
-.venv-modal/
+.venv-*/
 .tools/
 external/
 __pycache__/
@@ -12,6 +8,7 @@ __pycache__/
 .ruff_cache/
 tmp/
 runs/
+/output/
 dist/
 .env
 *.egg-info/
@@ -21,6 +18,5 @@ dist/
 # Preserve the audited original bundles without publishing their binaries.
 artifacts/butter-v4/
 artifacts/cream-cheese-v4/
-*.pyc
 results/
 *.jsonl

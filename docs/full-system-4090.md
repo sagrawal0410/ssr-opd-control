@@ -1,17 +1,14 @@
-# Full on-device system on the RTX 4090: final design and poster run plan
+# RTX 4090 poster experiment protocol
 
-**For:** an agent on the contributor's machine with the RTX 4090 where Phases 2–5 ran.
-**Goal:** run the full closed-loop system on the 4090 and produce poster results in about 3.5 hours, most important first.
+The desktop RTX 4090 ran the student, simulation, training and validation. A separate GPU served the PEAR teacher. The [measured results](full-system-4090-results.md) describe the completed December 2 runs. The durations below are planning estimates.
 
-Read sections 0–2 fully before running anything. Sections 3–8 are the run steps in priority order.
-
----
+Sections 0–2 cover the design and splits. Sections 3–8 document the hardware procedure, including the original run directories. A new run requires local model weights, a configured simulator and collection plans. For a CPU-only check, use the [public experiment](public-experiment.md).
 
 ## 0. Ground rules
 
 1. **PEAR never runs on the 4090.**
    - PEAR runs on the separate PEAR machine (e.g. the ORCD H200 job used for Job 2).
-   - The team scripts call `http://127.0.0.1:8000/v1` with model name `pear-27b-nvfp4-550e58fc-low`, so reach PEAR through an SSH tunnel (section 3).
+   - The scripts call `http://127.0.0.1:8000/v1` with model name `pear-27b-nvfp4-550e58fc-low`, so reach PEAR through an SSH tunnel (section 3).
 2. **Use the Python environment that produced Phases 3–5 on this machine.**
    - A different torch/transformers build once produced 0/625 successes.
    - P0 includes an exact reproduction check. If it fails, stop and fix the environment.
@@ -27,8 +24,7 @@ Read sections 0–2 fully before running anything. Sections 3–8 are the run st
    - Never delete failed runs, and report every arm including bad ones.
    - Log a timestamp for every step (section 5.0).
 5. **Time boxes.** If a step overruns its box by more than 50%, stop it, record what finished, and move to the next priority.
-6. **Git.** Work on branch `poster-runs-20261202`. Do not push unless the user says so.
-7. **Superseded arms.** Do not use `experiments/real/arms/final/` or the R1–R5 arm folders. They use the old recipe. Use `arms/live/` and `arms/F_fair/`.
+6. **Candidate configurations.** Use [the live heads](../experiments/real/arms/live/) for P2 and [the matched training configurations](../experiments/real/arms/F_fair/) for P3. The earlier R1–R5 and Stage 4 protocols used different settings.
 
 ---
 
@@ -73,8 +69,8 @@ Each round:
 4. **Tier C, single-step correction.** States in the top 12% from the other failed episodes get two-draw PEAR labels: at most 3 per episode, at least 2 turns apart.
 5. **Pool rule.**
    - Demonstrations must be at least 75% of training states; `tier_requests.py` caps corrections to guarantee it.
-   - Demonstrations weigh 2:1 in training (the team recipe).
-6. **Fit candidates.** Fresh refit of the whole pool with the team recipe:
+   - Demonstrations receive 2:1 replay weighting.
+6. **Fit candidates.** Refit the full pool from scratch using the following settings.
    - minibatch 16, AdamW with weight decay 0.01, cosine learning rate 3e-4 → 1e-5, dropout 0.1, input jitter 0.02;
    - objective NLL on two draws;
    - 400 updates with seeds 7 and 11, and 1,600 updates if time allows.
@@ -82,7 +78,7 @@ Each round:
 8. **Swap and report.** Swap the winner in, and report it once on starts 30–49.
 
 **Why demonstration-heavy:**
-- The team's matched Phase 3 test scored demos32 16/20 vs corrections32 2/20.
+- The matched Phase 3 test scored demos32 16/20 vs corrections32 2/20.
 - demos32's gain over warm18 (10/40) holds across three seeds: 27, 28 and 22 of 40.
 - Single-step corrections remain in the loop, capped at 25%. P3 re-tests them fairly.
 
@@ -100,9 +96,9 @@ Each round:
 
 | Already measured | Measured in this run |
 |---|---|
-| Inference cost, update cost, swap, memory (Phase 4, team profiler) | **P1:** the same workload under our ResourceGate vs unscheduled, with gate load, energy and CPU load |
+| Inference cost, update cost, swap, memory (Phase 4) | **P1:** the same workload under our ResourceGate vs unscheduled, with gate load, energy and CPU load |
 | PEAR latency (H200) | **P2:** live continual rounds with tiered PEAR requests and the closed-loop gate |
-| demos32 vs warm18 (3 seeds) | **P3:** a fair corrections test with the team recipe |
+| demos32 vs warm18 (3 seeds) | **P3:** a fair corrections test with the same recipe |
 | — | **P4:** compressed replay memory and the footprint figure |
 
 **Honest scope:**
@@ -132,11 +128,12 @@ Each round:
 
 ## 3. P0: preflight (25 min)
 
+Use the [student environment](../live_demo/SETUP_LIVE_RUN.md#2-prerequisites-both-machines) with PyTorch 2.13.0+cu130 and Transformers 5.22.2. Record the source revision and verify the baseline before proceeding.
+
 ```bash
-cd ~/ssr-opd-control                      # the checkout where Phases 2-5 ran
-git fetch origin && git checkout -b poster-runs-20261202 origin/<branch with these tools>
+# From the repository root, set PY to the pinned student interpreter.
 export PYTHONPATH=src:scripts:.:experiments/real
-PY=.venv/bin/python                       # the env used for Phase 3-5 encodes/evals on this box; verify below
+PY="${PY:-.venv-smolvla/bin/python}"
 A=docs/assets/multi-budget-opd
 WARM=$PWD/$A/warm/22b-forward_kl.pt;            WARM_F=$PWD/$A/warm/22b-forward_kl-features.pt
 DEMO32=$PWD/$A/budget50/22b-off-policy-forward_kl.pt; DEMO32_F=$PWD/$A/budget50/22b-off-policy-forward_kl-features.pt
@@ -148,7 +145,7 @@ nvidia-smi                                # nothing else may be running on the 4
 ```
 
 **1. PEAR tunnel.**
-- Start the PEAR server on the PEAR machine with the same served model name the team used (`pear-27b-nvfp4-550e58fc-low`; see `scripts/serve_pear_4090_vllm.sh` / the Job 2 setup).
+- Start the remote PEAR server as `pear-27b-nvfp4-550e58fc-low`. See the [server launcher](../scripts/serve_pear_4090_vllm.sh) and [Job 2 setup](orcd-runbook-r1-r7-results.md).
 - Then, on the 4090:
 
 ```bash
@@ -161,10 +158,10 @@ json.dump(dict(ready_epoch=t, dispatch_deadline=t + 5*3600, cleanup_deadline=t +
 EOF
 ```
 
-**2. Plan templates.** Use this machine's paths.
+**2. Plan templates.** Set paths for your installation. The `runs/` directory is local to each experiment. The search commands below locate plans on a machine that ran Phase 3. For a new environment, supply the corresponding demonstration and correction plans for [trajectory collection](../scripts/collect_pear_trajectories.py) and [student-state labeling](../scripts/simple_student_corrections.py).
 - **Evaluation template.**
   - Copy `docs/assets/simple-opd-2.2b/eval-plan.example.json` to `runs/live/eval-template.json`.
-  - Set `pear_root` and `native_python` to the values in `docs/assets/simple-handoff/object1-paired-20261202/plan.json`.
+  - Set `pear_root` to your PEAR checkout and `native_python` to the LIBERO interpreter. See the [paired evaluation plan](assets/simple-handoff/object1-paired-20261202/plan.json) for the field layout.
   - Set `model.path` to the local SmolVLM2-2.2B path used by the Phase 3 2.2B evaluations: `grep -rl SmolVLM2-2.2B runs/phased-opd-20261202/phase3/*/plan.json`.
   - Keep `"device": "cuda"` and `"canonical_gripper_history": true`.
 - **Demonstration-collection template.** The Phase 3 plan for `scripts/collect_pear_trajectories.py`; find it with `grep -l '"max_macros"' runs/phased-opd-20261202/*/*/plan.json`.
@@ -354,7 +351,7 @@ $PY experiments/real/gate_decide.py --current <state.gate_dir> \
 
 ## 6. P3: fair corrections rerun (fits on CPU, evaluations in P2's idle windows)
 
-**Question.** With the team's recipe (fresh fit, 2:1 weights, 3 seeds), do corrections match demonstrations at an equal state count (32 vs 32)?
+**Question.** With the original recipe (fresh fit, 2:1 weights, 3 seeds), do corrections match demonstrations at an equal state count (32 vs 32)?
 
 ```bash
 for s in 7 11 23; do $PY experiments/real/fit_arm.py --features $OPD32_F --arm experiments/real/arms/F_fair/fresh_s$s.json --output runs/fair/corr_fresh_s$s; done
@@ -365,7 +362,7 @@ $PY experiments/real/fit_arm.py --features $DEMO32_F --arm experiments/real/arms
 Evaluate all 6 heads on VAL 10–29, using 2 plans of 3 arms each with `make_plan.py`, and run them while PEAR is busy.
 
 **Compare against:**
-- the team's demos32 fits on VAL 10–29: 11 (seed 7), 15 (seed 11) and 9 (seed 23) of 20;
+- the demos32 fits on VAL 10–29: 11 (seed 7), 15 (seed 11) and 9 (seed 23) of 20;
 - `demo_fresh_s7`, which checks that our recipe reproduces theirs.
 
 **Decision rule, fixed now:** corrections count as competitive if the mean of `corr_fresh_s*` is at least the demos32 mean minus 1. Otherwise demonstration-heavy stays. Report every head either way.
@@ -378,7 +375,7 @@ Evaluate all 6 heads on VAL 10–29, using 2 plans of 3 arms each with `make_pla
 - Plot success against memory and latency for the 500M and 2.2B students.
 - Sources:
   - `docs/assets/simple-handoff/concurrent-scheduler-profile.json`: peak memory 1.10 vs 4.56 GB; decision p99 51.7 vs 76.7 ms solo, 70.1 vs 91.7 ms with shadow training;
-  - `docs/phased-opd-status.md`, Phase 3 table: NLL on demonstrations scored 5/20 (500M) vs 16/20 (2.2B) on 30–49.
+  - [Phase 3 table](assets/multi-budget-opd/README.md) — NLL on demonstrations scored 5/20 (500M) vs 16/20 (2.2B) on 30–49.
 
 **b. Compressed replay memory.**
 

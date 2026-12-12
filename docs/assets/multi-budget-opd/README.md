@@ -1,5 +1,7 @@
 # Object1 matched-budget learning curves
 
+The current checkout includes the results and selected inputs for the public experiments. The [complete experiment archive](https://github.com/sagrawal0410/ssr-opd-control/tree/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/multi-budget-opd) preserves the original checkpoint and video paths used by the manifests.
+
 ## Completed second correction round
 
 The actual cumulative budgets are **18 → 32 → 53 unique states**. Four clean successful teacher trajectories supplied the final demonstration pool; unsuccessful and wall-limited attempts were retained but excluded from that pool. The planned 80–100-state budget was not reached. Each correction arm collected forty new eligible K=2 pairs across eight failed TRAIN episodes; only the matched cumulative subset enters each checkpoint.
@@ -17,9 +19,9 @@ Final verification: eight checkpoints reload with 53 unique causal inputs each; 
 
 ## Native paired demonstrations
 
-- [2.2B demonstration learning: held-out start 30, failure → success](demos/22b-nll-val30-before-after.mp4). Same warm 18 and off-policy 32 checkpoints; success at 114 versus failure at 280.
-- [One 500M own-policy gain with matched control, held-out start 33](demos/500m-nll-val33-opd-comparison.mp4). Corrected student succeeds at 103 while warmstart and demonstration control fail at 280. This selected case coexists with the aggregate 4/20→3/20 regression.
-- [Original episode clips and reproduction record](demos/500m-val33-reproduction.json). Re-recorded episodes do not add statistical samples.
+- [2.2B demonstration learning: held-out start 30, failure → success](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/multi-budget-opd/demos/22b-nll-val30-before-after.mp4). Same warm 18 and off-policy 32 checkpoints; success at 114 versus failure at 280.
+- [One 500M own-policy gain with matched control, held-out start 33](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/multi-budget-opd/demos/500m-nll-val33-opd-comparison.mp4). Corrected student succeeds at 103 while warmstart and demonstration control fail at 280. This selected case coexists with the aggregate 4/20→3/20 regression.
+- [Original episode clips and reproduction record](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/assets/multi-budget-opd/demos/500m-val33-reproduction.json). Re-recorded episodes do not add statistical samples.
 - [An uncapped teacher disagreement in a real failed-grasp state](teacher-disagreement.md). This illustrates label ambiguity; it does not by itself establish the cause of every regression.
 
 ![Native success versus actual unique labels](success-curve.png)

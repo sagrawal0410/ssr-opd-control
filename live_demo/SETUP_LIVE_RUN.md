@@ -1,20 +1,14 @@
-# Live poster demo on the real machines: setup and run guide
+# Run the poster dashboard with live LIBERO episodes
 
-**Audience:** the coding agent (or person) setting up the live demo on Suraj's machines.
-- Follow the sections in order.
-- Every step ends with a check. Do not move on until the check passes.
-- Where this guide and the code disagree, the code wins. Read the named file before changing anything.
+This guide reproduces the [December 3 rehearsal](../docs/live-demo-rehearsal-20261203.md).
+An RTX 4090 runs the SmolVLM2 student, LIBERO, candidate training and deployment gate.
+A separate L40S serves PEAR. The dashboard streams the session to a browser until the
+steady-state rule or a configured time limit ends the run.
 
-**What you are building:** the continual-OPD loop from the 2026-12-02 ("12-02") run, made to run unattended until the student reaches a steady state, and streamed to the dashboard in `live_demo/`. There is no fixed end time (§5, session end).
-- The student, training, and the whole loop run on the **RTX 4090**.
-- The PEAR teacher runs on the **L40S**.
-- Visitors watch the dashboard in a browser on a laptop at the poster.
+For a presentation without GPUs, use the [recorded dashboard and live CPU training](../docs/demo/README.md).
+`mock_feed.py` and `preview.sh` generate synthetic data for UI development only. Use a separate data directory for any preview.
 
-**Nothing in the dashboard may be simulated during the session.** `mock_feed.py` and `preview.sh` exist only to preview the page. Never point them at the session's dashboard.
-
----
-
-## 0. Picture
+## 0. System layout
 
 ```
  L40S (teacher machine)                  RTX 4090 (student machine)                      laptop at the poster
@@ -142,13 +136,8 @@ Expect the following, and explain it this way at the poster:
 
 ## 2. Prerequisites (both machines)
 
-1. **Code.**
-   - Check out the branch that contains `live_demo/` and these three small, additive patches:
-     - `scripts/serve_pear_4090_vllm.sh`: `max_num_seqs` reads `OPD_MAX_NUM_SEQS` (default 1, unchanged).
-     - `experiments/real/fit_arm.py`: `fit.json` gains `loss_curve`. Training is unchanged.
-     - `experiments/real/tier_requests.py`: new optional `--count-above`. Output is unchanged without it.
-   - Check: `git diff origin/main -- scripts/serve_pear_4090_vllm.sh experiments/real/fit_arm.py experiments/real/tier_requests.py` shows only those lines.
-2. **The 12-02 environment on the 4090** (`docs/full-system-4090.md` §3, and `docs/team-poster-and-agent-handoff.md` for the student env):
+1. **Use the same repository revision on both machines.** Run commands from the repository root. Verify that `live_demo/`, `scripts/serve_pear_4090_vllm.sh` and `experiments/real/` are present.
+2. **Prepare the student runtime.** Use the [poster preflight procedure](../docs/full-system-4090.md#3-p0-preflight-25-min).
    - Student env: the Python used for the 12-02 evaluations (`.venv` or `.venv-smolvla`, with torch 2.13.0+cu130 and transformers 5.22.2). This becomes `python` in the config.
    - LIBERO env: `external/pear-work/envs/libero/bin/python` (PEAR 31fd1cf, LIBERO 8f1084e).
    - SmolVLM2-2.2B-Instruct rev be92141c at the path in the eval template.

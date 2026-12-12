@@ -1,4 +1,4 @@
-# Scheduler + OPD experiment workflow (for whoever runs the RTX 4090)
+# Scheduler and OPD experiment workflow
 
 This is the end-to-end procedure to test the scheduler's decisions on the real system and pick the
 best one. It has three stages. Stage 1 runs on any CPU in about 10 minutes. Stage 2 needs the 4090
@@ -14,10 +14,10 @@ expensive stage has to test.
 | Which states to send to PEAR | `experiments/real/rank_queries.py --policy` | 1, 3 |
 | Who acts: handoff, takeover on OOD, hindsight relabeling | `experiments/real/handoff_adapter.py` + `opd_control/handoff/controller.py` | 1, 3 |
 
-All real-system code keeps the team's file contracts:
+All real-system code keeps the same file contracts:
 - `rank_queries.py` writes the same `selection.json` as `scripts/ensemble_query_selection.py`.
 - `simple_student_corrections.py` labels those states unchanged and writes `<arm>/features.pt`.
-- `fit_arm.py` reads that file and calls the team's `train_head`, then writes a normal portable checkpoint.
+- `fit_arm.py` reads that file and calls `train_head`, then writes a normal portable checkpoint.
 - `evaluate_simple_libero.py` (or the Object1 held-out evaluation) evaluates that checkpoint.
 - `select_best.py` reads the evaluation JSON.
 
@@ -74,7 +74,7 @@ arms are worth spending PEAR time on. They are not evidence about LIBERO.
 
 ## Stages 2–4 on the real system
 
-The exact commands are in [`docs/agent-runbook.md`](agent-runbook.md). Below is the plan and the reasoning behind it.
+See the [hardware validation protocol](hardware-validation.md) for commands and evaluation splits.
 
 **Start split.** LIBERO has 50 initial states per task. Fix this split before anything runs:
 

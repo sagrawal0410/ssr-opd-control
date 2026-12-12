@@ -56,7 +56,11 @@ def main() -> None:
     if prof:
         L += ["| item | value |", "|---|---|"] + [f"| {k} | {v} |" for k, v in prof.items()] + [""]
     else:
-        L += ["Not run. Expected `runs/profile/profile.json` (see docs/agent-runbook.md, Stage 0).", ""]
+        L += [
+            "Not run. Expected `runs/profile/profile.json` "
+            "(see `docs/hardware-validation.md`, Stage 0).",
+            "",
+        ]
 
     L += ["## 2. Real-system checks on the same labels (Stage 2, selection starts VAL10-29)", "",
           "Each check changes one setting against the same baseline. These are ablations: they choose "
