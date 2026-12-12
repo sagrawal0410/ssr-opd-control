@@ -1,0 +1,32 @@
+/* The dashboard always shows recorded telemetry. Hide the live freshness badge. */
+.now .fresh { display: none; }
+.lede b { color: var(--plum); }
+#replay { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 9px 0;
+          border-bottom: 1px solid var(--rule); }
+#replay button, #replay select { font: inherit; font-weight: 600; color: var(--ink);
+  border: 1px solid var(--rule); background: transparent; padding: 4px 11px; cursor: pointer; }
+#replay button:hover, #replay select:hover { background: var(--band); }
+#replay #toggle { background: var(--ink); color: white; min-width: 78px; }
+#replay input { flex: 1; accent-color: var(--plum); cursor: pointer; }
+#duration { margin-right: 10px; color: var(--muted); }
+.thumb:focus-visible { outline: 2px solid var(--blue); }
+@media (max-width: 1499px), (max-height: 879px) {
+  .board { grid-template-areas: "success video" "teacher video" "timeline timeline" "loss stages"; }
+  .p-video { max-height: 650px; }
+  .p-video .player { max-height: 56%; }
+}
+@media (max-width: 820px) {
+  body { padding: 12px; }
+  .mast { grid-template-columns: 1fr auto; column-gap: 10px; }
+  .mast-run { width: auto; }
+  .clock, h1 { font-size: 24px; }
+  #replay { gap: 5px; }
+  #replay button, #replay select { font-size: 13px; padding: 5px; }
+  #replay input { min-width: 36%; }
+  .board { grid-template-columns: 1fr; grid-template-areas: "video" "success" "teacher" "timeline" "loss" "stages";
+           grid-auto-rows: 310px; grid-template-rows: min(80vw, 520px) 310px 310px 430px; }
+  .p-timeline .ph { display: block; }
+  .keys { flex-wrap: wrap; gap: 6px; white-space: normal; }
+  .history { display: flex; overflow-x: auto; padding: 3px; }
+  .thumb { min-width: 100px; }
+}
