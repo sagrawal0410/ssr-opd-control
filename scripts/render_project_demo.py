@@ -1,406 +1,449 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["pillow>=10", "imageio-ffmpeg>=0.5"]
+# dependencies = ["pillow>=10", "imageio-ffmpeg>=0.5", "qrcode>=8.0"]
 # ///
-"""Build a captioned poster demonstration using the archived LIBERO recordings."""
+"""Render the silent 75 s LIBERO presentation and its thumbnail from local recordings."""
 
 import argparse
+import csv
 import json
 import shutil
 import subprocess
 from functools import lru_cache
 from pathlib import Path
 
+import qrcode
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "docs/assets"
-REHEARSAL = ASSETS / "live-demo-rehearsal-20261203-fresh"
-MIND = ASSETS / "mindpi-poster-20261211"
+PAIRS = ROOT / "docs/demo/paired"
 CHECK = ASSETS / "mindpi-control-20261211"
+PILOT = ASSETS / "mindpi-poster-20261211"
 FONT = ROOT / "live_demo/static/fonts/SourceSans3.ttf"
-WIDTH, HEIGHT, FPS = 1600, 900, 20
-INK, BLACK, SEA, MINT = "#14282F", "#0C1E25", "#006D70", "#8AE1CA"
-PAPER, DIM, LINE = "#FBF9F4", "#52686D", "#DDE4E0"
-GOLD, ORANGE, BLUE, WHITE = "#F4B322", "#AF452F", "#406B8F", "#FFFFFF"
-CLIPS = REHEARSAL / "dashboard/videos"
-SOLVED, FAILED = CLIPS / "trial-30-5.mp4", CLIPS / "trial-1186.mp4"
+WIDTH, HEIGHT, FPS = 1920, 1080, 20
+INK, LIGHT, BLUE = "#101317", "#F8F9FA", "#1F77B4"
+MUTED, GRAY, RULE = "#505963", "#B8C1CC", "#383F47"
+SKY, AMBER, WHITE = "#72C1FF", "#FFAB61", "#FFFFFF"
+
+# Each crop is fixed across the two policies, including the last frame.
+# Task, instruction, front crop (left, top, width), target (x, y, radius), caption.
+TASKS = (
+    (
+        "object1_cream_cheese",
+        "Place the cream cheese in the basket",
+        (0, 33, 224),
+        (157, 156, 15),
+        "Both lift the box. The student on the right carries it past the basket.",
+    ),
+    (
+        "object0_soup",
+        "Put the soup can in the basket",
+        (0, 23, 247),
+        (192, 122, 18),
+        "The left gripper comes up empty. The right one lifts the can.",
+    ),
+    (
+        "object2_salad_dressing",
+        "Put the salad dressing in the basket",
+        (0, 29, 233),
+        (158, 141, 25),
+        "The left gripper misses the bottle. The right one carries it to the basket.",
+    ),
+    (
+        "spatial0_bowl_between",
+        "Set the black bowl on the plate",
+        (0, 62, 207),
+        (63, 151, 23),
+        "The bowl tips at the rim on the left. On the right, it settles on the plate.",
+    ),
+    (
+        "goal0_open_middle_drawer",
+        "Open the middle drawer",
+        (21, 44, 235),
+        (180, 153, 20),
+        "The left student pulls the drawer open. The right one moves away.",
+    ),
+)
 
 
 def read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
+    return json.loads(path.read_text())
 
 
-ROUNDS = [json.loads(x) for x in (REHEARSAL / "receipts/rounds.jsonl").read_text().splitlines()]
-FIRST, LAST = ROUNDS[0], ROUNDS[-1]
-STRESS = {x["mode"]: x for x in read(ASSETS / "full-system-4090/stress/stress_summary.json")}
-CNT = read(CHECK / "counts.json")
-COMPARE = read(CHECK / "contrasts.json")["opd_vs_demos"]
-REPLAYS = read(MIND / "replays.json")
+with (CHECK / "fresh-250.csv").open() as table:
+    FRESH = list(csv.DictReader(table))
+COUNTS = read(CHECK / "counts.json")
+CONTRAST = read(CHECK / "contrasts.json")["opd_vs_demos"]
+STRESS = {row["mode"]: row for row in read(ASSETS / "full-system-4090/stress/stress_summary.json")}
+REPLAYS = read(PILOT / "replays.json")[:2]
+TOTALS = {a: sum(int(r[a]) for r in FRESH) for a in ("warm", "demos", "opd")}
+assert len(FRESH) == CONTRAST["n"] == 250
+assert (
+    TOTALS["demos"] == CONTRAST["right_successes"] and TOTALS["opd"] == CONTRAST["left_successes"]
+)
+for task, *_ in TASKS:
+    rows = [r for r in FRESH if r["task"] == task]
+    assert len(rows) == 50
+    for key in TOTALS:
+        assert COUNTS[task][key] == sum(int(r[key]) for r in rows)
 
 
-@lru_cache(maxsize=None)
+@lru_cache(maxsize=64)
 def font(size, weight):
     face = ImageFont.truetype(str(FONT), size)
     face.set_variation_by_axes([weight])
     return face
 
 
-def label(frame, x, y, text, size, weight=600, color=INK, *, anchor="ls", limit=None):
-    draw = ImageDraw.Draw(frame)
+def text(im, x, y, s, size, weight=500, color=WHITE, align="l", limit=None):
+    draw = ImageDraw.Draw(im)
     face = font(size, weight)
-    box = draw.textbbox((x, y), text, font=face, anchor=anchor)
-    if box[0] < 0 or box[2] >= WIDTH or box[1] < 0 or box[3] >= HEIGHT:
-        raise ValueError((text, box))
-    if limit and box[2] - box[0] > limit:
-        raise ValueError((text, box, limit))
-    draw.text((x, y), text, font=face, anchor=anchor, fill=color)
+    xy = (round(x), round(y))
+    box = draw.textbbox(xy, s, font=face, anchor=align + "s")
+    if (
+        box[0] < 0
+        or box[1] < 0
+        or box[2] >= WIDTH
+        or box[3] >= HEIGHT
+        or (limit and box[2] - box[0] > limit)
+    ):
+        raise ValueError((s, box, limit))
+    draw.text(xy, s, font=face, fill=color, anchor=align + "s")
 
 
-def rect(frame, x, y, w, h, color):
-    if w > 0 and h > 0:
-        ImageDraw.Draw(frame).rectangle((x, y, x + w - 1, y + h - 1), fill=color)
+def rect(im, x, y, w, h, fill):
+    if round(w) > 0:
+        ImageDraw.Draw(im).rectangle((x, y, x + round(w) - 1, y + h - 1), fill=fill)
 
 
-def rise(t):
-    return 1 - (1 - min(1, max(0, t))) ** 3
+def canvas(color=INK):
+    return Image.new("RGB", (WIDTH, HEIGHT), color)
 
 
-def page(kicker, title, note, dark=False):
-    img = Image.new("RGB", (WIDTH, HEIGHT), INK if dark else PAPER)
-    for i in range(3):
-        rect(img, 60 + 12 * i, 54 - i * 7, 8, 14 + 7 * i, GOLD if dark else SEA)
-    label(img, 112, 67, "ACT ON THE FLY", 29, 780, WHITE if dark else INK)
-    label(img, 1540, 67, kicker, 28, 670, MINT if dark else SEA, anchor="rs")
-    label(img, 58, 157, title, 69, 730, WHITE if dark else INK, limit=1490)
-    rect(img, 60, 790, 1480, 2, DIM if dark else LINE)
-    label(img, 60, 850, note, 35, 520, WHITE if dark else INK, limit=1480)
-    return img
+def ease(x):
+    x = max(0, min(1, x))
+    return x * x * (3 - 2 * x)
 
 
-def frames(ffmpeg, path, size, count, *, speed=1, paired=True, offset=0):
-    # The MindPI sources include captions. Use their two camera rectangles only.
-    crop = "crop=1024:512:32:136," if path.parent == MIND else ""
-    if not paired:
-        crop += "crop=512:512:0:0,"
-    width = size * (2 if paired else 1)
-    vf = f"{crop}setpts=PTS/{speed},fps={FPS},scale={width}:{size}:flags=lanczos"
-    command = [
-        ffmpeg,
-        "-loglevel",
-        "error",
-        "-ss",
-        str(offset),
-        "-i",
-        str(path),
-        "-vf",
-        vf,
-        "-an",
-        "-frames:v",
-        str(count),
-        "-pix_fmt",
-        "rgb24",
-        "-f",
-        "rawvideo",
-        "pipe:1",
-    ]
-    nbytes = width * size * 3
-    with subprocess.Popen(command, stdout=subprocess.PIPE) as proc:
-        image = None
-        for _ in range(count):
-            buf = proc.stdout.read(nbytes)
-            if buf:
-                image = Image.frombytes("RGB", (width, size), buf)
-            if image is None:
-                raise ValueError(f"No frames from {path}")
-            # Hold the terminal frame once a trajectory ends.
-            yield image
-        if proc.wait():
-            raise RuntimeError(f"Could not decode {path}")
+def fade_region(im, t, start, y, end, bg=INK, x=0, right=WIDTH):
+    opacity = ease((t - start) / 0.42)
+    if opacity < 1:
+        region = im.crop((x, y, right, end))
+        im.paste(Image.blend(Image.new("RGB", region.size, bg), region, opacity), (x, y))
 
 
-def intro(ff, n, outro=False):
-    canvas = Image.new("RGB", (WIDTH, HEIGHT), INK)
-    rect(canvas, 0, 0, 12, HEIGHT, GOLD)
-    label(canvas, 76, 104, "MIT  6.5940      /      TINYML", 32, 720, MINT)
-    label(canvas, 72, 321, "Act on the Fly", 113, 760, WHITE, limit=708)
-    lines = (
-        ["Replay the poster demo", "and train a student head."]
-        if outro
-        else ["Can a robot learn from", "its own mistakes?"]
-    )
-    for i, line in enumerate(lines):
-        label(canvas, 76, 445 + i * 67, line, 60, 520, WHITE, limit=710)
-    label(canvas, 76, 733, "LIBERO SIMULATION    /    RTX 4090", 29, 710, GOLD)
-    detail = (
-        "github.com/sagrawal0410/ssr-opd-control"
-        if outro
-        else "SmolVLM2-2.2B   ·   Student-only rollout"
-    )
-    label(canvas, 76, 790, detail, 35, 480, WHITE, limit=705)
-    for j, view in enumerate(frames(ff, SOLVED, 766, n, paired=False, offset=0.5 if outro else 0)):
-        img = canvas.copy()
-        img.paste(view, (807, 67))
-        rect(img, 76, 365, int(135 * rise(j / 20)), 7, GOLD)
-        yield img
-
-
-def practice(ff, n, solved=False):
-    if solved:
-        img = page(
-            "PEAR   /   POSTER REHEARSAL",
-            "The new student places the box",
-            "The student solved 16 of 20 report starts without teacher assistance.",
-        )
-        info = [("REPORT", "Start 30"), ("POLICY", "Round 1"), ("RESULT", "Success")]
-    else:
-        img = page(
-            "PEAR   /   POSTER REHEARSAL   /   2× REPLAY",
-            "A grasp can still end in failure",
-            "The robot lifts the cream cheese but tips the basket. It runs out of time.",
-        )
-        info = [("PRACTICE", "Start 1186"), ("POLICY", "Warm start"), ("BATCH", "1 of 8 solved")]
-    for x, title in [(60, "Scene camera"), (623, "Wrist camera")]:
-        label(img, x, 217, title, 34, 650)
-    for i, (key, value) in enumerate(info):
-        label(img, 1222, 310 + 150 * i, key, 27, 730, DIM)
-        label(img, 1222, 367 + 150 * i, value, 48, 720, SEA if solved else INK, limit=320)
-    path = SOLVED if solved else FAILED
-    for video in frames(ff, path, 540, n, speed=1 if solved else 2):
-        scene = img.copy()
-        scene.paste(video.crop((0, 0, 540, 540)), (60, 235))
-        scene.paste(video.crop((540, 0, 1080, 540)), (623, 235))
-        yield scene
-
-
-def learn(n):
-    img = page(
-        "PEAR-27B TEACHER   /   ROUND 1",
-        "Ask the teacher about uncertain actions",
-        "We freeze the vision-language model and train its action head on both sources.",
-        True,
-    )
-    nd, nc = FIRST["pool_demo_states"], FIRST["pool_corrections"]
-    label(img, 60, 264, "Laplace uncertainty ranks the states the student visited.", 44, 500, WHITE)
-    label(img, 60, 414, f"{nd} demonstration states", 48, 710, MINT)
-    label(img, 1176, 414, f"{nc} corrections", 48, 710, GOLD)
-    label(img, 60, 635, "On-policy distillation", 45, 720, WHITE)
-    label(
-        img,
-        60,
-        696,
-        "PEAR gives two action samples per correction. The head learns to assign",
-        38,
-        440,
-        WHITE,
-    )
-    label(img, 60, 741, "higher probability to those actions.", 38, 440, WHITE)
-    for j in range(n):
-        scene = img.copy()
-        for i in range(nd + nc):
-            f = rise((j - i * 1.25 - (28 if i >= nd else 0)) / 14)
-            rect(scene, 60 + 62 * i, 542 - int(f * 92), 52, int(f * 92), MINT if i < nd else GOLD)
-        yield scene
-
-
-def gates(n):
-    img = page(
-        "PEAR   /   CLOSED-LOOP GATE",
-        "Test the new heads before switching",
-        "A candidate needs at least two more successes on the same 20 simulated starts.",
-    )
-    charts = []
-    for i, row in enumerate([FIRST, LAST]):
-        x = 60 + 773 * i
-        cs = row["gate"]["candidates"]
-        good = row["gate"]["deploy"]
-        label(img, x, 272, f"Round {row['round']}", 50, 730)
-        label(
-            img,
-            x + 686,
-            271,
-            "SWITCH" if good else "KEEP CURRENT",
-            32,
-            750,
-            SEA if good else ORANGE,
-            anchor="rs",
-        )
-        for k, (name, score) in enumerate(
-            zip(
-                ["Current", "400 updates", "1,600 updates"],
-                [cs[0]["current"], *(c["successes"] for c in cs)],
-                strict=True,
-            )
-        ):
-            y = 354 + k * 143
-            color = (
-                SEA
-                if score == FIRST["gate"]["candidates"][1]["successes"]
-                else (ORANGE if i else DIM)
-            )
-            label(img, x, y, name, 35, 550, INK)
-            label(img, x + 686, y, f"{score} / 20", 39, 740, color, anchor="rs")
-            for m in range(20):
-                rect(img, x + 35 * m, y + 23, 24, 41, LINE)
-            charts.append((x, y + 23, score, color, i * 2.5 + k * 0.3))
-    for j in range(n):
-        scene = img.copy()
-        for x, y, score, color, delay in charts:
-            for m in range(round(score * rise((j / FPS - delay) / 1.35))):
-                rect(scene, x + 35 * m, y, 24, 41, color)
-        yield scene
-
-
-def stress(n):
-    img = page(
-        "RTX 4090   /   SEPARATE REPLAY TEST",
-        "Can training share the control GPU?",
-        "We replayed logged observations and teacher delays on a desktop RTX 4090.",
-    )
-    label(img, 60, 244, "Decisions that missed the 100 ms deadline", 42, 530, DIM)
-    label(img, 477, 299, "0%", 25, 640, DIM)
-    label(img, 1330, 299, "50%", 25, 640, DIM, anchor="rs")
-    data = [
-        ("unscheduled", "Unscheduled GPU", ORANGE),
-        ("scheduled", "ResourceGate", SEA),
-        ("solo", "Inference alone", BLUE),
-    ]
-    for i, (mode, name, color) in enumerate(data):
-        y = 352 + i * 117
-        label(img, 60, y, name, 37, 620)
-        rect(img, 477, y - 34, 853, 40, LINE)
-        label(img, 1540, y, f"{STRESS[mode]['miss_fraction']:.1%}", 48, 750, color, anchor="rs")
-    label(
-        img,
-        60,
-        716,
-        "Scheduling cut misses nearly ninefold and kept 90% of the update rate.",
-        42,
-        660,
-        SEA,
-        limit=1480,
-    )
-    for j in range(n):
-        scene = img.copy()
-        for i, (mode, _, color) in enumerate(data):
-            value = STRESS[mode]["miss_fraction"]
-            rect(
-                scene,
-                477,
-                318 + i * 117,
-                round(853 * value * rise((j / FPS - i * 0.4) / 1.4) / 0.5),
-                40,
-                color,
-            )
-        yield scene
-
-
-def paired_rollout(ff, n, lost=False):
-    stem, subject = (
-        ("salad-dressing", "Salad dressing") if lost else ("cream-cheese", "Cream cheese")
-    )
-    meta = REPLAYS[2:] if lost else REPLAYS[:2]
-    result = (
-        "A previous success turns into a timeout." if lost else "The deployed student succeeds."
-    )
-    img = page(
-        "MINDPI TEACHER   /   MATCHED ROLLOUTS   /   2× REPLAY",
-        f"{subject} into the basket",
-        f"Same start {meta[0]['seed']} in both views. {result}",
-    )
-    for x, name in [(122, "Warm start"), (882, "After distillation")]:
-        label(img, x, 216, name, 36, 700)
-    for j, views in enumerate(frames(ff, MIND / f"{stem}.mp4", 542, n, speed=2)):
-        scene = img.copy()
-        for k, x in enumerate((122, 882)):
-            v = meta[k]
-            scene.paste(views.crop((542 * k, 0, 542 * (k + 1), 542)), (x, 232))
-            if j * 2 >= v["native_steps"] - 1:
-                result, c = ("Success", SEA) if v["success"] else ("Timeout", ORANGE)
-                label(
-                    scene,
-                    x + 542,
-                    216,
-                    f"{result}  ·  step {v['native_steps']}",
-                    28,
-                    720,
-                    c,
-                    anchor="rs",
-                )
-                rect(scene, x, 768, 542, 6, c)
-        yield scene
-
-
-def results(n):
-    img = page(
-        "MINDPI TEACHER   /   FIVE LIBERO TASKS",
-        "Did on-policy corrections help?",
-        "The student improved. Extra demonstrations alone performed similarly.",
-        True,
-    )
-    label(
-        img, 60, 232, "Student-only success on 250 fresh starts   ·   50 per task", 38, 500, WHITE
-    )
-    values = []
-    for i, (key, tag, col) in enumerate(
+def decode(ff, path, steps, wrist=False):
+    # Preserve every native step exactly. Decode one camera at a time to bound memory.
+    crop = f"crop=256:256:{256 if wrist else 0}:0"
+    proc = subprocess.run(
         [
-            ("warm", "Two demos per task", "#AABDC2"),
-            ("demos", "More demos only", GOLD),
-            ("opd", "Demos + corrections", MINT),
+            ff,
+            "-v",
+            "error",
+            "-i",
+            str(path),
+            "-an",
+            "-vf",
+            crop,
+            "-pix_fmt",
+            "rgb24",
+            "-f",
+            "rawvideo",
+            "pipe:1",
+        ],
+        check=True,
+        stdout=subprocess.PIPE,
+    )
+    stride = 256 * 256 * 3
+    if len(proc.stdout) != (steps + 1) * stride:
+        raise ValueError(f"Camera length disagrees with run log for {path}")
+    return [
+        Image.frombytes("RGB", (256, 256), proc.stdout[i : i + stride])
+        for i in range(0, len(proc.stdout), stride)
+    ]
+
+
+def fit(frame, size, left=0, top=0, width=256):
+    height = width * size[1] / size[0]
+    return frame.resize(size, Image.Resampling.LANCZOS, box=(left, top, left + width, top + height))
+
+
+def chapter(im, tag, right, title):
+    text(im, 84, 72, tag, 31, 680, SKY)
+    text(im, 1836, 72, right, 31, 520, GRAY, "r")
+    text(im, 82, 157, title, 70, 660, limit=1752)
+
+
+def bookend(ff, n, closing=False):
+    # The uninterrupted front view begins and the wrist view ends the film.
+    source = decode(ff, PAIRS / "warmstart/opd.mp4", REPLAYS[1]["native_steps"], wrist=closing)
+    base = canvas()
+    text(base, 84, 100, "MIT   /   6.5940     TINYML", 32, 650, SKY)
+    if closing:
+        text(base, 80, 329, "Act on the Fly", 111, 690, limit=840)
+        text(base, 84, 472, "Watch the paired trials", 51, 550)
+        text(base, 84, 536, "or run the experiment.", 51, 550)
+        qr = qrcode.QRCode(box_size=7, border=4)
+        qr.add_data("https://github.com/sagrawal0410/ssr-opd-control")
+        base.paste(qr.make_image().convert("RGB"), (84, 653))
+        text(base, 407, 756, "Code, video and results", 33, 580, GRAY)
+        text(base, 407, 825, "github.com/sagrawal0410/", 40, 565, SKY, limit=535)
+        text(base, 407, 878, "ssr-opd-control", 40, 665, SKY)
+    else:
+        text(base, 76, 345, "Act on the Fly", 133, 690, limit=867)
+        text(base, 84, 481, "Can a robot learn from", 62, 490)
+        text(base, 84, 554, "its own mistakes?", 62, 490)
+        text(
+            base, 84, 867, "Shaurya Agrawal    Suraj Reddy    Humaid Alhuthali", 35, 570, limit=848
+        )
+        text(base, 84, 926, "Massachusetts Institute of Technology", 34, 460, GRAY)
+    for j in range(n):
+        t = j / FPS
+        im = base.copy()
+        idx = min(len(source) - 1, (41 if closing else 16) + j)
+        im.paste(fit(source[idx], (960, 1080), 12, 0, 227), (960, 0))
+        rect(im, 84, 174, round(111 * ease(t / 0.7)), 6, SKY)
+        fade_region(im, t, 0.12, 390, 620, right=950)
+        if not closing:
+            fade_region(im, t, 0.52, 745, 980, right=950)
+        if closing and n - j < 10:
+            im = Image.blend(canvas(), im, ease((n - 1 - j) / 9))
+        yield im
+
+
+def point_out(view, roi, target, j):
+    # Identify the object on the opening still. The mark fades before the grasp.
+    x, y, r = target
+    scale = view.width / roi[2]
+    cx, cy = round((x - roi[0]) * scale), round((y - roi[1]) * scale)
+    radius = round((r + 3 * (1 - ease(j / 7))) * scale)
+    marked = view.copy()
+    draw = ImageDraw.Draw(marked)
+    for dx in (-1, 1):
+        for dy in (-1, 1):
+            a, b = cx + dx * radius, cy + dy * radius
+            line = [(a - 17 * dx, b), (a, b), (a, b - 17 * dy)]
+            draw.line(line, INK, 7)
+            draw.line(line, WHITE, 4)
+    return Image.blend(marked, view, ease((j - 11) / 7))
+
+
+def pair(ff, n, index=None):
+    warm = index is None
+    if warm:
+        task, seed = "warmstart", REPLAYS[0]["seed"]
+        assert seed == REPLAYS[1]["seed"] and [m["success"] for m in REPLAYS] == [False, True]
+        steps = [m["native_steps"] for m in REPLAYS]
+        names = ["Two demonstrations", "After two rounds"]
+        arms = ("warm", "opd")
+        title, roi = "Same start, different outcome", (0, 33, 224)
+        target = (158, 156, 15)
+        note = "The first student misses the box. The updated student places it in the basket."
+        tag = "BEFORE AND AFTER     /     CREAM CHEESE"
+    else:
+        task, title, roi, target, note = TASKS[index]
+        row = next(r for r in FRESH if r["task"] == task and r["demos"] != r["opd"])
+        seed = row["seed"]
+        arms = ("demos", "opd")
+        steps = [int(row[a + "_steps"]) for a in arms]
+        names = ["Demos only", "Demos + OPD"]
+        tag = f"PAIRED TRIAL     {index + 1:02d} / 05"
+    outcomes = [m["success"] for m in REPLAYS] if warm else [bool(int(row[a])) for a in arms]
+    assert steps[outcomes.index(True)] < steps[outcomes.index(False)]
+    clips = [decode(ff, PAIRS / task / (a + ".mp4"), steps[k]) for k, a in enumerate(arms)]
+    base = canvas()
+    chapter(base, tag, f"LIBERO     /     START {seed}     /     STUDENT ONLY", title)
+    xcoords = (84, 978)
+    for k, x in enumerate(xcoords):
+        text(base, x, 235, names[k], 44, 630, SKY if k else WHITE)
+        if not warm:
+            score = COUNTS[task][arms[k]]
+            text(
+                base,
+                x,
+                1014,
+                f"{names[k]}     /     {score} of 50 starts solved",
+                33,
+                540,
+                SKY if k else GRAY,
+            )
+    if warm:
+        text(
+            base,
+            84,
+            1013,
+            "MindPI provided more demonstrations and corrections during training.",
+            34,
+            450,
+            GRAY,
+        )
+    # Retain a common simulation clock. After the first success, cut both lanes
+    # to their actual final frames. Never present the edit as real-time playback.
+    cut = n - (38 if warm else 32)
+    for j in range(n):
+        im = base.copy()
+        for k, x in enumerate(xcoords):
+            step = steps[k] if j >= cut else round((min(steps) - 1) * max(j - 7, 0) / (cut - 8))
+            view = fit(clips[k][step], (858, 624), *roi)
+            if j < 18:
+                view = point_out(view, roi, target, j)
+            im.paste(view, (x, 263))
+            if j < cut:
+                status, color = f"Step {step:03d}", GRAY
+            else:
+                label = "Success" if outcomes[k] else "Timeout"
+                status = f"{label}   /   Step {step}"
+                color = SKY if outcomes[k] else AMBER
+            text(im, x + 858, 234, status, 35, 640, color, "r", limit=434)
+            rect(im, x, 887, 858, 4, RULE)
+            rect(im, x, 887, 858 * min(1, j / cut), 4, color)
+        text(im, 84, 953, note, 40, 530, limit=1752)
+        fade_region(im, j / FPS, 0.55, 898, 973)
+        yield im
+
+
+def method(ff, n):
+    clip = decode(ff, PAIRS / "warmstart/opd.mp4", REPLAYS[1]["native_steps"], wrist=True)
+    base = canvas()
+    text(base, 84, 83, "ON-POLICY DISTILLATION   /   OPD", 32, 680, SKY)
+    text(base, 81, 207, "How the student learns", 76, 665, limit=940)
+    items = [
+        ("01", "Find uncertain actions", "Laplace uncertainty flags states in failed trials."),
+        ("02", "Query the MindPI teacher", "Fit the action head to two teacher samples per state."),
+        ("03", "Test before switching", "Require two more successes on 20 matched starts."),
+    ]
+    for i, (num, title, desc) in enumerate(items):
+        y = 354 + 218 * i
+        rect(base, 84, y - 75, 913, 2, RULE)
+        text(base, 84, y, num, 38, 610, SKY)
+        text(base, 157, y, title, 51, 630, limit=820)
+        text(base, 157, y + 65, desc, 35, 480, GRAY, limit=856)
+    text(base, 84, 1000, "Frozen SmolVLM2-2.2B encoder", 34, 560, GRAY)
+    text(base, 1064, 1000, "WRIST CAMERA    /    STUDENT REPLAY", 29, 620, GRAY)
+    for j in range(n):
+        im = base.copy()
+        im.paste(
+            fit(clip[round((len(clip) - 1) * j / (n - 1))], (772, 856), 12, 0, 230), (1064, 83)
+        )
+        for i, start in enumerate((0.25, 2.8, 5.6)):
+            fade_region(im, j / FPS, start, 271 + 218 * i, 468 + 218 * i, right=1030)
+        yield im
+
+
+def plot(ff, n, stress=False):
+    base = canvas(LIGHT)
+    if stress:
+        label = "SYSTEMS TEST     /     RTX 4090"
+        title = "Can training share the control GPU?"
+        sub = "Decisions exceeding the 100 ms deadline"
+        keys = ["unscheduled", "scheduled", "solo"]
+        values = [100 * STRESS[k]["miss_fraction"] for k in keys]
+        names = ["Unscheduled training", "Scheduled training", "Inference alone"]
+        colors = ["#CA5C0B", BLUE, "#737A83"]
+        limit = 50
+        rate = STRESS["scheduled"]["updates_per_hour"] / STRESS["unscheduled"]["updates_per_hour"]
+        takeaway = (
+            f"Scheduling cut misses nearly ninefold and kept {rate:.0%} of training throughput."
+        )
+        foot = "Separate replay test with archived observations and recorded PEAR delays."
+    else:
+        label = "EVALUATION     /     250 FRESH STARTS"
+        title = "The student learned. Did corrections help?"
+        sub = "Unassisted success across five tasks"
+        keys = ["warm", "demos", "opd"]
+        values = [100 * TOTALS[k] / len(FRESH) for k in keys]
+        names = ["Two demos per task", "Demos only", "Demos + OPD"]
+        colors = ["#858C94", "#414950", BLUE]
+        limit = 60
+        lo, hi = CONTRAST["cluster_ci95_pp"]
+        takeaway = "We found no clear advantage over additional demonstrations."
+        foot = (
+            f"OPD vs. demos only     {CONTRAST['delta_pp']:+.1f} percentage points"
+            f"      /      95% interval   {lo:+.1f} to {hi:+.1f} points"
+        ).replace("-", "−")
+    text(base, 84, 83, label, 32, 680, BLUE)
+    text(base, 81, 207, title, 77, 670, INK, limit=1760)
+    text(base, 84, 292, sub, 45, 480, MUTED)
+    x0, width = 576, 1050
+    for tick in range(0, limit + 1, 10):
+        x = x0 + int(tick / limit * width)
+        rect(base, x, 395, 2, 365, "#CCD1D6" if tick else "#555F68")
+        text(base, x, 373, f"{tick}%", 31, 520, MUTED, "m")
+    rect(base, 84, 830, 1752, 2, "#BFC6CD")
+    text(base, 84, 919, takeaway, 48, 625, INK, limit=1752)
+    text(base, 84, 997, foot, 36, 480, MUTED, limit=1752)
+    for j in range(n):
+        im = base.copy()
+        t = j / FPS
+        for i, (name, v, color) in enumerate(zip(names, values, colors)):
+            y = 427 + 121 * i
+            text(im, 84, y + 47, name, 43, 590, INK, limit=478)
+            p = ease((t - 0.21 * i) / 0.81)
+            rect(im, x0, y, v / limit * width * p, 58, color)
+            text(
+                im,
+                1836,
+                y + 47,
+                f"{v:.1f}%",
+                55,
+                665,
+                color if i == keys.index("scheduled" if stress else "opd") else INK,
+                "r",
+            )
+            fade_region(im, t, 0.25 + 0.21 * i, y - 10, y + 70, LIGHT, x=1640)
+        fade_region(im, t, 1.4, 850, 1040, LIGHT)
+        yield im
+
+
+def budget(ff, n):
+    base = canvas()
+    text(base, 84, 85, "MINDPI     /     MATCHED LABEL BUDGET", 32, 680, SKY)
+    text(base, 81, 226, "How should we spend the next 57 labels?", 79, 665, limit=1755)
+    text(base, 84, 319, "Both training pools share 242 demonstration labels.", 46, 460, GRAY)
+    for k, (arm, extra, color) in enumerate(
+        [
+            ("Demos only", "57 more demonstration labels", WHITE),
+            ("Demos + OPD", "57 corrections on student states", SKY),
         ]
     ):
-        count = sum(task[key] for task in CNT.values())
-        y = 352 + i * 122
-        values.append((y, count, col))
-        rect(img, 469, y - 38, 736, 44, BLACK)
-        label(img, 60, y, tag, 38, 610, WHITE)
-        label(img, 1250, y, f"{count} / 250", 32, 520, WHITE)
-        label(img, 1540, y, f"{count / 250:.1%}", 51, 770, col, anchor="rs")
-    low, high = COMPARE["cluster_ci95_pp"]
-    interval = f"95% interval  {low:+.1f} to {high:+.1f}".replace("-", "−")
-    label(
-        img,
-        60,
-        720,
-        f"Matched label budget      {COMPARE['delta_pp']:+.1f} percentage points"
-        f"      /      {interval}",
-        39,
-        630,
-        MINT,
-        limit=1478,
+        y = 490 + 193 * k
+        text(base, 84, y, arm, 50, 635, color)
+        text(base, 1836, y, extra, 45, 545, color, "r")
+        rect(base, 84, y + 42, 1418, 25, "#697581")
+    text(
+        base,
+        84,
+        936,
+        "Each clip shows the first start where one student succeeds and the other fails.",
+        44,
+        520,
     )
     for j in range(n):
-        scene = img.copy()
-        for i, (y, count, col) in enumerate(values):
-            rect(
-                scene,
-                469,
-                y - 38,
-                round(736 * count * rise((j / FPS - i * 0.7) / 1.4) / 250),
-                44,
-                col,
-            )
-        yield scene
+        im = base.copy()
+        for k, color in enumerate((WHITE, SKY)):
+            rect(im, 1508, 532 + k * 193, 328 * ease((j / FPS - 0.5 - 0.4 * k) / 0.7), 25, color)
+        fade_region(im, j / FPS, 1.75, 830, 1000)
+        yield im
 
 
-def render(ffmpeg, output):
-    scenes = [
-        (6, intro),
-        (8, practice),
-        (7, lambda _, n: learn(n)),
-        (8, lambda _, n: gates(n)),
-        (7, lambda ff, n: practice(ff, n, True)),
-        (7, lambda _, n: stress(n)),
-        (9, paired_rollout),
-        (9, lambda ff, n: paired_rollout(ff, n, True)),
-        (9, lambda _, n: results(n)),
-        (5, lambda ff, n: intro(ff, n, True)),
-    ]
-    total = FPS * sum(s for s, _ in scenes)
+def scenes():
+    yield 5, bookend
+    yield 7, pair
+    yield 9, method
+    yield 6, lambda ff, n: plot(ff, n, stress=True)
+    yield 5, budget
+    for i in range(len(TASKS)):
+        yield 6, lambda ff, n, i=i: pair(ff, n, i)
+    yield 9, plot
+    yield 4, lambda ff, n: bookend(ff, n, closing=True)
+
+
+def render(ff, output, preview):
     output.parent.mkdir(parents=True, exist_ok=True)
     args = [
-        ffmpeg,
+        ff,
         "-loglevel",
         "error",
         "-y",
@@ -415,41 +458,55 @@ def render(ffmpeg, output):
         "-i",
         "pipe:0",
         "-an",
+        "-vf",
+        "scale=out_color_matrix=bt709:out_range=tv,format=yuv420p",
         "-c:v",
         "libx264",
-        "-threads",
-        "4",
         "-preset",
         "veryfast",
         "-crf",
-        "18",
-        "-pix_fmt",
-        "yuv420p",
+        "17",
+        "-threads",
+        "5",
+        "-colorspace",
+        "bt709",
+        "-color_primaries",
+        "bt709",
+        "-color_trc",
+        "bt709",
         "-movflags",
         "+faststart",
+        "-metadata",
+        "title=Act on the Fly | MIT 6.5940",
         str(output),
     ]
-    idx = 0
+    frames = 0
     with subprocess.Popen(args, stdin=subprocess.PIPE) as writer:
-        for seconds, fn in scenes:
-            print(f"{idx / FPS:5g} s", flush=True)
-            for frame in fn(ffmpeg, FPS * seconds):
-                idx += 1
-                rect(frame, 0, HEIGHT - 7, round(WIDTH * idx / total), 7, GOLD)
-                writer.stdin.write(frame.tobytes())
+        for seconds, fn in scenes():
+            print(f"{frames / FPS:5g} s", flush=True)
+            start = frames
+            for im in fn(ff, seconds * FPS):
+                if preview and frames == 58:
+                    preview.parent.mkdir(parents=True, exist_ok=True)
+                    im.save(preview, quality=93, subsampling=0)
+                writer.stdin.write(im.tobytes())
+                frames += 1
+            if frames - start != seconds * FPS:
+                raise RuntimeError("Incomplete scene")
         writer.stdin.close()
-        if writer.wait() or idx != total:
-            raise RuntimeError("Incomplete video")
-    print(output, idx, "frames")
+        if writer.wait() or frames != 75 * FPS:
+            raise RuntimeError("Incomplete film")
+    print(output, frames, "frames")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=ROOT / "results/act-on-the-fly.mp4")
+    parser.add_argument("--preview", type=Path)
     parser.add_argument("--ffmpeg", default=shutil.which("ffmpeg"))
     args = parser.parse_args()
     if not args.ffmpeg:
         import imageio_ffmpeg
 
         args.ffmpeg = imageio_ffmpeg.get_ffmpeg_exe()
-    render(args.ffmpeg, args.out)
+    render(args.ffmpeg, args.out, args.preview)
