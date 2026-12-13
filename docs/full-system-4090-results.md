@@ -1,101 +1,99 @@
-# Full On-Device System on RTX 4090: Poster Results (`poster-runs-20261202`)
+# PEAR distillation on the RTX 4090
 
-[Watch the 90-second demo](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) · [Present the interactive replay](demo/README.md)
+[Experiment plan](full-system-4090.md) · [Poster figures](poster/README.md) · [Recorded demo](demo/README.md) · [Data](assets/full-system-4090/)
 
-The film shows the two-round PEAR curve below alongside the [December 3 rehearsal](live-demo-rehearsal-20261203.md) and the [five-task MindPI study](mindpi-control-20261211.md). The rehearsal and learning curve come from separate runs.
+We asked a SmolVLM2-2.2B student to pick up a cream cheese box and put it in the basket in LIBERO Object1. Over two rounds it improved from **5/20 to 17/20** on development starts. It finished with just **24 training states**. Getting those labels took considerably more work than fitting the heads.
 
-Execution report for [docs/full-system-4090.md](full-system-4090.md) run on December 2, 2026.
+The December 2 study measured [learning in LIBERO](#learning-in-libero) and [scheduling under replay](#scheduling-and-energy) separately. The [December 3 interactive rehearsal](live-demo-rehearsal-20261203.md) and [five-task MindPI study](mindpi-control-20261211.md) have their own results.
 
-- **On-device control, scheduling, encoding, fitting, and closed-loop gating:** Local RTX 4090 (24 GB, `.venv-smolvla`: PyTorch `2.13.0+cu130`, `transformers 5.22.2`, exact Phase 3–5 runtime).
-- **Off-device asynchronous teacher (PEAR):** Pinned `mit-han-lab/Qwen3.8-27B-PEAR-NVFP4` (`550e58fc944fce57739253a9a880b7615177acc5`, served as `pear-27b-nvfp4-550e58fc-low`, `vllm 0.28.0`, `transformers 5.10.4`, `max_num_seqs=8`) running on a separate **Modal NVIDIA B200** GPU and reached asynchronously from the 4090 via authenticated localhost proxy `http://127.0.0.1:8000/v1`. PEAR never ran on the 4090.
-- **Object1 split hygiene:** `TRAIN 2–9` for student rollouts & Laplace tiering; `VAL 10–29` for closed-loop deploy gating (`gate_decide.py --margin 2`); `30–49` strictly for reporting deployed heads only.
+## Learning in LIBERO
 
----
+The student practiced on starts 2–9. After failed episodes, Laplace uncertainty guided requests for full demonstrations or single-step corrections. We trained candidate action heads on sampled PEAR actions and deployed the best candidate only if it solved at least two more validation starts than the current head. The student acted alone during evaluation.
 
-## P0 · Preflight & Exact Reproduction Check
-
-- Checked `warm18` (`docs/assets/multi-budget-opd/warm/22b-forward_kl.pt`) on `VAL 10–29`: **`5/20`** (exact match to prior 4090 & ORCD runs; median inference `77.1–77.5 ms`, ~9 s/episode wall clock).
-
----
-
-## P1 · Full-Loop On-Device Stress & Energy Test (Headline TinyML Table)
-
-*Scope caveat (§1.5 / §9): archived-observation replay with replayed PEAR latencies on a desktop RTX 4090 (800 ms macro period, 100 ms control deadline, 2 candidates × 400 updates + 280 gate decisions/candidate per replayed arrival).*
-
-Source: [docs/assets/full-system-4090/stress/stress.md](assets/full-system-4090/stress/stress.md), [stress_summary.json](assets/full-system-4090/stress/stress_summary.json), [FIG 6a](poster/fig6a-stress-test.png).
-
-| Mode | Decisions | Misses (>100 ms) | Response p50 / p99 / max (ms) | Slowdown p99 vs solo | Swaps (p50 ms) | Updates / h | Gate dec / h | Rounds done | Power avg (W) | J / decision | J / update above solo | GPU MiB max | Training alloc above inf (MB) |
-|---|---:|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| **solo** | 375 | 7 (1.9%) | 84.6 / 103.7 / 112.5 | 1.00× | 0 (—) | 0 | 0 | 0 | 62.3 | 49.67 | — | 5,461 | 49.0 |
-| **scheduled (`ResourceGate`)** | 750 | **38 (5.1%)** | **86.4 / 106.9 / 124.2** | **1.03×** | **8 (6.6)** | **43,252** | **30,018** | **8** | **202.8** | **162.03** | **11.70** | 7,831 | **147.2** |
-| **unscheduled (GPU)** | 750 | 340 (45.3%) | 97.5 / 152.1 / 168.1 | 1.47× | 10 (6.4) | 48,057 | 33,640 | 10 | 217.7 | 173.93 | 11.64 | 5,792 | 163.6 |
-| **unscheduled_cpu** | 375 | 219 (58.4%) | 107.4 / 164.9 / 170.3 | 1.59× | 4 (7.4) | 48,096 | 31,599 | 4 | 207.8 | 165.85 | 10.89 | 5,735 | 57.1 |
-
-**Key findings & honest caveats:**
-- **Deadline protection:** `ResourceGate` cuts control deadline misses **8.9×** vs `unscheduled` GPU (`5.1%` vs `45.3%`) and **11.5×** vs `unscheduled_cpu` (`58.4%`), keeping p99 latency within **`1.03×` (`+3.2 ms`)** of `solo`.
-- **Throughput preservation:** `scheduled` completes **`8/10 = 80.0%`** of `unscheduled`'s rounds (`90.0%` of training updates/h and `89.2%` of gate decisions/h), passing §4's ≥80% threshold directly at lower average GPU power (`202.8 W` vs `217.7 W`) and lower energy per decision (`162.0 J` vs `173.9 J`).
-- **Atomic swap & VRAM overhead:** Head swap takes **`6.6 ms` p50** between macro boundaries; shadow training adds **`+147.2 MB`** PyTorch allocated GPU memory above inference (~3.2% of the 4.56 GB encoder).
-- **Honest miss-rate note:** On this desktop RTX 4090 (sharing display output with Xorg/Firefox), even `solo` had `1.9%` misses (`103.7 ms` p99 vs `100 ms`), so we report `5.1%` vs `45.3%` rather than claiming zero misses.
-
----
-
-## P2 · Live Continual Learning Rounds (Demonstration-Heavy, Laplace-Tiered OPD + Closed-Loop Gate)
-
-*Scope caveat (§1.5 / §9): real LIBERO episodes on the RTX 4090 + live off-device PEAR on Modal B200 (`13.0–15.6 s` median per 2-draw turn), executed as separate ordered processes per round. Starts `30–49` were reused from earlier development (not confirmatory).*
-
-### Deployed Learning Curve & Gate Decisions (`TABLE 6c`)
-
-| Round | Pool (demos / corr, `demo_share`) | PEAR calls (demos ok/att, corr acc/att) | Candidates on `VAL 10–29` (vs current) | Gate Decision (`margin=2`) | Deployed `VAL 10–29` | Deployed `30–49` |
-|---:|---|---|---|---|---:|---:|
-| **R0 (`warm18`)** | 18 / 0 (`100%`) | — | baseline | — | **5/20** | **5/20** *(Phase 3)* |
-| **R1** | 18 / 3 (`85.7%`) | 66 (`0/3` demos on starts 9,8,6; `3/3` Tier C corr on starts 5,7) | `fresh_u400_s7`: **10/20** (`+7/−2`, $p=0.090$)<br>`fresh_u400_s11`: **2/20** (`+1/−4`, $p=0.969$, blocked)<br>**`fresh_u1600_s7`: 11/20** (`+8/−2`, $p=0.055$) | **DEPLOY `fresh_u1600_s7`** | **11/20** | **13/20** (`24/40`) |
-| **R2** | 18 / 6 (`75.0%` guard!) | 46 (`0/2` demos on starts 6,8; `6/6` Tier C corr on starts 7,4; lowest-scored `train4` dropped to hold `demo_share=75%`) | `fresh_u400_s7`: **9/20** (`+3/−5`, $p=0.855$, blocked)<br>**`fresh_u1600_s7`: 14/20** (`+4/−1`, $p=0.188$) | **DEPLOY `fresh_u1600_s7`** | **14/20** | **17/20** (`31/40`) |
-
-- **Headline 2-round continual learning result (`R0 → R1 → R2`):**
-  - **Deployed `VAL 10–29` (gate split):** **`5/20 (25%) → 11/20 (55%) → 14/20 (70%)`** (two consecutive `+2/20` gate deployments; zero collapse!).
-  - **Deployed `30–49` (report split):** **`5/20 (25%) → 13/20 (65%) → 17/20 (85%)`** (**`10/40 → 24/40 → 31/40 = 77.5%` combined**, `+21/40` over `warm18`, using only `24` training states: `18` demos + `6` Laplace Tier C corrections!).
-  - **Every system component worked together live:** (1) `75%` demo-share guard automatically dropped lower-scored Round 2 `train4` corrections (`66.7% → 75.0%`); (2) closed-loop deploy gate blocked a regression in **both** rounds (`R1: 2/20`, `R2: 9/20`) while deploying the best head (`11/20`, `14/20`); (3) teacher macro share fell **2.5×** (`33.2% → 13.4%`) as student autonomy improved (`TRAIN 2–9`: `3/8 → 4/8`).
-  - Raw receipts: [rounds.jsonl](assets/full-system-4090/live/rounds.jsonl), [r1_gate.json](assets/full-system-4090/live/r1_gate.json), [r2_gate.json](assets/full-system-4090/live/r2_gate.json), [r1_report_30_49_summary.json](assets/full-system-4090/live/r1_report_30_49_summary.json), [r2_report_30_49_summary.json](assets/full-system-4090/live/r2_report_30_49_summary.json), [FIG 6b](poster/fig6b-learning-curve.png).
-
----
-
-## P3 · Fair Matched-Recipe Corrections Rerun (`F_fair` on `VAL 10–29`)
-
-*Question (§6): With the exact team 2:1 NLL recipe across 3 seeds, do single-step corrections (`opd32`, 32 states) match full demonstrations (`demos32`, 32 states)? Fixed decision bar: `mean(corr_fresh) ≥ demos32_mean − 1 = 10.67/20`.*
-
-Source: [eval_g1_summary.json](assets/full-system-4090/fair/eval_g1_summary.json), [eval_g2_summary.json](assets/full-system-4090/fair/eval_g2_summary.json), [FIG P3](poster/fig-p3-fair-corrections.png).
-
-| Arm | Features | Init | Seed | `VAL 10–29` | Group Mean |
-|---|---|---|---:|---:|---:|
-| `corr_fresh_s7` | `opd32` (corrections) | fresh | 7 | **5/20** | |
-| `corr_fresh_s11` | `opd32` (corrections) | fresh | 11 | **0/20** | **2.67/20 (13.3%)** |
-| `corr_fresh_s23` | `opd32` (corrections) | fresh | 23 | **3/20** | |
-| `corr_parent_s7` | `opd32` (corrections) | `warm18` | 7 | **6/20** | **5.50/20 (27.5%)** |
-| `corr_parent_s11` | `opd32` (corrections) | `warm18` | 11 | **5/20** | |
-| `demo_fresh_s7` *(recipe check)* | `demos32` (demos) | fresh | 7 | **8/20** | 8.0/20 |
-| `demos32` *(team 3-seed ref, §6)* | `demos32` (demos) | fresh | 7, 11, 23 | **11, 15, 9 / 20** | **11.67/20 (58.3%)** |
-
-- **Verdict:** `corr_fresh` mean (`2.67/20`) falls `9.0` starts short of `demos32` (`11.67/20`) and `8.0` starts below the fixed `10.67/20` competitive bar. Even parent-initialized corrections (`5.5/20`) stay flat vs `warm18` (`5/20`). **Demonstration-heavy design (`≥75%` demos) is confirmed under a matched 3-seed recipe.**
-
----
-
-## P4 · TinyML Footprint Scaling & Compressed Replay Memory
-
-Source: [demo32_fp16.pt.json](assets/full-system-4090/extras/demo32_fp16.pt.json), [demo32_int8.pt.json](assets/full-system-4090/extras/demo32_int8.pt.json), [eval_fp16_summary.json](assets/full-system-4090/extras/eval_fp16_summary.json), [eval_int8_summary.json](assets/full-system-4090/extras/eval_int8_summary.json), [FIG 6d](poster/fig6d-tinyml-extras.png).
-
-### P4a · Model Capacity vs On-Device Footprint (Phase 3/4, RTX 4090)
-
-| Student Encoder | Peak GPU Memory | Solo p99 | Concurrent Shadow p99 | `demos32` NLL on `30–49` |
-|---|---:|---:|---:|---:|
-| SmolVLM2-500M | 1.10 GB | 51.7 ms | 70.1 ms | **5/20 (25%)** |
-| **SmolVLM2-2.2B** | **4.56 GB** | **76.7 ms** | **91.7 ms** | **16/20 (80%)** |
-
-### P4b · Replay Buffer Feature Compression (`demos32`, seed 7, discrete gripper/history columns kept exact)
-
-| Format | Stored Bytes / State | MB / 1,000 States | Compression | Max / Mean Abs Feature Error | Closed-Loop `VAL 10–29` |
+| P2 · Deployed student | Demo states | Corrections retained | Validation 10–29 | Development 30–49 | Combined |
 |---|---:|---:|---:|---:|---:|
-| `fp32` (`demo_fresh_s7`) | 28,792 B | 27.46 MB | 1.00× | 0 / 0 | **8/20** *(team ref 11/20)* |
-| **`fp16` (`demo32_fp16_s7`)** | **16,056 B** | **15.31 MB** | **1.79×** | `9.4e-4` / `3.0e-5` | **11/20** *(zero loss)* |
-| **`int8` (`demo32_int8_s7`)** | **9,692 B** | **9.24 MB** | **2.97×** | `0.112` / `0.049` | **0/20** *(total collapse)* |
+| Initial head | 18 | 0 | 5/20 | 5/20 | 10/40 |
+| Round 1 | 18 | 3 | 11/20 | 13/20 | 24/40 |
+| Round 2 | 18 | 6 | **14/20** | **17/20** | **31/40** |
 
-- **Takeaway:** `fp16` cuts replay memory by **1.79×** with zero closed-loop loss (`11/20`), whereas per-state `int8` feature quantization (~3 cm action drift) collapses closed-loop grasping completely (`0/20`).
+The combined rate rose from 25% to 77.5%. We used validation to select the head and had used the development starts in earlier work. The combined score describes these 40 starts. An independent [five-task evaluation](mindpi-control-20261211.md) used a different teacher and new layouts.
+
+### What changed between rounds?
+
+- **Teacher demand fell.** The student solved 3/8 practice starts in round one and 4/8 in round two. PEAR's share of macro actions fell from 33.2% to 13.4%. Its calls dropped from 66 to 46.
+- **Most teacher work never entered the pool.** All five requested demonstrations failed. They consumed 103 of 112 calls. PEAR supplied nine corrections, of which the final pool retained six to keep at least 75% of its states from demonstrations.
+- **Head fitting took seconds.** The [timeline](assets/full-system-4090/live/timeline.jsonl) records about 78 minutes from the first round's start to the second round's end. Fitting took 15 and 11 seconds. Teacher requests, validation, evaluation and waiting for other experiments accounted for most of the time.
+
+[Round log](assets/full-system-4090/live/rounds.jsonl) · [Round 1 evaluation](assets/full-system-4090/live/r1_report_30_49_summary.json) · [Round 2 evaluation](assets/full-system-4090/live/r2_report_30_49_summary.json) · [Learning curve](poster/fig6b-learning-curve.png)
+
+<details>
+<summary>Candidate scores, deployment decisions and runtime</summary>
+
+Each candidate used the same training pool within its round. The gate rejected candidates that scored 2/20 in round one and 9/20 in round two. Both winning heads trained for 1,600 updates with seed 7.
+
+| Round | Candidate | Validation | Gained / lost vs. incumbent | Decision |
+|---|---|---:|---:|---|
+| 1 | `fresh_u400_s7` | 10/20 | +7 / −2 | Passed, runner-up |
+| 1 | `fresh_u400_s11` | 2/20 | +1 / −4 | Rejected |
+| 1 | `fresh_u1600_s7` | 11/20 | +8 / −2 | Deployed |
+| 2 | `fresh_u400_s7` | 9/20 | +3 / −5 | Rejected |
+| 2 | `fresh_u1600_s7` | 14/20 | +4 / −1 | Deployed |
+
+[Round 1 gate](assets/full-system-4090/live/r1_gate.json) · [Round 2 gate](assets/full-system-4090/live/r2_gate.json) · [Round 1 pool](assets/full-system-4090/live/r1_pool.json) · [Round 2 pool](assets/full-system-4090/live/r2_pool.json)
+
+The desktop RTX 4090 ran simulation, encoding, control, fitting and validation in separate ordered processes. The P0 check reproduced the [initial head](assets/multi-budget-opd/warm/22b-forward_kl.pt) at 5/20 on validation with 77.1–77.5 ms median inference. The student used PyTorch 2.13.0+cu130 and Transformers 5.22.2.
+
+A separate Modal B200 served `mit-han-lab/Qwen3.8-27B-PEAR-NVFP4` asynchronously at revision `550e58fc944fce57739253a9a880b7615177acc5`. The server used vLLM 0.28.0, Transformers 5.10.4, `max_num_seqs=8` and model name `pear-27b-nvfp4-550e58fc-low`. Median latency was 13.0–15.6 seconds per two-draw turn.
+
+</details>
+
+## Scheduling and energy
+
+The P1 stress test replayed archived observations and PEAR delays on a desktop RTX 4090. It released one decision every 800 ms with a 100 ms deadline. Each arrival triggered two candidates with 400 updates and 280 gate decisions each.
+
+| Mode | Decisions over 100 ms | p99 | Updates/hour | Average power |
+|---|---:|---:|---:|---:|
+| Inference alone | 7/375 (1.9%) | 103.7 ms | 0 | 62.3 W |
+| **Scheduled GPU** | **38/750 (5.1%)** | **106.9 ms** | **43,252** | **202.8 W** |
+| Unscheduled GPU | 340/750 (45.3%) | 152.1 ms | 48,057 | 217.7 W |
+| Unscheduled CPU | 219/375 (58.4%) | 164.9 ms | 48,096 | 165.9 W |
+
+`ResourceGate` reduced the miss rate **8.9×** relative to unscheduled GPU training, kept 90% of its update rate and completed eight of ten rounds. The p99 response time was 3.2 ms above inference alone. Even inference alone missed some deadlines.
+
+The median head swap took 6.6 ms. Training added 147.2 MB of allocated GPU memory. Energy per decision fell from 173.9 J to 162.0 J relative to unscheduled GPU training.
+
+[Full timing and power table](assets/full-system-4090/stress/stress.md) · [Raw measurements](assets/full-system-4090/stress/stress_summary.json) · [Stress test figure](poster/fig6a-stress-test.png)
+
+## Corrections versus demonstrations
+
+The P3 comparison held the pool size at 32 states. We trained fresh heads using the same 2:1 replay recipe and compared their validation scores against the earlier three-seed demonstration reference.
+
+| Training pool | Initialization | Seeds | Successes per seed out of 20 | Mean |
+|---|---|---|---|---:|
+| Demonstrations + corrections | Fresh | 7, 11, 23 | 5, 0, 3 | 2.67 |
+| Demonstrations + corrections | Initial head | 7, 11 | 6, 5 | 5.50 |
+| Demonstrations, recipe check | Fresh | 7 | 8 | 8.00 |
+| Demonstrations, reference | Fresh | 7, 11, 23 | 11, 15, 9 | 11.67 |
+
+The fresh correction heads fell well short of the 10.67/20 target, set one success below the demonstration reference. We kept demonstrations as the majority of the replay pool. The live learning curve measures the full system, including retraining and candidate selection. It cannot isolate the benefit of corrections.
+
+[Evaluation group 1](assets/full-system-4090/fair/eval_g1_summary.json) · [Evaluation group 2](assets/full-system-4090/fair/eval_g2_summary.json) · [Comparison figure](poster/fig-p3-fair-corrections.png)
+
+## Model size and replay storage
+
+The earlier P4a profile measured a different workload from the full replay stress test. On the same [32-state demonstration study](assets/multi-budget-opd/README.md), the larger encoder solved 11 more development starts.
+
+| Student | Peak GPU memory | Inference p99 | p99 with shadow updates | Successes on 30–49 |
+|---|---:|---:|---:|---:|
+| SmolVLM2-500M | 1.10 GB | 51.7 ms | 70.1 ms | 5/20 |
+| SmolVLM2-2.2B | 4.56 GB | 76.7 ms | 91.7 ms | 16/20 |
+
+P4b changed the precision of stored replay features while keeping gripper and history columns exact. With seed 7, FP16 matched the earlier FP32 reference of 11/20. The fresh FP32 rerun scored 8/20. The INT8 head failed every validation start.
+
+| Format | Bytes/state | MiB per 1,000 states | Size reduction | Validation |
+|---|---:|---:|---:|---:|
+| FP32 rerun | 28,792 | 27.46 | 1.00× | 8/20 |
+| [FP16](assets/full-system-4090/extras/demo32_fp16.pt.json) | 16,056 | 15.31 | 1.79× | [11/20](assets/full-system-4090/extras/eval_fp16_summary.json) |
+| [INT8](assets/full-system-4090/extras/demo32_int8.pt.json) | 9,692 | 9.24 | 2.97× | [0/20](assets/full-system-4090/extras/eval_int8_summary.json) |
+
+[Device profile](assets/simple-handoff/concurrent-scheduler-profile.json) · [Footprint figure](poster/fig6d-tinyml-extras.png)

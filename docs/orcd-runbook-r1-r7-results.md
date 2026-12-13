@@ -1,6 +1,6 @@
 # Hardware validation of R1–R7 and remote PEAR latency
 
-[Experiment protocol](hardware-validation.md) · [Measurement files](assets/orcd-runbook-r1-r7/)
+[Experiment protocol](design/hardware-validation.md) · [Measurement files](assets/orcd-runbook-r1-r7/)
 
 **Date:** December 2, 2026  
 **Environment:** MIT ORCD (`NVIDIA L40S 48 GB` & `NVIDIA H200 141 GB`) + Local `NVIDIA RTX 4090 24 GB`  
@@ -21,7 +21,7 @@
 | **R4** | Do state-selection weights (`error`, `lepig`, `nll_lepig`, `nll`) beat uniform? | ORCD L40S, `fit_arm.py` (`Job 5`) | All collapsed on single-step `opd32` at `400` upd: `baseline: 1/20`, `nll_lepig: 1/20`, `error: 0/20`, `lepig_only: 0/20`, `nll: 0/20`. | **Reweighting alone cannot rescue contradictory single-step OPD labels.** Fix data/update regime first (no benefit from `error` / `lepig` / `nll_lepig` over uniform on this pool). |
 | **R5** | Replay policy & old-task forgetting (`Object0`)? | ORCD L40S, `fit_arm.py` (`Job 1` + `Job 9`) | `no_replay: 0/20` (total collapse); `recent_half (seed 7): 12/20` on `10–29` (`23/40` total), but **`seed 11: 5/20`** (`12/40` total; 2-seed mean `17.5/40` ≈ `17/40` matched `400`-upd `warm18` control). `Object0 10–19`: all arms `0/10` (parent already `0/10`). | **Keep demonstration replay (`no_replay` collapses to `0/20`).** High seed variance on small subsets (`23/40` vs `12/40`) means single-seed subset gains must not be overclaimed. |
 | **R6** | Which OOD takeover signal qualifies (`AUROC`, `fire_in`, `fire_ood`, `ρ`)? | ORCD L40S, `signal_check.py` (`Object1 10–29` vs unseen `Object2 10–19`) | `laplace`: `AUROC = 0.74`, `ρ = 0.62`, `fire_in = 12%`, `fire_ood = 22%` (2% shy of 24% gate); `spread`: `0.68`, `35%`, `ρ = 0.26`; `ensemble`: `0.68`, `24%`, `ρ = 0.38`. | **Strict pre-registered decision: `adaptive_audit`** (`none qualifies`). `laplace` is the strongest signal (`ρ = 0.62` with student error) and borderline on OOD separation (`0.74`). |
-| **R7** | Does concurrent training break real-time student control? | ORCD L40S (`Job 1`) vs RTX 4090 (`Phase 4`) | **Unscheduled CPU `fit_arm` (L40S): FAIL (`8.10×`)** — solo `48.6 ms` p99 → concurrent `393.9 ms` p99. **Paced GPU shadow scheduler (4090): PASS** — `76.7 ms` → `91.7 ms` p99 (< 10 Hz, `4.31 GiB`). | **Do NOT run unscheduled CPU `fit_arm` alongside the control loop.** Use paced GPU shadow-student updates with atomic swaps (or isolate CPU cores/process priority). |
+| **R7** | Does concurrent training break real-time student control? | ORCD L40S (`Job 1`) vs RTX 4090 (`Phase 4`) | **Unscheduled CPU `fit_arm` (L40S): FAIL (`8.10×`)** — solo `48.6 ms` p99 → concurrent `393.9 ms` p99. **Paced GPU shadow scheduler (4090): PASS** — `76.7 ms` → `91.7 ms` p99 (< 100 ms, `4.31 GiB`). | **Do NOT run unscheduled CPU `fit_arm` alongside the control loop.** Use paced GPU shadow-student updates with atomic swaps (or isolate CPU cores/process priority). |
 | **Teacher** | Separate-GPU PEAR server latency (zero offload)? | ORCD **H200 141 GB** (`Job 2`) | `n = 87` completed calls (`Qwen3.8-27B-PEAR-NVFP4`): **`p50 = 68.7 s`, `p95 = 214.5 s`**, `min = 15.6 s`, `max = 428.2 s`. | **Teacher must be fully asynchronous/off-path.** Even on a dedicated H200, PEAR reasoning is ~1,000× slower than the 13–20 Hz student control loop. |
 
 ---
@@ -116,8 +116,8 @@ Evaluated on `demos32` (`2.2B` NLL) across `20` in-distribution `Object1` starts
 | Setup | Hardware | Student Backbone | Control Solo `p50 / p95 / p99` | Concurrent `p50 / p95 / p99` | Ratio / Status |
 |---|---|---|---|---|---|
 | **R7 Unscheduled CPU `fit_arm`** (`Job 1`) | ORCD `NVIDIA L40S` | `2.2B` (GPU) + `fit_arm` (CPU) | `44.2 / 47.2 / 48.6 ms` | **`317.4 / 389.2 / 393.9 ms`** | **`8.10×` p99 (FAIL 1.1×)** |
-| **Paced GPU Shadow Scheduler** (`Phase 4`) | Local `RTX 4090` | `500M` (GPU) + shadow (GPU) | `50.0 / 51.0 / 51.7 ms` | **`59.6 / 68.7 / 70.1 ms`** | `1.36×` p99 (< 10 Hz, `1.065 GiB`, swap `18.2 ms`) |
-| **Paced GPU Shadow Scheduler** (`Phase 4`) | Local `RTX 4090` | `2.2B` (GPU) + shadow (GPU) | `74.4 / 76.1 / 76.7 ms` | **`74.5 / 90.5 / 91.7 ms`** | **`1.20×` p99 (< 10 Hz, `4.307 GiB`, swap `9.0 ms`)** |
+| **Paced GPU Shadow Scheduler** (`Phase 4`) | Local `RTX 4090` | `500M` (GPU) + shadow (GPU) | `50.0 / 51.0 / 51.7 ms` | **`59.6 / 68.7 / 70.1 ms`** | `1.36×` p99 (< 100 ms, `1.065 GiB`, swap `18.2 ms`) |
+| **Paced GPU Shadow Scheduler** (`Phase 4`) | Local `RTX 4090` | `2.2B` (GPU) + shadow (GPU) | `74.4 / 76.1 / 76.7 ms` | **`74.5 / 90.5 / 91.7 ms`** | **`1.20×` p99 (< 100 ms, `4.307 GiB`, swap `9.0 ms`)** |
 | **Separate-GPU PEAR Server** (`Job 2`) | ORCD `NVIDIA H200` | `Qwen3.8-27B-PEAR-NVFP4` (0 offload) | `n = 87` requests | **`p50 = 68.7 s`, `p95 = 214.5 s`** | `min = 15.6 s`, `max = 428.2 s` (async mandatory) |
 
 ---

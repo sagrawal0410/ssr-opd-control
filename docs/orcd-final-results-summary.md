@@ -1,22 +1,19 @@
-# MIT 6.5940 Final Project — Verified Poster & Presentation Results
+# Early PEAR experiments on MIT ORCD and the RTX 4090
 
-**Project:** *On-Policy Distillation for Adaptive Teacher–Student Robot Control*  
-**Authors:** Shaurya Agrawal, Suraj Reddy, Humaid Alhuthali  
-**Repository:** `https://github.com/sagrawal0410/ssr-opd-control` (latest verified commits: `7301a18` 4090 Phases 2–5B + parent-preservation demos; `b2adc3a` ORCD `R1–R7` runbook validation + receipts)  
-**Hardware & Spend:** Local `NVIDIA RTX 4090 24 GB` + MIT ORCD (`NVIDIA L40S 48 GB` & `NVIDIA H200 141 GB`). **Total cloud/Modal spend: `\$0`.**  
+These studies informed the [final PEAR experiment](full-system-4090-results.md). The early runs used the local RTX 4090 and MIT ORCD L40S and H200 GPUs. The later poster run used a separate Modal B200 for PEAR.
+
+[RTX 4090 snapshot](https://github.com/sagrawal0410/ssr-opd-control/tree/7301a18347069d64c4c1f2d48737a9a7f07da282) · [ORCD snapshot](https://github.com/sagrawal0410/ssr-opd-control/tree/b2adc3a92fc7c73bb97f72cedc7063f5bed8679e) · [Hardware study](orcd-runbook-r1-r7-results.md)
+
 **Runtime Integrity:** All reported results ran in exact-matched CUDA environments (`torch 2.13.0+cu130`, `transformers 5.22.2`, `pillow 13.0.0`, `numpy 2.2.6`; ORCD `.venv-cu130` verified vs RTX 4090 at `VLM_semantic_cur` cosine `0.999998`, `Spatial_RGB_cur` diff `0.00000`, and exact step-count reproduction `114/112/115` on starts `30–32`, plus exact `5/20` warm & `11/20` demos32 reproduction on `10–29`). Earlier mismatched `torch 2.11+cu128 / transformers 4.57.6` ORCD runs (`0/625`) are excluded as invalid.  
 **Evaluation Split Discipline:** Primary LIBERO task `Object1` (pick cream cheese into basket), evaluated with **teacher assistance disabled (`teacher_calls = 0`)** across two 20-start sets: `30–49` (development/held-out split) and `10–29` (additional frozen split; note `10–19` has historical project use with a numerical teacher, `20–29` untouched — neither is described as globally virgin), plus `N = 40` combined (`10–49`). All $p$-values below are **exact two-sided paired McNemar tests** unless noted.
 
 ---
 
-## Executive Takeaway (Honest, Unvarnished Thesis)
+## Main observations
 
-1. **What decisively works:** Scaling the frozen VLM backbone (`500M → 2.2B`) and switching from deterministic MSE to **two-draw distributional forward-KL (NLL)** boosts closed-loop native success on `Object1` from **`10/40` (25.0%, warm-start)** and **`11/40` (27.5%, MSE)** to **`25.7/40` (64.2%, 3-seed mean: `27/40`, `28/40`, `22/40`; all 3 seeds $p < 0.005$)**. At matched total PEAR API calls (`R3`), **2 draws on 50% of states beat 1 draw on 100% of states `7/20 vs 1/20` ($p = 0.031$)**.
-2. **Real-time systems necessity proven on hardware:** Even on a dedicated **H200 (141 GB)** with zero offload, `Qwen3.8-27B-PEAR-NVFP4` takes **`68.7 s` p50 / `214.5 s` p95** (`n = 87`). Meanwhile, running unscheduled concurrent CPU updates alongside the GPU student (`R7`, L40S) blows up control p99 **`8.10×`** (`48.6 → 393.9 ms`). Our **paced GPU shadow-student scheduler with atomic checkpoint swaps (`Phase 4`, RTX 4090)** keeps `2.2B` student control at **`91.7 ms` p99 (< 10 Hz, `4.31 GiB` VRAM)**.
-3. **Honest verdict on Online / On-Policy Distillation (OPD):** Under a frozen VLM + 128-wide single MLP action head (`1.89M` params) at low label budgets (`18–53` states), **no single-step or handoff OPD method reliably beat clean matched-budget off-policy demonstrations (`27/40`) or consistently beat a well-converged `400`-step full-batch `warm18`-only control (`17/40`) across seeds.**
-4. **Mechanistic root causes & partial mitigations:** Once the `2.2B` student lifts the object, it succeeds **`94–100%`** of the time; every OPD regression is a **`2–4 cm` pre-grasp XY drift** induced by mixing recovery / `17–25 cm` student-vs-teacher phase-contradiction states (or fumbling demos like `TRAIN2`) into a single small head. Crucially, **open-loop NLL fails to predict closed-loop drift (`R1` Spearman `ρ = 0.14`, UNSAFE)** — even parent-KL anchoring that holds open-loop XYZ drift to **`0.117 cm`** still loses 2/3 parent starts in closed-loop visual feedback (`7301a18`). Filtering failed/disagreeing rescues (`2/40 → 10/40` on 4090; `5/40 → 13/40` on ORCD, $p = 0.0386$), tight Trust-Region KL (`7/40 → 22/40`, holding `16/20` on `30–49`), and Round-1 clean handoff rescue (`9/40 → 13/40`, newly solving `start37` at step 117) mitigate collapse and solve new individual starts, but cannot eliminate single-head interference.
-
----
+- **Student training.** With 32 demonstration states, the 2.2B student trained with two-draw NLL solved 27, 28 and 22 of 40 starts across three seeds. The MSE reference solved 11. This comparison uses teacher demonstrations throughout.
+- **Control latency.** The H200 teacher took 68.7 seconds per turn at the median. On the L40S, unpaced CPU updates raised student p99 latency from 48.6 to 393.9 ms. The [separate desktop benchmark](full-system-4090-results.md#scheduling-and-energy) evaluated the scheduler on a different workload.
+- **On-policy corrections.** At these small label budgets, the tested correction policies did not consistently beat demonstration replay across seeds. Small changes before the grasp could determine the outcome. Open-loop loss alone was a poor guide to deployment.
 
 ## Pillar 1 — Distributional Objective (2-Draw Forward-KL / NLL) & VLM Capacity
 
@@ -60,8 +57,8 @@
 | System Configuration | Hardware | Control Solo `p50 / p95 / p99` | Concurrent `p50 / p95 / p99` | Overhead / Key Metric |
 |---|---|---|---|---|
 | **Unscheduled CPU `fit_arm` (`R7`, `Job 1`)** | ORCD `L40S 48 GB` (`2.2B`) | `44.2 / 47.2 / 48.6 ms` | **`317.4 / 389.2 / 393.9 ms`** | **`8.10×` p99 slowdown — FAILS 1.1× real-time bound** |
-| **Paced GPU Shadow Scheduler (`Phase 4`)** | Local `RTX 4090` (`500M`) | `50.0 / 51.0 / 51.7 ms` | **`59.6 / 68.7 / 70.1 ms`** | `1.36×` p99 (< 10 Hz), `1.065 GiB` VRAM, atomic swap `18.2 ms` |
-| **Paced GPU Shadow Scheduler (`Phase 4`)** | Local `RTX 4090` (`2.2B`) | `74.4 / 76.1 / 76.7 ms` | **`74.5 / 90.5 / 91.7 ms`** | **`1.20×` p99 (< 10 Hz)**, `4.307 GiB` VRAM, atomic swap `9.0 ms` |
+| **Paced GPU Shadow Scheduler (`Phase 4`)** | Local `RTX 4090` (`500M`) | `50.0 / 51.0 / 51.7 ms` | **`59.6 / 68.7 / 70.1 ms`** | `1.36×` p99 (< 100 ms), `1.065 GiB` VRAM, atomic swap `18.2 ms` |
+| **Paced GPU Shadow Scheduler (`Phase 4`)** | Local `RTX 4090` (`2.2B`) | `74.4 / 76.1 / 76.7 ms` | **`74.5 / 90.5 / 91.7 ms`** | **`1.20×` p99 (< 100 ms)**, `4.307 GiB` VRAM, atomic swap `9.0 ms` |
 | **Separate-GPU PEAR Server (`Job 2`)** | ORCD `H200 141 GB` (0 offload) | — | **`68.7 s` p50 / `214.5 s` p95** | `n = 87` calls (`min 15.6 s`, `max 428.2 s`) — ~1,000× slower than control loop |
 | **Local PEAR Lease (`Phase 5B`)** | Local `RTX 4090` (0 offload) | — | **`50.8 s` median** | `100` clean K=2 pairs (`104` attempted) in `6755 s` |
 
@@ -137,7 +134,7 @@ We ran the unmodified PR #1 evaluation suite (`18/18` unit tests passing in `0.7
    - `R4`: Selection weights (`error: 0/20`, `lepig: 0/20`, `nll_lepig: 1/20`, `nll: 0/20`; `Job 4` rescue `nll_lepig: 1/40`) do not rescue single-head OPD interference.
    - `R5`: `no_replay` collapses (`0/20`) → replay is mandatory.
    - `R6`: `laplace` strongest (`AUROC = 0.74`, `ρ = 0.62`, `12% → 22%`, 2% shy of 24% floor) → pre-registered decision `adaptive_audit`.
-   - `R7`: Unscheduled CPU `fit_arm` fails (`8.10×`, `393.9 ms` p99); 4090 paced GPU shadow scheduler passes (`91.7 ms` p99 < 10 Hz).
+   - `R7`: Unscheduled CPU `fit_arm` fails (`8.10×`, `393.9 ms` p99); 4090 paced GPU shadow scheduler passes (`91.7 ms` p99 < 100 ms).
 
 ---
 

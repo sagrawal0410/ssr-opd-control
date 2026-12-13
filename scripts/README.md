@@ -1,4 +1,6 @@
-# Scripts
+# Experiment scripts
+
+[Source map](../src/README.md) · [Study results](../docs/README.md) · [Laptop experiment](../docs/public-experiment.md)
 
 Start in the [repository root](../README.md) with Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
@@ -27,6 +29,6 @@ New rollouts require LIBERO, the appropriate weights and the experiment-specific
 | MindPI on five tasks | [Prepare the pools and run two rounds](../docs/mindpi-poster-20261211.md#reproducing-the-run) | [Round driver](run_mindpi_poster.py), [Laplace selection and head fitting](mindpi_poster_learning.py), [student rollouts](mindpi_poster_rollouts.py) |
 | Matched label budgets | [Controls and evaluation](../docs/mindpi-control-20261211.md#reproduction-and-data-files) | [Demo controls](mindpi_control.py), [policy lock and evaluation](mindpi_control_eval.py), [paired statistics](mindpi_control_stats.py) |
 
-## Other utilities
+## Diagnostics and earlier work
 
 The `diagnose_*` and `probe_*` scripts investigate individual failure modes. The `bootstrap_pear_*` scripts cover earlier teacher and student checks. [Sandbox experiments](run_experiments.py) use a mock scheduler environment. For the CPU training objective, see [simple_opd_train.py](simple_opd_train.py).

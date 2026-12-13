@@ -1,22 +1,36 @@
+# Python and local environments
 .venv/
 .venv-*/
-.tools/
-external/
 __pycache__/
 *.py[cod]
+*.egg-info/
 .pytest_cache/
 .ruff_cache/
-tmp/
-runs/
-/output/
+.coverage
+htmlcov/
 dist/
+build/
+
+# Machine-specific settings and dependencies
 .env
-*.egg-info/
+.env.*
+!.env.example
+.tools/
+external/
 .DS_Store
 
-# Local numerical-teacher exports contain private build-path metadata.
-# Preserve the audited original bundles without publishing their binaries.
+# Run outputs and local reports
+.bg-logs/
+tmp/
+runs/
+results/
+/output/
+*.jsonl
+!docs/assets/full-system-4090/live/rounds.jsonl
+!docs/assets/full-system-4090/live/timeline.jsonl
+!docs/assets/live-demo-rehearsal-20261203-fresh/dashboard/events.jsonl
+!docs/assets/live-demo-rehearsal-20261203-fresh/receipts/rounds.jsonl
+
+# Keep the original numerical-teacher bundles local. They contain machine paths.
 artifacts/butter-v4/
 artifacts/cream-cheese-v4/
-results/
-*.jsonl

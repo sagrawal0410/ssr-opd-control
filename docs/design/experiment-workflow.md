@@ -1,9 +1,6 @@
-# Scheduler and OPD experiment workflow
+# Experiment design for scheduling and distillation
 
-This is the end-to-end procedure to test the scheduler's decisions on the real system and pick the
-best one. It has three stages. Stage 1 runs on any CPU in about 10 minutes. Stage 2 needs the 4090
-but **no new PEAR labels**. Stage 3 needs PEAR. Run them in order: each stage narrows what the next,
-expensive stage has to test.
+This earlier plan covers synthetic tests, archived labels and proposed teacher interventions. See the [hardware comparisons](../orcd-runbook-r1-r7-results.md) and the [final PEAR measurements](../full-system-4090-results.md) for the experiments that ran.
 
 | Decision under test | Where it lives | Stage |
 |---|---|---|
@@ -12,7 +9,7 @@ expensive stage has to test.
 | Replay buffer (all, FIFO, balanced, LEPIG-curated) | `fit_arm.py` `replay` | 1, 2 |
 | Whether to train / when to stop, and whether to deploy the result | `fit_arm.py` `decision`, `promotion` | 1, 2 |
 | Which states to send to PEAR | `experiments/real/rank_queries.py --policy` | 1, 3 |
-| Who acts: handoff, takeover on OOD, hindsight relabeling | `experiments/real/handoff_adapter.py` + `opd_control/handoff/controller.py` | 1, 3 |
+| Who acts: handoff, takeover on OOD, hindsight relabeling | `experiments/real/handoff_adapter.py` + `src/opd_control/handoff/controller.py` | 1, 3 |
 
 All real-system code keeps the same file contracts:
 - `rank_queries.py` writes the same `selection.json` as `scripts/ensemble_query_selection.py`.
@@ -46,19 +43,17 @@ All real-system code keeps the same file contracts:
 ## Stage 0: setup and checks (30 minutes)
 
 ```bash
-uv pip install -e ".[dev]"            # team deps + edge_scheduler, opd_control, opd_sim, experiments
-python -m pytest -q tests/test_opd_sim.py          # new scheduler components (12 tests, CPU)
-python -m pytest -q                                # full suite
+uv sync --locked --python 3.11 --extra dev --extra vlm
+.venv/bin/python -m pytest -q tests/test_opd_sim.py
+.venv/bin/python -m pytest -q
 ```
 
-Edge box: the robotics setup the team already uses (`scripts/setup_robotics_4090.py`). PEAR machine:
-the vLLM server per `docs/teacher-4090.md` (or PEAR's own launcher on a Blackwell GPU). Pin `PEAR_MODEL`, reasoning effort and temperature, and record
-them with every run. A change in teacher settings changes the teacher distribution.
+For the robot runs, follow the [student environment instructions](../../live_demo/SETUP_LIVE_RUN.md#2-prerequisites-both-machines). Keep the teacher model, reasoning effort, sampling temperature and server version fixed within each comparison.
 
 ## Stage 1: simulator pre-screen (any CPU, about 10 minutes)
 
 ```bash
-python -m opd_sim.experiments --seeds 8 --out runs/opd_sim
+.venv/bin/python -m opd_sim.experiments --seeds 8 --out runs/opd_sim
 ```
 
 `opd_sim` is a fast stand-in calibrated to the measured numbers above. It has:
@@ -69,7 +64,7 @@ python -m opd_sim.experiments --seeds 8 --out runs/opd_sim
 - an OOD shift at the end.
 
 Each experiment changes one decision against a fixed reference, over 8 paired seeds. The results and
-how to read them are in [`docs/opd-sim-results.md`](opd-sim-results.md). Use them only to choose which
+how to read them are in [`docs/design/opd-sim-results.md`](opd-sim-results.md). Use them only to choose which
 arms are worth spending PEAR time on. They are not evidence about LIBERO.
 
 ## Stages 2–4 on the real system
@@ -131,5 +126,5 @@ The runbook says how to write the plain-language decision summary at the top.
 
 ## Where each design choice came from
 
-[`docs/opd-sim-results.md`](opd-sim-results.md) has the simulator evidence behind each default.
-[`docs/scheduler_design.md`](scheduler_design.md) has the rationale for the scheduler's timing and safety design.
+[`docs/design/opd-sim-results.md`](opd-sim-results.md) has the simulator evidence behind each default.
+[`docs/design/scheduler_design.md`](scheduler_design.md) has the rationale for the scheduler's timing and safety design.

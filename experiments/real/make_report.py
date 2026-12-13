@@ -58,7 +58,7 @@ def main() -> None:
     else:
         L += [
             "Not run. Expected `runs/profile/profile.json` "
-            "(see `docs/hardware-validation.md`, Stage 0).",
+            "(see `docs/design/hardware-validation.md`, Stage 0).",
             "",
         ]
 
@@ -149,7 +149,7 @@ def main() -> None:
     else:
         L += ["No real-system decisions yet.", ""]
     L += ["Defaults that stay unless the evidence above overturns them (from the simulator pre-screen, "
-          "`docs/opd-sim-results.md`): two-draw NLL objective; NLL-gap (× LEPIG when updates are scarce) "
+          "`docs/design/opd-sim-results.md`): two-draw NLL objective; NLL-gap (× LEPIG when updates are scarce) "
           "sample weights; keep every labeled state; fixed updates per label with a fresh-label promotion "
           "gate; adaptive handoff with an ensemble-disagreement takeover gate.", ""]
     sims = sorted(Path(a.runs, "opd_sim").glob("*.md"))

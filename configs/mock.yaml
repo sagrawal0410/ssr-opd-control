@@ -35,7 +35,7 @@ value_planner:
   exploration_epsilon: 0.10
   forgetting_penalty: 1.0
   # Opportunity cost of local GPU time (utility per ms). The spec example 1e-4 makes every
-  # job a SKIP at these proxy gains; see docs/scheduler_design.md (coefficient sensitivity).
+  # job a SKIP at these proxy gains; see docs/design/scheduler_design.md (coefficient sensitivity).
   time_cost_coefficient: 1.0e-6
   horizon_weight: 1.0
   min_score_to_train: 0.0

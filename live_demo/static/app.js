@@ -193,6 +193,7 @@ const empty = (el, msg) => { el.innerHTML = `<div class="empty">${esc(msg)}</div
 // ------------------------------------------------------------------ header + right-now strip
 function renderHeader(M, now) {
   const el = (id) => document.getElementById(id);
+  el('simulated').hidden = M.run?.simulated !== true;
   const elapsed = M.run ? now - M.t0 : 0;
   el('clock').textContent = clock(elapsed);
   const rn = M.curRound;

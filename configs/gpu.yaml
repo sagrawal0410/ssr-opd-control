@@ -4,7 +4,7 @@
 #       tune --hidden/--layers/--chunk-tokens/--vocab to approximate the real student)
 #   2. python -m edge_scheduler.cli compare --config configs/gpu.yaml --set cost_model.source=profile
 #      -> the deterministic mock now resamples MEASURED durations instead of proxies.
-# Replace the surrogate with the real student via edge_scheduler/adapters.py once it exists.
+# Replace the surrogate with the real student via src/edge_scheduler/adapters.py.
 
 runtime:
   clock: virtual

@@ -1,10 +1,11 @@
-# Multi-Task Non-PEAR Qwen VLA (`MindPI`) Distillation & On-Policy Distillation (OPD) Study
+# MindPI distillation with a 500M student
 
 The [two-round poster experiment](mindpi-poster-20261211.md) adds Laplace handoff and closed-loop deployment to a 2.2B student. It scored 15 → 41 → 42 successes on 100 separate evaluation starts.
 
-**Date:** 2026-12-08 / 2026-12-09  
-**Hardware:** Local NVIDIA RTX 4090 (`opd-pc`, 24 GB VRAM, `$0` cloud spend)  
-**Verified Receipts:**
+We ran this early five-task experiment on a local 24 GB RTX 4090 on December 8–9. See the [replication](mindpi-replication-20261211.md) for additional layouts and the [matched-budget study](mindpi-control-20261211.md#separate-500m-check) for demonstration controls.
+
+## Inputs and results
+
 - `docs/assets/mindpi-multitask-20261208/final_report.json` (8-demo + OPD round)
 - `docs/assets/mindpi-multitask-20261208/lowdata_report.json` (2-demo + OPD sample-efficiency curve)
 - `docs/assets/mindpi-multitask-20261208/report_8demo_capped.json` (8-demo capped-weight ablation)

@@ -3,11 +3,23 @@ import hashlib
 import json
 from pathlib import Path
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 import numpy as np
 import pytest
 
 from live_demo.live_loop import DEFAULTS, LiveLoop, validate_start_pools
+
+
+@pytest.mark.parametrize("dry", [True, False])
+def test_dashboard_flags_only_dry_runs(tmp_path, dry):
+    loop = object.__new__(LiveLoop)
+    loop.cfg, loop.rd, loop.tel, loop.dry = DEFAULTS, tmp_path, Mock(), dry
+    loop._emit_run_start()
+    loop.tel.emit.assert_called_once()
+    event = loop.tel.emit.call_args
+    assert event.args == ("run_start",)
+    assert event.kwargs["simulated"] is dry
 
 
 @pytest.fixture

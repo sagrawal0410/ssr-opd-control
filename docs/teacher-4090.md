@@ -1,11 +1,10 @@
-# PEAR teacher on an RTX 4090
+# Standalone PEAR server on an RTX 4090
+
+Use this guide for local teacher compatibility tests. The [poster experiment](full-system-4090-results.md) ran the student on the RTX 4090 and served PEAR separately on a B200.
 
 ## Official compressed checkpoint with vLLM
 
-The first compatibility test uses the official mixed NVFP4/FP8 checkpoint with
-standard vLLM 0.28.0. Its Marlin backend supports Ada GPUs; this does not imply
-that PEAR's own Blackwell-specific server launcher supports the 4090. Actual
-model loading, VRAM headroom, throughput, and robot quality still need testing.
+The local test uses the mixed NVFP4/FP8 checkpoint with vLLM 0.28.0 and the Marlin backend. See the [tested configuration](#tested-faster-configuration) for the offload settings and measured speed.
 
 ```bash
 uv venv --python 3.11 .venv-vllm

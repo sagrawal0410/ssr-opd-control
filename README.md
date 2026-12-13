@@ -2,22 +2,26 @@
 
 # Act on the Fly
 
-**On-policy distillation for adaptive teacher–student robot control**
+**Distributional on-policy distillation for robot control**
 
 Shaurya Agrawal · Suraj Reddy · Humaid Alhuthali<br>
-Massachusetts Institute of Technology · 6.5940 TinyML
+MIT 6.5940 · TinyML
 
-[**Watch the 90-second demo**](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) &nbsp; · &nbsp; [Results PDF](docs/assets/mindpi-control-20261211/MindPI-OPD-validation.pdf) &nbsp; · &nbsp; [Documentation](docs/README.md) &nbsp; · &nbsp; [Poster figures](docs/poster/README.md)
+[**Watch the 90-second demo**][film] &nbsp; · &nbsp; [Run on CPU](#quickstart) &nbsp; · &nbsp; [Results](#results) &nbsp; · &nbsp; [Poster figures](docs/poster/README.md) &nbsp; · &nbsp; [Documentation](docs/README.md)
 
-[![Student placing the cream cheese box into a basket in LIBERO, scene and wrist views](docs/demo/rollout.gif)](https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4)
+[![A LIBERO robot picks up the cream cheese box and places it in the basket. Left, scene camera. Right, wrist camera.](docs/demo/rollout.gif)][film]
 
-*One policy, two cameras. The deployed student completes the LIBERO task without teacher calls.*
+*The student completes the task on its own. Both cameras show the same rollout.*
 
 </div>
 
-## Try it on a laptop
+Can a robot learn from the moments when its own grasp goes wrong? We start with two teacher demonstrations, then let the student practice in LIBERO. After a failed attempt, we use Laplace uncertainty to decide whether to request a full demonstration or corrections at states the student visited.
 
-With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run the following from a terminal.
+We keep the vision-language encoder frozen and train small action heads on sampled teacher actions. A candidate replaces the deployed head only if it solves at least **two more of the same 20 validation starts**.
+
+## Quickstart
+
+With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run the experiment on a laptop.
 
 ```bash
 git clone --depth 1 https://github.com/sagrawal0410/ssr-opd-control.git
@@ -25,33 +29,49 @@ cd ssr-opd-control
 uv run scripts/run_public_experiment.py
 ```
 
-This command **rebuilds the published tables and chart** from recorded episodes, then **trains and evaluates three action heads** on CPU using frozen SmolVLM2-500M features. The fresh fits measure action prediction on 20 separate observations. Find the checkpoints, scores and published comparison in `results/public-experiment/`. The first run installs PyTorch and other dependencies. No GPU, credentials or teacher requests are required.
+The command rebuilds the published results from recorded episodes, then trains three fresh action heads on CPU using saved SmolVLM2-500M features. It needs no GPU, API keys or simulator. The first run installs PyTorch.
 
-| To explore | Command |
+Open `results/public-experiment/published/README.md` for robot success rates. The new fits predict actions on 20 separate observations. Their scores go to `results/public-experiment/results.json`. [How to interpret the scores →](docs/public-experiment.md)
+
+| Other ways to explore | From the repository root |
 |---|---|
-| Recorded poster dashboard with six clips | `python3 scripts/present_demo.py` |
-| Live training with a pause before each fit | `uv run scripts/run_public_experiment.py --present` |
-| Results and plots only, standard library | `python3 scripts/reproduce_results.py` |
-
-[Experiment guide](docs/public-experiment.md) · [Presenter notes](docs/demo/README.md) · [Download video](https://raw.githubusercontent.com/sagrawal0410/ssr-opd-control/9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4) · [All scripts](scripts/README.md)
-
-## How it works
-
-A vision-language model observes the scene and a small action head controls the robot. After practice, the system uses Laplace uncertainty to request demonstrations or corrections from a teacher. It fits candidate heads to sampled teacher actions and switches only when the best candidate solves at least two more of the same 20 validation starts. The scheduler fits training work between inference deadlines.
+| Replay the PEAR session with six robot clips | `python3 scripts/present_demo.py` |
+| Rebuild just the tables and figure with standard Python | `python3 scripts/reproduce_results.py` |
 
 ## Results
 
-**Robot learning.** We tested the SmolVLM2-2.2B student with a separate head for each of five LIBERO tasks. All policies acted unassisted on the same 250 fresh starts. The teacher was MindPI, a Qwen3-VL-4B robot policy.
+### PEAR · Can the student improve after a missed grasp?
 
-| Training data | Successes | Success rate |
+On the cream cheese task, the 2.2B student went from **5 to 17 successes in 20 starts** over two rounds. The final head trained on 18 demonstration states and six corrections. PEAR supplied a smaller share of practice actions in round two, falling from 33% to 13%.
+
+| Student | Training states | Validation | Development |
+|---|---:|---:|---:|
+| Two demonstrations | 18 | 5/20 | 5/20 |
+| Round 1 | 21 | 11/20 | 13/20 |
+| Round 2 | 24 | 14/20 | **17/20** |
+
+Validation determined which head to deploy. The development starts had been used in earlier experiments. [PEAR results and deployment decisions](docs/full-system-4090-results.md)
+
+### MindPI · How should we spend the next label?
+
+We tested five tasks across LIBERO Object, Spatial and Goal. Each task had its own head. The 2.2B student acted unassisted on 50 fresh layouts per task.
+
+| Training data | Successes | Rate |
 |---|---:|---:|
-| Two demonstrations per task | 22 / 250 | 8.8% |
-| Additional demonstrations | 121 / 250 | 48.4% |
-| Demonstrations and student-state corrections | 128 / 250 | 51.2% |
+| Two demonstrations per task | 22/250 | 8.8% |
+| Additional demonstrations, uniform replay | 121/250 | 48.4% |
+| Demonstrations + distributional OPD | **128/250** | **51.2%** |
+| Additional demonstrations, weighted replay | 148/250 | 59.2% |
 
-The student improved, but the matched-budget comparison did not establish a clear advantage for corrections. The difference was **+2.8 percentage points** (95% interval −5.2 to +10.8). Changing the replay weights reversed the ranking. [Full study and controls](docs/mindpi-control-20261211.md)
+At the same label budget, corrections beat uniform demonstration replay by seven successes. Changing how often the student replayed demonstrations reversed the ranking. [Task breakdown](docs/mindpi-control-20261211.md) · [Robot clips](docs/demo/paired/README.md) · [Study PDF](docs/assets/mindpi-control-20261211/MindPI-OPD-validation.pdf)
 
-**Real-time scheduling.** On a desktop RTX 4090, ResourceGate reduced 100 ms deadline misses from **45.3% to 5.1%** while retaining 90% of the unscheduled GPU update rate. Inference alone missed 1.9%. This separate test replayed recorded observations and PEAR response times. [System measurements](docs/full-system-4090-results.md)
+### Scheduling · Can learning fit between decisions?
+
+In a separate RTX 4090 replay test, scheduling reduced the share of decisions over 100 ms from **45.3% to 5.1%** while preserving 90% of the update rate. Inference alone missed 1.9%. [Timing and energy measurements](docs/full-system-4090-results.md#scheduling-and-energy)
+
+---
 
 [![Tests](https://github.com/sagrawal0410/ssr-opd-control/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/sagrawal0410/ssr-opd-control/actions/workflows/tests.yml)
-&nbsp; [GPU setup](live_demo/SETUP_LIVE_RUN.md) · [Implementation and data](docs/README.md) · [Experiment archive](https://github.com/sagrawal0410/ssr-opd-control/tree/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82)
+&nbsp; [Source guide](src/README.md) · [Scripts](scripts/README.md) · [GPU setup](live_demo/SETUP_LIVE_RUN.md) · [Presenter notes](docs/demo/README.md)
+
+[film]: https://cdn.jsdelivr.net/gh/sagrawal0410/ssr-opd-control@9ee31a2386eb4e74bf9bbb2dbb850f6b10fda9a7/docs/demo/act-on-the-fly.mp4

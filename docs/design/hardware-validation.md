@@ -1,13 +1,6 @@
-# Validate the scheduler and distillation policy on hardware
+# Hardware validation plan
 
-These experiments compare choices for teacher queries, student training, deployment
-and GPU scheduling. Start with the [experiment workflow](experiment-workflow.md).
-The [simulator results](opd-sim-results.md) and [scheduler design](scheduler_design.md)
-explain the original defaults.
-
-See the [R1–R7 measurements](orcd-runbook-r1-r7-results.md) for completed experiments.
-S3 and S4 below describe the proposed follow-up protocol. The [poster run](full-system-4090.md)
-used a separate set of candidate configurations.
+This [experiment workflow](experiment-workflow.md) tests the controller and training choices from the [synthetic experiments](opd-sim-results.md) and [scheduler design](scheduler_design.md). R1–R7 have [recorded measurements](../orcd-runbook-r1-r7-results.md). S3 and S4 describe proposed follow-ups. The [poster experiment](../full-system-4090.md) used a separate candidate set and has its own [results](../full-system-4090-results.md).
 
 ## 0. Experiments and start splits
 
@@ -65,18 +58,18 @@ export PYTHONPATH=src:scripts                            # every experiments/rea
 ```
 
 These commands install the test environment. For native evaluation, use the pinned
-[student and LIBERO environments](../live_demo/SETUP_LIVE_RUN.md#2-prerequisites-both-machines)
+[student and LIBERO environments](../../live_demo/SETUP_LIVE_RUN.md#2-prerequisites-both-machines)
 and substitute that student interpreter for `.venv/bin/python` in GPU commands below.
 See [robotics setup notes](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/robotics-status.md) for the original installation.
 
-**Sanity check.** Evaluate [the 18-state head](assets/simple-opd-2.2b/demo18-mse-executed.pt) on Object1 TRAIN0 with `scripts/simple_vlm_experiment.py evaluate`. The [recorded run](assets/simple-opd-2.2b/results.json) succeeded at step 108. Resolve discrepancies before comparing policies. Use the [original paired protocol](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/phased-opd-status.md) to define `EVAL_CMD`.
+**Sanity check.** Evaluate [the 18-state head](../assets/simple-opd-2.2b/demo18-mse-executed.pt) on Object1 TRAIN0 with `scripts/simple_vlm_experiment.py evaluate`. The [recorded run](../assets/simple-opd-2.2b/results.json) succeeded at step 108. Resolve discrepancies before comparing policies. Use the [original paired protocol](https://github.com/sagrawal0410/ssr-opd-control/blob/5112f0ac86cecf7bd74ef18ef4d5cafcb9099e82/docs/phased-opd-status.md) to define `EVAL_CMD`.
 
 **Evaluation output contract for this runbook:** every evaluation writes `outcomes.json`, a list of
 `{"start": <int>, "success": <bool>}`, into the directory named in the step.
 
 ### 2b. PEAR machine and link
 
-Serve PEAR using [vLLM](teacher-4090.md) or PEAR's launcher on Blackwell. Set temperature to 0.3, use medium reasoning and draw two samples per state. Check it with `curl -s http://127.0.0.1:8000/v1/models` on the PEAR machine.
+Serve PEAR using [vLLM](../teacher-4090.md) or PEAR's launcher on Blackwell. Set temperature to 0.3, use medium reasoning and draw two samples per state. Check it with `curl -s http://127.0.0.1:8000/v1/models` on the PEAR machine.
 
 **Prefer `remote_live`.** In the simulator (E7), offline batch labeling learned 0.09–0.12 worse with 2× the labels.
 - **`remote_live`:** run `ssh -N -L 127.0.0.1:18080:127.0.0.1:8000 USER@PEAR_HOST`, then check it from the edge box with `curl -s http://127.0.0.1:18080/v1/models`.
@@ -281,7 +274,7 @@ Record `teacher_hours` per policy in `meta.json`.
 
 5. **Choose** the configuration with the highest deployed success at PEAR calls within 10% of the others. If PEAR calls differ by more than 10%, don't choose; report the tradeoff. Commit the chosen `HandoffConfig` in `experiments/real/arms/final/handoff.json`. This is the second freeze.
 
-## 7. Stage 4: final confirmation, the ONLY final result (needs PEAR)
+## 7. Stage 4 proposed confirmation protocol
 
 **The two systems**, both frozen before you start:
 

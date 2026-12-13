@@ -28,10 +28,12 @@ STEADY = {"rounds_without_deploy": 2, "max_teacher_calls": 25, "max_change": 2}
 
 def start_run(tel, *, run_id: str, task: str, baseline_succ: int, planned_min: float = 120, deadline_ms: float = 100,
               gate_margin: int = 2, steady: dict | None = None, splits: dict | None = None,
-              student_machine: str = "RTX 4090", teacher_machine: str = "L40S", **extra: Any) -> None:
+              student_machine: str = "RTX 4090", teacher_machine: str = "L40S",
+              simulated: bool = False, **extra: Any) -> None:
     """The first event of a run. baseline_succ: the warm-start head's successes on the 40 held-out test episodes
     (gate starts 10-29 + report starts 30-49), measured before the run, e.g. 10 for warm18."""
-    tel.emit("run_start", run_id=run_id, task=task, planned_min=planned_min, speed=1, simulated=False,
+    tel.emit("run_start", run_id=run_id, task=task, planned_min=planned_min, speed=1,
+             simulated=simulated,
              machines={"student": student_machine, "teacher": teacher_machine},
              baseline={"succ": int(baseline_succ), "n": 40, "label": "warm start"},
              deadline_ms=deadline_ms, gate_margin=gate_margin, steady=steady or STEADY,

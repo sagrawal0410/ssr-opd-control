@@ -1,44 +1,31 @@
-# ssr-opd-control
+# Scheduler quickstart
 
-Continual on-policy distillation (OPD) from a remote PEAR-27B teacher into a small VLA student, with
-a teacher→student handoff and a **learning-value-aware compute scheduler** that shares one edge GPU
-between real-time student inference and continual training.
+The [scheduler package](../../src/edge_scheduler/) models how much training can fit between control decisions. The CPU example below uses simulated costs and a synthetic student. For the measured desktop results, see the [RTX 4090 replay test](../full-system-4090-results.md#scheduling-and-energy).
 
-| Package | Status |
-|---|---|
-| `edge_scheduler/` | **Implemented.** Model-agnostic scheduler, deterministic mock, OPD cost proxy, profiler, tests |
-| `opd_control/` | **Interface stubs only**: `teacher/`, `student/`, `opd/` (DAgger / forward-KL / reverse-KL signatures), `handoff/`, `envs/` |
+## Run on CPU
 
-## Hardware
-
-- **Primary: RTX 5090 (32 GB).** It has room for the student, the shadow head, optimizer state and the
-  LIBERO renderer, plus a 4-bit PEAR for the baseline timing run. Needs CUDA ≥ 12.8 PyTorch wheels (`cu128`).
-- **RTX 4090 (24 GB):** a fine fallback with a more mature software stack, but tight if the sim and a quantized teacher share it.
-- **Edge target: Jetson AGX Thor.** If unavailable, emulate scarcity on the 5090 (`nvidia-smi -pl`,
-  `nvidia-smi -lgc`, `torch.cuda.set_per_process_memory_fraction`). On an unconstrained 5090 every
-  scheduler can look the same, so the comparison only means something when compute is scarce.
-
-`python -m edge_scheduler.cli costs` prints the proxy cost table per device, showing which
-(objective, batch) steps fit a 10 Hz control window.
-
-## Quickstart
+From the repository root, use [uv](https://docs.astral.sh/uv/) to install the locked dependencies and run the scheduler.
 
 ```bash
-uv venv .venv --python 3.12 && uv pip install --python .venv/bin/python -e ".[dev,plot]"
-.venv/bin/python -m pytest                                   # 82 tests, CPU only, ~10 s
-.venv/bin/python -m edge_scheduler.cli smoke                 # deterministic 60 s mock, 2 policies
-.venv/bin/python -m edge_scheduler.cli costs                 # proxy forward/reverse-KL cost table
-.venv/bin/python -m edge_scheduler.cli compare --policies main oracle_value --seeds 0 1 2 --no-events
-.venv/bin/python scripts/run_experiments.py --seeds 0 1 2 --out runs/exp   # + ablations + λ sweep
-.venv/bin/python scripts/plot_results.py --input runs/exp --output results
+uv run --locked python -m edge_scheduler.cli smoke
+uv run --locked python -m edge_scheduler.cli costs
+uv run --locked python -m edge_scheduler.cli compare --policies main oracle_value --seeds 0 1 2 --no-events
 ```
 
-On the GPU box (torch required; refuses to label non-CUDA numbers as measurements):
+To reproduce the mock comparison and training budget sweep, run these two commands.
 
 ```bash
-uv pip install torch --index-url https://download.pytorch.org/whl/cu128
+uv run --locked scripts/run_experiments.py --seeds 0 1 2 --out runs/exp
+uv run --locked scripts/plot_results.py --input runs/exp --output results
+```
+
+## Profile a surrogate on CUDA
+
+On a machine with a compatible CUDA build of PyTorch, run the profiler with the same Python interpreter used for the comparison.
+
+```bash
 python -m edge_scheduler.cli profile --config configs/gpu.yaml --output runs/profile.json \
-    --hidden 2048 --layers 4 --chunk-tokens 56 --vocab 256     # size the surrogate like the student
+    --hidden 2048 --layers 4 --chunk-tokens 56 --vocab 256
 python -m edge_scheduler.cli compare --config configs/gpu.yaml \
     --set cost_model.source=profile profile_path=runs/profile.json --no-events
 ```
@@ -101,25 +88,14 @@ What the mock shows so far:
 - **Probes cost 25–30% of training compute.** Cheaper or less frequent probing is the obvious next lever.
 - **λ_time traces a compute/learning Pareto curve.** Report the curve, not a single tuned point.
 
-## Integrating the real system
+## Adapting the prototype to a new policy
 
 1. Implement `opd_control` stubs (student `act`/`action_logprobs`, teacher client, losses).
 2. Wrap them as `StudentInferenceAdapter` / `StudentTrainerAdapter` / `ProbeAdapter` and build a
-   `CallableGpuExecutor` (`edge_scheduler/adapters.py`) with `sync=torch_cuda_sync()`.
+   `CallableGpuExecutor` (`src/edge_scheduler/adapters.py`) with `sync=torch_cuda_sync()`.
 3. Feed observations and teacher labels through `LiveDriver` (thread-safe). Its `should_query`
    callback is the handoff's teacher-query rule. Keep that rule fixed across scheduler baselines.
 4. Use `SchedulerRuntime(..., clock=MonotonicClock())`, `rt.profile.load_json("runs/profile.json")`,
    `rt.offline_initial_probe()`, `rt.attach_driver(...)`, `rt.run()`.
 
-## Layout
-
-```text
-edge_scheduler/   config, types, clock, queues, profiles, budgets, resource_gate, experiences,
-                  candidates, value_ema, planner, probes, versions, runner, metrics, telemetry,
-                  opd_cost, mock_system, adapters, profiling_torch, cli
-opd_control/      teacher/ student/ opd/ handoff/ envs/   (interfaces only)
-configs/          mock.yaml  gpu.yaml  jetson_thor.yaml
-scripts/          profile_device.py run_mock_demo.py run_experiments.py plot_results.py jetson_collect_stats.sh
-tests/            spec §15 tests 1–20 + planner/cost/config/live wiring
-docs/             scheduler_design.md
-```
+[Source map](../../src/README.md) · [Design and tests](scheduler_design.md) · [LIBERO experiments](../README.md)

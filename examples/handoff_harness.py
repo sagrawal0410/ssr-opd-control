@@ -1,7 +1,7 @@
 """Deterministic controller tests with synthetic signals; no robotics performance claims.
 
 Run with PYTHONPATH=src python examples/handoff_harness.py --output /tmp/handoff.json
-Optional --signals input.jsonl replays controller API events (see docs/handoff.md).
+Optional --signals input.jsonl replays controller API events (see docs/design/handoff.md).
 """
 
 from __future__ import annotations

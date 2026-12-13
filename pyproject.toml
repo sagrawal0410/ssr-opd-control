@@ -21,10 +21,11 @@ gpu = ["nvidia-ml-py>=12"]
 ssr-opd = "ssr_opd.cli:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ssr_opd", "edge_scheduler", "opd_control", "opd_sim"]
+packages = ["src/ssr_opd", "src/edge_scheduler", "src/opd_control", "src/opd_sim"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 100

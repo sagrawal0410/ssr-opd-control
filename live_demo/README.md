@@ -19,10 +19,10 @@ bash live_demo/preview.sh            # 120 simulated minutes in 12, opens http:/
 bash live_demo/preview.sh 4 60       # slower, starting at minute 60
 ```
 
-The preview is for checking the page only; never show it to visitors as a result. The page no longer
-marks simulated data, so the only way to tell is the source: `mock_feed.py` sends `simulated: true` in
-`run_start`, and `check_feed.py` warns about it. Rounds 1–2 of the mock reuse the 2026-12-02 run's teacher
-requests, gate results and deployed successes; later rounds are made up, and the videos are older clips.
+The dashboard shows **Simulated preview** under the title for both `preview.sh` and
+`live_loop.py --dry-run`. Use this mode to check the layout. The mock feed reuses teacher requests,
+gate decisions and student scores from December 2 for rounds 1 and 2, then generates synthetic
+rounds. Its videos come from earlier runs. For the recorded rehearsal, use `scripts/present_demo.py`.
 
 ## Pieces
 

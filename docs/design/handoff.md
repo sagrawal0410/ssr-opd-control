@@ -1,22 +1,10 @@
-# Teacher/student handoff contract
+# Teacher and student control handoff
 
-This module decides control authority for **separate handoff evaluation**. Pure OPD collection
-remains student-controlled throughout its collection phase. Teacher-intervened training is a separately
-named experiment. This work does not change the loss, encoder/head, replay, update schedule,
-PEAR service, simulator infrastructure or GPU setup. The project skips the DAgger-first stage;
-compute scheduling belongs to its separate owner.
+This [prototype controller](../../src/ssr_opd/handoff.py) decides which policy acts next and tracks evidence for the startup, trial and primary phases. The harness runs without Torch, NumPy, MuJoCo or a teacher service.
 
-The project PDF provides the startup/trial/primary outline and a shared PEAR demonstration
-initialization for the main comparison. That initialization can use the distributional objective
-directly: both students start from the same checkpoint, then learn from teacher-visited or
-student-visited states at matched cumulative unique-label budgets, including demonstrations.
-Replay does not add labels. The complete shared-initialization comparison and its cumulative
-accounting remain unfinished; the historical pure-OPD probes retain their original setup.
-The handoff controller does not implement demonstration collection or student initialization.
-It extends `src/ssr_opd/handoff.py` and does not depend on NumPy, Torch, PEAR or MuJoCo.
-No PEAR-supervised vision student or useful PEAR/vision handoff has qualified.
+The [poster experiment](../full-system-4090-results.md#learning-in-libero) used a different handoff. Its student completed practice episodes before requesting teacher labels. The [MindPI extension](../mindpi-poster-20261211.md) used the same post-episode selection rule. Neither study used teacher takeover in scored student episodes.
 
-## Interface for the OPD owner
+## Controller interface
 
 | API | Contract |
 | --- | --- |

@@ -1,9 +1,8 @@
-# Edge scheduler: design notes, deviations, limitations
+# Edge scheduler design
 
-Companion to `edge_opd_scheduler_claude_implementation_spec.md` (the handoff spec). This records what
-was built, where it deliberately differs from the spec, and what is still a stand-in.
+These notes describe the [scheduler prototype](edge_scheduler.md), its simulator and cost model. The [RTX 4090 stress test](../full-system-4090-results.md#scheduling-and-energy) measures the resource gate separately using recorded robot observations. The [LIBERO deployment gate](../../experiments/real/gate_decide.py) uses episode success.
 
-## How the pieces fit together (read this first)
+## Decision order
 
 The scheduler answers four questions, in a fixed order of authority:
 - **Is it safe to touch the GPU right now?**
@@ -77,7 +76,7 @@ fixed across scheduler comparisons.
 
 ## Control loop (serialized GPU owner)
 
-One loop (`edge_scheduler/runner.py`) owns every GPU submission. Each iteration does, in order:
+One loop (`src/edge_scheduler/runner.py`) owns every GPU submission. Each iteration does, in order:
 
 1. **Ready inference** (EDF queue). Never gated, always wins.
 2. **Pending promotion** (shadow → active head swap). Gated; happens only between ops, so never mid-forward.
@@ -93,9 +92,9 @@ is skipped when the latest snapshot is of the identical shadow `(lineage, versio
 the previous job's probe-after. So steady-state cost is one probe pass per job. Progress is tracked by
 step index, so pause/resume cannot repeat a step or double-count an outcome.
 
-## Decisions and deviations from the spec
+## Design decisions
 
-| Topic | Spec | Here | Why |
+| Topic | Initial plan | Implementation | Rationale |
 |---|---|---|---|
 | Exact timing boundary | 4.1 admits on `<=`; test 15.2 says "reaches" → reject | strict `<` (reject at boundary) | the more conservative reading |
 | Forgetting term `F_hat` | predict `sum rho*max(0,-delta)` | `sum rho*max(0, -mu_hat - z*sd)` | E[max(0,-δ)] from noisy probes is biased upward by noise alone; in the mock this made F ≈ G and caused spurious SKIPs. Observed forgetting vectors are still logged per job |
@@ -142,16 +141,16 @@ the measured durations. Bounds are seeded from the same JSON. A profile taken of
 - **Teacher labels:** a fixed query policy (every 2nd observation), with latency drawn from the objective's teacher model.
 - **Evaluation:** `eval_snapshot` reports the active model's ground-truth weighted loss (analysis only; never shown to the planner and not charged).
 
-## Known limitations / not yet integrated
+## Prototype limitations
 
-- No real student, teacher, LIBERO or handoff wiring yet. `opd_control/` holds interface stubs; `edge_scheduler/adapters.py` is the bridge and has only a CPU threading test.
+- The prototype uses synthetic students and teachers. The [poster experiment](../full-system-4090.md) ran the LIBERO loop in separate processes.
 - Live mode is single-threaded Python. There are no hard real-time guarantees, and a launched kernel is never preempted. `streams_experimental` is not implemented.
 - Energy budget: the plumbing exists (`enforce_energy_budget`), but the per-op energy estimate is a rough `ub × current power` proxy, and the mock reports no power (None, never 0).
 - Optional ridge estimator (spec 6.3) not implemented. Spec go/no-go says get EMA working first.
 - Probe-loss improvement is a proxy. Nothing here measures task success or teacher calls saved.
 - Mock results are engineering tests of scheduler behavior, not evidence about robots.
 
-## Spec §15 test mapping
+## Scheduler tests
 
 | # | test file |
 |---|---|

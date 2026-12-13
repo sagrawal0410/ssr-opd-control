@@ -920,6 +920,16 @@ class LiveLoop:
             bad.append(f"dashboard not reachable at {self.tel.url} (bash live_demo/student_side.sh start --fresh)")
         return bad
 
+    def _emit_run_start(self) -> None:
+        c = self.cfg
+        hooks.start_run(
+            self.tel, run_id=self.rd.name, task=c["task_name"], simulated=self.dry,
+            baseline_succ=c["baseline_gate_succ"] + c["baseline_report_succ"],
+            planned_min=c["chart_min"], gate_margin=c["margin"], steady=c["steady"],
+            student_machine=c["student_machine"], teacher_machine=c["teacher_machine"],
+            splits={k: str(c[f"{k}_starts"]) for k in ("practice", "gate", "report")},
+        )
+
     def run(self) -> None:
         bad = self.preflight()
         if bad:
@@ -944,11 +954,7 @@ class LiveLoop:
             self.report(r, chosen, self.st["deployed"], self.st["gate_successes"],
                         self.rd / f"r{r}" / f"report-resumed-{int(time.time())}")
         if not (self.resume and self.st["round"] > 0):
-            hooks.start_run(self.tel, run_id=self.rd.name, task=c["task_name"],
-                            baseline_succ=c["baseline_gate_succ"] + c["baseline_report_succ"],
-                            planned_min=c["chart_min"], gate_margin=c["margin"], steady=c["steady"],
-                            student_machine=c["student_machine"], teacher_machine=c["teacher_machine"],
-                            splits={k: str(c[f"{k}_starts"]) for k in ("practice", "gate", "report")})
+            self._emit_run_start()
         cap = self.st["t0"] + c["max_minutes"] * 60 if c.get("max_minutes") else None
         n_stop = int(c["stop_after_steady_rounds"])
         why = ""
