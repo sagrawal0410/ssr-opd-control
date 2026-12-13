@@ -10,6 +10,8 @@ from pathlib import Path
 
 from mindpi_control_results import compare
 from mindpi_control_stats import COLUMNS, analyze
+from report_mindpi import mindpi_extras, mindpi_markdown
+from report_pear import pear_markdown, pear_system
 
 ASSETS = Path(__file__).resolve().parents[1] / "docs" / "assets"
 TASKS = {
@@ -138,7 +140,8 @@ def pear(assets):
         best = max(gate["candidates"], key=lambda c: c["successes"])
         check(
             best["successes"] >= current + 2
-            and gate["deploy"]
+            and gate["deploy"] is True
+            and record["deployed"] is True
             and gate["chosen"] == best["candidate"],
             f"Invalid promotion in round {i}",
         )
@@ -217,61 +220,73 @@ def comparison_svg(data):
 
 def markdown(data):
     full = data["mindpi"]
+    t = full["totals"]
+    warm = full["contrasts"]["opd_vs_warm"]
+    gains = full["contrasts"]["opd_vs_demos"]["tasks"]
+    columns = ["warm", "demos", "weighted", "opd", "teacher"]
     output = [
-        "# Act On The Fly · Reproduced results",
+        "# Act on the Fly · Reproduced results",
         "",
         "This offline analysis recomputes published outcomes from archived LIBERO records. "
         "It runs no training, teacher inference or new simulations.",
         "",
         "![Student success on the same 250 starts](comparison.svg)",
         "",
-        "## MindPI on five tasks",
+        "## Table 1 · MindPI on five tasks",
         "",
         "Each student acted alone on the same 50 layouts per task. MindPI ran separately.",
         "",
-        "| Task | Initial | Demos | Weighted demos | Demos + OPD | Teacher |",
+        "| Task | Initial | Demos | Weighted demos | Distributional OPD | Teacher |",
         "|---|---:|---:|---:|---:|---:|",
     ]
     for title, scores in [
         *((v, full["tasks"][k]) for k, v in TASKS.items()),
         ("Total", full["totals"]),
     ]:
-        line = " | ".join(
-            str(scores[key]) for key in ["warm", "demos", "weighted", "opd", "teacher"]
-        )
+        line = " | ".join(str(scores[key]) for key in columns)
         output.append(f"| {title} | {line} |")
-    output.extend(
-        [
-            "",
-            "## Do corrections help at equal training-label budgets?",
-            "",
-            "| Corrections vs demos | Successes | Wins / losses | Gap (pp) | 95% CI (pp) | p |",
-            "|---|---:|---:|---:|---:|---:|",
-        ]
-    )
+    output += [
+        "| Success | " + " | ".join(f"{t[key]/full['n']:.1%}" for key in columns) + " |",
+        "",
+        f"Relative to the initial student, OPD gained {warm['wins']} starts and lost "
+        f"{warm['losses']}. Eight full demonstrations per task solved {t['eight']}/{full['n']} "
+        "at a different label budget.",
+        "",
+        "### Where did the policies differ?",
+        "",
+        "| Task | Only OPD succeeded | Only uniform demos succeeded |",
+        "|---|---:|---:|",
+    ]
+    for task, title in TASKS.items():
+        output.append(f"| {title} | {gains[task]['wins']} | {gains[task]['losses']} |")
+    output += [
+        "",
+        "### Corrections at matched training budgets",
+        "",
+        "| Comparison | OPD vs demos | Wins / losses | Gap (percentage points) |",
+        "|---|---:|---:|---:|",
+    ]
     for label, experiment, key in [
         ("Two rounds, uniform demos (primary)", full, "opd_vs_demos"),
         ("Two rounds, matched replay", full, "opd_vs_weighted"),
+        ("Fixed fit, uniform demos", full, "opd_fixed_vs_demos_fixed"),
         ("Fixed fit, matched replay", full, "opd_fixed_vs_weighted_fixed"),
         ("One round, 24 new labels", data["corrections_only"], "opd_vs_demos"),
     ]:
         c = experiment["contrasts"][key]
-        lo, hi = c["cluster_ci95_pp"]
         output.append(
             f"| {label} | {c['left_successes']} vs {c['right_successes']} | "
-            f"{c['wins']} / {c['losses']} | {c['delta_pp']:+.1f} | {lo:+.1f} to "
-            f"{hi:+.1f} | {c['cluster_signflip_p']:.3g} |"
+            f"{c['wins']} / {c['losses']} | {c['delta_pp']:+.1f} |"
         )
+    output += [
+        "",
+        "All comparisons pair the same 250 starts. Replay weighting reversed the ranking. "
+        "The deployment gate could keep an earlier head. The fixed fits used all rows at "
+        "1,600 updates and seed 7. The one-round check reuses the same evaluation starts.",
+    ]
+    output.extend(mindpi_markdown(data["mindpi_extras"]))
     output.extend(
         [
-            "",
-            "The student improved after two rounds. The primary interval includes zero, so the "
-            "matched comparison shows no clear advantage for spending labels on corrections.",
-            "",
-            "All comparisons pair 250 starts. Bootstrap intervals and two-sided sign-flip tests "
-            "group all five tasks by each of 50 scene seeds. Only the first test is primary. "
-            "The others reuse layouts and are exploratory. Label budgets count training rows "
-            "per arm. The gate could retain an earlier head. Collection costs differ.",
             "",
             "## PEAR poster experiment · Object1",
             "",
@@ -287,6 +302,7 @@ def markdown(data):
             f"| {r['round']} | {r['policy']} | {r['gate']}/20 | "
             f"{r['report']}/20 | {r['combined']}/40 |"
         )
+    output.extend(pear_markdown(data["pear_system"]))
     output.extend(["", "[Machine-readable counts and paired statistics](results.json)", ""])
     return "\n".join(output)
 
@@ -303,6 +319,8 @@ def main():
     try:
         full, small = mindpi(ASSETS / "mindpi-control-20261211")
         data = dict(mindpi=full, corrections_only=small, pear_p2=pear(ASSETS))
+        data["pear_system"] = pear_system(ASSETS, data["pear_p2"])
+        data["mindpi_extras"] = mindpi_extras(ASSETS)
         files = {
             "results.json": json.dumps(data, indent=2, allow_nan=False) + "\n",
             "comparison.svg": comparison_svg(data),
@@ -317,13 +335,20 @@ def main():
             (out / name).write_text(body, encoding="utf-8")
     except (OSError, KeyError, ValueError, TypeError, IndexError) as exc:
         parser.error(f"Could not reproduce the results. {exc}")
-    print("Validation passed. MindPI student successes out of 250")
-    for label, exp in [("Two rounds", full), ("One round", small)]:
-        t = exp["totals"]
-        print(f"{label:<12} initial {t['warm']}   demos {t['demos']}   with corrections {t['opd']}")
-    print(
-        "PEAR poster (gate + report)  " + " → ".join(f"{r['combined']}/40" for r in data["pear_p2"])
-    )
+    print("Validation passed. Recomputed from recorded LIBERO outcomes and hardware logs.")
+    for split in ("gate", "report"):
+        curve = " -> ".join(f"{r[split]}/20" for r in data["pear_p2"])
+        print(f"PEAR {split:6}   {curve}")
+    stress = data["pear_system"]["stress"]
+    print(f"Deadline misses   {stress['unscheduled']['misses']} -> "
+          f"{stress['scheduled']['misses']} of {stress['scheduled']['decisions']}")
+    t = full["totals"]
+    print(f"MindPI 2.2B / 250   initial {t['warm']}   demos {t['demos']}   "
+          f"weighted {t['weighted']}   OPD {t['opd']}   teacher {t['teacher']}")
+    for method, branch in data["mindpi_extras"]["student500"].items():
+        counts = branch["combined"]
+        print(f"MindPI 500M {method.upper()} / 100   initial {counts['warm']}   "
+              f"demos {counts['demos']}   corrections {counts['opd']}")
     print(f"Report written to {out / 'README.md'}")
 
 

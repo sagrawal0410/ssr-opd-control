@@ -18,8 +18,12 @@ jobs:
         run: |
           .venv/bin/python -E -S scripts/reproduce_results.py
           .venv/bin/python -I -S scripts/present_demo.py --check
-      - name: Train, reload and score all three heads on CPU
-        run: .venv/bin/python scripts/run_public_experiment.py
+      - name: Run the public command in its own locked CPU environment
+        run: |
+          unset PYTHONPATH VIRTUAL_ENV
+          uv run --locked scripts/run_public_experiment.py
+          cmp results/reproduced/results.json results/public-experiment/published/results.json
+          test "$(find results/public-experiment -name '*.pt' | wc -l)" -eq 26
       - name: Test
         run: .venv/bin/python -m pytest -q
       - name: Check correctness and prevent new lint debt

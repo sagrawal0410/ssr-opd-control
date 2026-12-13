@@ -5,10 +5,12 @@
 Start in the [repository root](../README.md) with Python 3.11+ and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv run scripts/run_public_experiment.py
+uv run --locked scripts/run_public_experiment.py
 ```
 
-This [CPU experiment](../docs/public-experiment.md) rebuilds the published comparisons from recorded episodes, then trains three action heads on frozen SmolVLM2-500M features. Open `results/public-experiment/published/README.md` for robot task success and `results/public-experiment/results.json` for the new action prediction scores. Add `--present` to step through the fits live.
+The [CPU experiment](../docs/public-experiment.md) rebuilds both report tables and the PEAR system measurements from recorded trials, then fits and reloads 26 action heads. Open `results/public-experiment/published/README.md` for the paper results and `results/public-experiment/results.json` for the fresh fits. Add `--present` for an interactive three-head demonstration.
+
+On a prepared CUDA system, [run fresh LIBERO trials](../docs/public-experiment.md#fresh-libero-evaluation) with `python scripts/run_public_libero.py`.
 
 ## Demo and analysis
 

@@ -16,7 +16,7 @@ The [interactive dashboard](../live_demo/README.md) replays a separate [December
 
 ## Run an experiment
 
-- **Laptop.** [Train three action heads](public-experiment.md) on saved features, or [replay the robot session](demo/README.md#live-laptop-demo). Both use files in this checkout.
+- **Laptop.** [Reproduce the report and train 26 action heads](public-experiment.md) on saved features, or [replay the robot session](demo/README.md#live-laptop-demo). Both use files in this checkout.
 - **GPU.** Follow the [PEAR setup](../live_demo/SETUP_LIVE_RUN.md) and [experiment plan](full-system-4090.md), or the [MindPI instructions](mindpi-poster-20261211.md#reproducing-the-run). New simulations need weights, LIBERO and the study-specific software versions.
 - **Implementation.** Use the [source map](../src/README.md) for the models, [script guide](../scripts/README.md) for commands and [data index](assets/README.md) for archived inputs.
 

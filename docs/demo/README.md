@@ -13,7 +13,7 @@ The 90-second 1080p film is silent for live narration. It opens with a PEAR-trai
 From the repository root, install [uv](https://docs.astral.sh/uv/getting-started/installation/) and run these commands once with internet access. Keep the checkout and dependency cache on the presentation laptop.
 
 ```bash
-uv run scripts/run_public_experiment.py
+uv run --locked scripts/run_public_experiment.py --quick
 python3 scripts/present_demo.py --check
 ```
 

@@ -15,13 +15,10 @@ import json
 import torch
 
 
-def main() -> None:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--input", required=True)
-    ap.add_argument("--mode", choices=("fp16", "int8"), required=True)
-    ap.add_argument("--output", required=True)
-    a = ap.parse_args()
-    d = torch.load(a.input, map_location="cpu", weights_only=True)
+def compress_features(d: dict, mode: str) -> tuple[dict, dict]:
+    """Return reconstructed CPU features and the encoded storage cost."""
+    if mode not in ("fp16", "int8"):
+        raise ValueError(f"Unsupported replay format {mode}")
     x = d["features"].float()
     n, dim = x.shape
     # Discrete fields (gripper commands, prior macro, history-validity mask) must stay exact:
@@ -36,7 +33,7 @@ def main() -> None:
     keep = torch.tensor(sorted(exact), dtype=torch.long)
     cont = torch.tensor([j for j in range(dim) if j not in exact], dtype=torch.long)
     xc = x[:, cont]
-    if a.mode == "fp16":
+    if mode == "fp16":
         xcq = xc.half().float()
         stored = n * len(cont) * 2
     else:
@@ -47,12 +44,23 @@ def main() -> None:
     xq = x.clone()
     xq[:, cont] = xcq
     err = (xq - x).abs()
-    out = dict(d, features=xq.to(d["features"].dtype), compression=a.mode)
-    torch.save(out, a.output)
-    info = dict(mode=a.mode, states=n, dim=dim, exact_columns=len(keep), fp32_bytes_per_state=dim * 4,
+    out = dict(d, features=xq.to(d["features"].dtype), compression=mode)
+    info = dict(mode=mode, states=n, dim=dim, exact_columns=len(keep), fp32_bytes_per_state=dim * 4,
                 stored_bytes_per_state=stored / n, mb_per_1000_states=stored / n * 1000 / 2**20,
                 fp32_mb_per_1000_states=dim * 4 * 1000 / 2**20,
                 max_abs_error=float(err.max()), mean_abs_error=float(err.mean()))
+    return out, info
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--input", required=True)
+    ap.add_argument("--mode", choices=("fp16", "int8"), required=True)
+    ap.add_argument("--output", required=True)
+    a = ap.parse_args()
+    d = torch.load(a.input, map_location="cpu", weights_only=True)
+    out, info = compress_features(d, a.mode)
+    torch.save(out, a.output)
     with open(a.output + ".json", "w") as f:
         json.dump(info, f, indent=2)
     print(json.dumps(info, indent=1))

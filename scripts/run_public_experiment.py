@@ -10,7 +10,7 @@
 # url = "https://download.pytorch.org/whl/cpu"
 # explicit = true
 # ///
-"""Rebuild archived results, then fit and score three PEAR / SmolVLM2-500M heads on CPU."""
+"""Recompute the report from saved trials and refit PEAR and MindPI heads on CPU."""
 
 import argparse
 import json
@@ -131,7 +131,7 @@ def progress(updates):
     return register_optimizer_step_post_hook(on_step)
 
 
-def run(out, updates, present=False):
+def run(out, updates, present=False, *, full=True):
     pools, test = load_splits()
     out.mkdir(parents=True, exist_ok=True)
     print("ARCHIVED RESULTS  |  Recomputing tables from recorded episodes", flush=True)
@@ -198,20 +198,52 @@ def run(out, updates, present=False):
     results["corrections_minus_demos"] = {"xyz_error_cm": xyz, "gripper_agreement_pp": grip}
     print("\nCorrections minus demos  |  32 states and 56 teacher draws each")
     print(f"XYZ error {xyz:+.2f} cm  |  Grip match {grip:+.1f} percentage points")
-    print("These scores measure action prediction. Archived tables report task success.")
+    results["robot_outcomes"] = "published/results.json (recorded episodes)"
+    if full:
+        if __package__:
+            from .public_mindpi import run_mindpi
+            from .report_compression import run_compression
+        else:
+            from public_mindpi import run_mindpi
+            from report_compression import run_compression
+
+        print("\nPEAR 2.2B  |  Refitting the three replay formats on CPU", flush=True)
+        results["compression"] = run_compression(out / "compression")
+        for mode, row in results["compression"].items():
+            print(f"  {mode.upper()}  {row['mib_per_1000']:.2f} MiB per 1,000 rows")
+            row["checkpoint"] = "compression/" + row["checkpoint"]
+        print("\nMindPI 2.2B  |  Refitting the four Table 1 student policies per task",
+              flush=True)
+        results["mindpi"] = run_mindpi(out / "mindpi")
+        for policies in results["mindpi"].values():
+            for row in policies.values():
+                row["checkpoint"] = "mindpi/" + row["checkpoint"]
+
+    heads = list(results["arms"].values()) + list(results.get("compression", {}).values())
+    for policies in results.get("mindpi", {}).values():
+        heads.extend(policies.values())
+    results["checkpoints"] = len(heads)
+    results["optimizer_steps"] = sum(h.get("updates", updates) for h in heads)
     path = out / "results.json"
     path.write_text(json.dumps(results, indent=2, allow_nan=False) + "\n")
-    print(f"Saved three checkpoints and {path}")
+    print(f"\nSaved and reloaded {len(heads)} CPU heads over "
+          f"{results['optimizer_steps']:,} optimizer steps.")
+    print(f"Fresh CPU metrics and checkpoints  {path}")
+    print(f"Report tables from recorded trials  {out / 'published/README.md'}")
+    print("Robot success and hardware timings come from the original runs. "
+          "This CPU experiment does not launch LIBERO or call a teacher.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, default=Path("results/public-experiment"))
-    parser.add_argument("--updates", type=int, default=400, help="Optimizer steps per head")
+    parser.add_argument("--updates", type=int, help="Run only the three 500M fits with N updates")
+    parser.add_argument("--quick", action="store_true", help="Only refit the three 500M heads")
     parser.add_argument("--present", action="store_true",
                         help="Pause before each CPU fit and show live optimizer progress")
     args = parser.parse_args()
-    if args.updates < 1:
+    if args.updates is not None and args.updates < 1:
         parser.error("--updates must be positive")
     torch.set_num_threads(1)
-    run(args.out, args.updates, present=args.present)
+    run(args.out, args.updates or 400, present=args.present,
+        full=not (args.present or args.quick or args.updates is not None))

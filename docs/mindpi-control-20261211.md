@@ -168,7 +168,7 @@ This study used the released [MindPI checkpoint](https://github.com/sagrawal0410
 
 ## Reproduction and data files
 
-Run `python3 scripts/reproduce_results.py` from the repository root to recompute the paired tables and chart using the archived outcomes. Run `uv run scripts/run_public_experiment.py` to also fit and score three PEAR action heads on a CPU. The [public experiment](public-experiment.md) measures action prediction on recorded inputs. The closed-loop results here come from the RTX 4090.
+Use the [public experiment](public-experiment.md) to recompute the tables from the recorded outcomes and refit all four Table 1 student policies per task. The [optional CUDA evaluation](public-experiment.md#fresh-libero-evaluation) runs those policies on the original 250 layouts. The instructions below describe the longer collection and control experiments.
 
 The [original learning run](mindpi-poster-20261211.md#reproducing-the-run) and [500M replication](mindpi-replication-20261211.md) supply the teacher archives, student trajectories and initial checkpoints. The 4090 archive of this comparison is under `runs/mindpi-control-20261211`. The original learning run is the sibling directory `mindpi-poster-20261211`. The tables and plots in this directory use no cloud services.
 

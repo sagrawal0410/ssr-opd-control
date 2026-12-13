@@ -21,22 +21,24 @@ We keep the vision-language encoder frozen and train small action heads on sampl
 
 ## Quickstart
 
-With [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, run the experiment on a laptop.
+With [Git](https://git-scm.com/) and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, paste this command into a macOS or Linux terminal. The first run downloads CPU dependencies. No GPU, API keys or teacher service are required.
 
 ```bash
-git clone --depth 1 https://github.com/sagrawal0410/ssr-opd-control.git
-cd ssr-opd-control
-uv run scripts/run_public_experiment.py
+git clone --depth 1 https://github.com/sagrawal0410/ssr-opd-control.git && cd ssr-opd-control && UV_HTTP_TIMEOUT=300 uv run --locked scripts/run_public_experiment.py
 ```
 
-The command rebuilds the published results from recorded episodes, then trains three fresh action heads on CPU using saved SmolVLM2-500M features. It needs no GPU, API keys or simulator. The first run installs PyTorch.
+Already cloned? Run **`uv run --locked scripts/run_public_experiment.py`** at the repository root.
 
-Open `results/public-experiment/published/README.md` for robot success rates. The new fits predict actions on 20 separate observations. Their scores go to `results/public-experiment/results.json`. [How to interpret the scores →](docs/public-experiment.md)
+- **Report results.** Open `results/public-experiment/published/README.md` for Tables 1 and 2, PEAR learning curves, teacher recovery, scheduling and replay storage. The script recomputes successes from recorded LIBERO episodes and checks the original timing logs.
+- **Fresh training.** The command fits and reloads **26 action heads** on CPU from stored features and teacher samples. That includes four MindPI student policies for each of five tasks. `results/public-experiment/results.json` contains the new fit metrics and checkpoint paths.
+
+New closed-loop trials require LIBERO and a compatible GPU. The [reproduction guide](docs/public-experiment.md) explains what each command measures.
 
 | Other ways to explore | From the repository root |
 |---|---|
+| Recompute report tables and a chart with Python 3.10+ alone | `python3 scripts/reproduce_results.py` |
 | Replay the PEAR session with six robot clips | `python3 scripts/present_demo.py` |
-| Rebuild just the tables and figure with standard Python | `python3 scripts/reproduce_results.py` |
+| Run [1,000 new student episodes](docs/public-experiment.md#fresh-libero-evaluation) on a prepared CUDA machine | `python scripts/run_public_libero.py` |
 
 ## Results
 

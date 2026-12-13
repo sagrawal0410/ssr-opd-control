@@ -33,7 +33,14 @@ def test_offline_results_from_another_directory(tmp_path):
     assert data["corrections_only"]["totals"] == {"warm": 22, "opd": 41, "demos": 86}
     assert [r["gate"] for r in data["pear_p2"]] == [5, 11, 14]
     assert [r["report"] for r in data["pear_p2"]] == [5, 13, 17]
-    assert "128 vs 121" in (output / "README.md").read_text()
+    text = (output / "README.md").read_text(encoding="utf-8")
+    assert "128 vs 121" in text
+    assert "| Total | 22 | 121 | 148 | 128 | 246 |" in text
+    assert "| Two-draw NLL | 124 | 54 | 67 | 75 |" in text
+    assert "131 vs 144" in text and "131 vs 124" in text
+    assert "38/750" in text and "340/750" in text
+    assert data["pear_system"]["totals"]["calls"] == 112
+    assert data["mindpi_extras"]["gate"]["selection"] == [12, 40, 56]
     assert "128/250" in "".join(ET.parse(output / "comparison.svg").getroot().itertext())
     assert run(ROOT, tmp_path, "--out", output).returncode == 0
 
@@ -41,7 +48,10 @@ def test_offline_results_from_another_directory(tmp_path):
 def test_broken_grid_does_not_publish(tmp_path):
     scripts = tmp_path / "scripts"
     scripts.mkdir()
-    for name in ("reproduce_results.py", "mindpi_control_stats.py", "mindpi_control_results.py"):
+    for name in (
+        "reproduce_results.py", "mindpi_control_stats.py", "mindpi_control_results.py",
+        "report_mindpi.py", "report_pear.py",
+    ):
         shutil.copy2(ROOT / "scripts" / name, scripts)
     source = Path("docs/assets/mindpi-control-20261211/fresh-250.csv")
     with (ROOT / source).open(newline="") as f:
